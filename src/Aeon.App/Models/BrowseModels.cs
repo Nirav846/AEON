@@ -2,8 +2,8 @@ using Aeon.Data;
 
 namespace Aeon.App.Models;
 
-/// <summary>Non-browse display rows. Browse rows (Sport/Role/Category/Idea) live in
-/// Aeon.Data.BrowseModels so the browse query can be shared and tested without MAUI.</summary>
+// Non-browse display rows. Browse rows (Sport/Role/Category/Idea) live in
+// Aeon.Data.BrowseModels so the browse query can be shared and tested without MAUI.
 
 public sealed record SearchRow(Complex Complex, string MatchedIn);
 
