@@ -166,4 +166,72 @@ public class BrowseQueryTests
         ], "Cricket", "All");
         Assert.Equal(["Multi", "Core", "Pull"], cats.Select(c => c.Category).ToArray());
     }
+
+    [Fact]
+    public void Ideas_SpecificRole_ExcludesCrossSport()
+    {
+        var data = new[]
+        {
+            C(1, "Tennis", "All", "Hip Dom", "T", alsoSuits: ["Cricket"]),
+            C(2, "Cricket", "Batsman", "Hip Dom", "B")
+        };
+
+        var batsman = BrowseQuery.Ideas(data, "Cricket", "Batsman", "Hip Dom");
+        var batsmanRow = Assert.Single(batsman);
+        Assert.Equal(2, batsmanRow.Complex.Id);
+        Assert.False(batsmanRow.IsAlsoSuit);
+
+        var all = BrowseQuery.Ideas(data, "Cricket", "All", "Hip Dom");
+        var allRow = Assert.Single(all);
+        Assert.Equal(1, allRow.Complex.Id);
+        Assert.True(allRow.IsAlsoSuit);
+        Assert.Equal("Also suits - from Tennis", allRow.AlsoSuitsNote);
+    }
+
+    [Fact]
+    public void Roles_And_Categories_CountRecordOnce_WhenAlsoRolesContainsOwnRole()
+    {
+        var data = new[]
+        {
+            C(1, "Cricket", "Batsman", "Pull", "A", alsoSuitsRoles: ["Batsman"])
+        };
+
+        var roles = BrowseQuery.Roles(data, "Cricket");
+        var batsman = Assert.Single(roles);
+        Assert.Equal("Batsman", batsman.Role);
+        Assert.Equal(1, batsman.PrimaryCount);
+        Assert.Equal(0, batsman.AlsoCount);
+
+        var categories = BrowseQuery.Categories(data, "Cricket", "Batsman");
+        var pull = Assert.Single(categories);
+        Assert.Equal("Pull", pull.Category);
+        Assert.Equal(1, pull.PrimaryCount);
+        Assert.Equal(0, pull.AlsoCount);
+    }
+
+    [Fact]
+    public void Categories_And_Roles_DoNotDoubleCount_AcrossAlsoSources()
+    {
+        var data = new[]
+        {
+            C(1, "Cricket", "Pacer", "Multi", "A", alsoSuitsRoles: ["Batsman", "Spinner"]),
+            C(2, "Tennis", "All", "Multi", "B", alsoSuits: ["Cricket"])
+        };
+
+        var batsmanCategories = BrowseQuery.Categories(data, "Cricket", "Batsman");
+        var batsmanMulti = Assert.Single(batsmanCategories, r => r.Category == "Multi");
+        Assert.Equal(0, batsmanMulti.PrimaryCount);
+        Assert.Equal(1, batsmanMulti.AlsoCount);
+
+        var allCategories = BrowseQuery.Categories(data, "Cricket", "All");
+        var allMulti = Assert.Single(allCategories, r => r.Category == "Multi");
+        Assert.Equal(0, allMulti.PrimaryCount);
+        Assert.Equal(1, allMulti.AlsoCount);
+
+        var roles = BrowseQuery.Roles(data, "Cricket");
+        Assert.Equal((0, 1), (roles.Single(r => r.Role == "Batsman").PrimaryCount, roles.Single(r => r.Role == "Batsman").AlsoCount));
+        Assert.Equal((0, 1), (roles.Single(r => r.Role == "Spinner").PrimaryCount, roles.Single(r => r.Role == "Spinner").AlsoCount));
+        Assert.Equal((1, 0), (roles.Single(r => r.Role == "Pacer").PrimaryCount, roles.Single(r => r.Role == "Pacer").AlsoCount));
+        Assert.Equal((0, 1), (roles.Single(r => r.Role == "All").PrimaryCount, roles.Single(r => r.Role == "All").AlsoCount));
+    }
 }

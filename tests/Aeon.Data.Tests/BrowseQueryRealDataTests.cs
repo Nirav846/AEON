@@ -81,4 +81,34 @@ public class BrowseQueryRealDataTests
             }
         }
     }
+
+    [Fact]
+    public void RealBundle_SpecificRole_HasNoCrossSportRows()
+    {
+        var bundle = LoadBundle();
+        var complexes = bundle.Complexes;
+        var sports = BrowseQuery.Sports(complexes).Select(s => s.Name).ToList();
+
+        foreach (var sport in sports)
+        {
+            foreach (var role in BrowseQuery.Roles(complexes, sport).Select(r => r.Role).Where(r => !string.Equals(r, "All", StringComparison.Ordinal)))
+            {
+                foreach (var category in BrowseQuery.Categories(complexes, sport, role).Select(c => c.Category))
+                {
+                    foreach (var row in BrowseQuery.Ideas(complexes, sport, role, category))
+                    {
+                        Assert.False(!string.Equals(row.Complex.Sport, sport, StringComparison.Ordinal),
+                            $"Cross-sport row leaked into specific role: sport={sport} role={role} category={category} id={row.Complex.Id} rowSport={row.Complex.Sport}");
+
+                        var isPrimary = string.Equals(row.Complex.Sport, sport, StringComparison.Ordinal)
+                            && string.Equals(row.Complex.Role, role, StringComparison.Ordinal);
+                        var isAlsoRole = string.Equals(row.Complex.Sport, sport, StringComparison.Ordinal)
+                            && row.IsAlsoSuit;
+                        Assert.True(isPrimary || isAlsoRole,
+                            $"Unexpected row kind in specific role: sport={sport} role={role} category={category} id={row.Complex.Id} rowSport={row.Complex.Sport} rowRole={row.Complex.Role} isAlsoSuit={row.IsAlsoSuit}");
+                    }
+                }
+            }
+        }
+    }
 }
