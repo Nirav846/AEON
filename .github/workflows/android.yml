@@ -27,7 +27,31 @@ env:
   CONFIG: ${{ github.event.inputs.configuration || 'Release' }}
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate data
+        run: python scripts/validate.py
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Run tests
+        run: dotnet test tests/Aeon.Data.Tests
+
   build-android:
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
