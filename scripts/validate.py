@@ -181,21 +181,35 @@ def check_also_suits(path, line_no, r):
     Reported as warnings, not errors: the coach sees them rather than having the
     validator block the run.
 
-    Skipped on superseded records, like every other data-quality check here.
+    Enum/shape checks run on all records (including superseded/rejected) so
+    structurally invalid values are never silently accepted. The "repeats own
+    role" semantic check is skipped for inactive records like other data-quality
+    checks here.
     """
-    if r.get("status") in INACTIVE_STATUSES:
-        return
+    inactive = r.get("status") in INACTIVE_STATUSES
     own_role = r.get("role")
-    for v in r.get("also_suits", []):
-        if v not in VALID_SPORTS:
-            yield_warning(
+    also_suits = r.get("also_suits", [])
+    if also_suits is None:
+        also_suits = []
+    if not isinstance(also_suits, list):
+        yield_error(path, line_no, f"[{r.get('name')}] also_suits must be an array")
+        also_suits = []
+    for v in also_suits:
+        if not isinstance(v, str) or v not in VALID_SPORTS:
+            yield_error(
                 path, line_no,
-                f"[{r.get('name')}] also_suits '{v}' is not a bare sport name — cross-role "
+                f"[{r.get('name')}] also_suits '{v}' is not a bare sport name - cross-role "
                 f"fits belong in also_suits_roles")
-    for v in r.get("also_suits_roles", []):
-        if v not in VALID_ROLES:
-            yield_warning(path, line_no, f"[{r.get('name')}] also_suits_roles '{v}' not in {sorted(VALID_ROLES)}")
-        elif v == own_role:
+    also_suits_roles = r.get("also_suits_roles", [])
+    if also_suits_roles is None:
+        also_suits_roles = []
+    if not isinstance(also_suits_roles, list):
+        yield_error(path, line_no, f"[{r.get('name')}] also_suits_roles must be an array")
+        also_suits_roles = []
+    for v in also_suits_roles:
+        if not isinstance(v, str) or v not in VALID_ROLES:
+            yield_error(path, line_no, f"[{r.get('name')}] also_suits_roles '{v}' not in {sorted(VALID_ROLES)}")
+        elif not inactive and v == own_role:
             yield_warning(path, line_no, f"[{r.get('name')}] also_suits_roles repeats its own role '{v}'")
 
 
