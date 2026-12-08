@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -105,7 +105,7 @@ jobs:
         run: if ls artifacts/*-Signed.${{ matrix.format }} >/dev/null 2>&1; then find artifacts -name '*.${{ matrix.format }}' ! -name '*-Signed.${{ matrix.format }}' -delete; fi
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: aeon-app-${{ matrix.format }}
           path: artifacts/**/*.${{ matrix.format }}
@@ -117,13 +117,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: AEON Android v1.0.${{ github.run_number }}
