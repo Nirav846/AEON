@@ -242,6 +242,88 @@ public sealed class ThemeLintTests
             "Semantic keys must be used via AppThemeBinding in XAML:\n" + string.Join("\n", notThemeBound));
     }
 
+    [Fact]
+    public void ThemeBindingCalls_TargetColorTypedPropertiesOnly()
+    {
+        var root = FindRepoRoot();
+        var csFiles = Directory.GetFiles(Path.Combine(root, "src", "Aeon.App"), "*.cs", SearchOption.AllDirectories)
+            .Where(p => !Normalize(p).Contains("/obj/") && !Normalize(p).Contains("/bin/"))
+            .OrderBy(p => p, StringComparer.Ordinal)
+            .ToList();
+
+        Assert.NotEmpty(csFiles);
+
+        var colorTypedProperties = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "TextColorProperty", "BackgroundColorProperty", "BorderColorProperty",
+            "PlaceholderColorProperty", "TitleColorProperty", "ProgressColorProperty",
+            "MinimumTrackColorProperty", "MaximumTrackColorProperty", "ThumbColorProperty",
+            "OnColorProperty", "ColorProperty", "RefreshColorProperty", "CancelButtonColorProperty",
+            "IndicatorColorProperty", "SelectedIndicatorColorProperty",
+            "BarBackgroundColorProperty", "BarTextColorProperty", "IconColorProperty",
+            "UnselectedTabColorProperty", "SelectedTabColorProperty",
+            "ForegroundColorProperty", "DisabledColorProperty", "UnselectedColorProperty",
+            "TabBarBackgroundColorProperty", "TabBarForegroundColorProperty", "TabBarTitleColorProperty", "TabBarUnselectedColorProperty",
+        };
+
+        var brushTypedProperties = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "StrokeProperty", "BackgroundProperty", "FillProperty", "BrushProperty",
+        };
+
+        var violations = new List<string>();
+        // Match BindThemeColor(target, PropertyName, ...) calls - skip method definition lines (those contain "=>" or "private static")
+        var bindThemeColorRegex = new Regex(@"BindThemeColor\s*\(\s*[^,]+,\s*(?<prop>\w+)\s*,", RegexOptions.Compiled);
+        // Match SetAppThemeColor(PropertyName, ...) calls - skip method definition lines
+        var setAppThemeColorRegex = new Regex(@"SetAppThemeColor\s*\(\s*(?<prop>\w+)\s*,", RegexOptions.Compiled);
+
+        foreach (var file in csFiles)
+        {
+            var rel = Normalize(Path.GetRelativePath(root, file));
+            var text = File.ReadAllText(file);
+            var lines = text.Split('\n');
+
+            // Check BindThemeColor calls
+            foreach (Match m in bindThemeColorRegex.Matches(text))
+            {
+                // Skip if this match is on a method definition line (contains "=>" or "private static")
+                var lineNo = 1 + text.AsSpan(0, m.Index).Count('\n');
+                var line = lines[lineNo - 1];
+                if (line.Contains("=>") || line.Contains("private static")) continue;
+
+                var prop = m.Groups["prop"].Value;
+                if (brushTypedProperties.Contains(prop))
+                {
+                    violations.Add(rel + ":" + lineNo + " uses BindThemeColor with Brush-typed property " + prop + " -- use BindThemeBrush for Brush properties");
+                }
+                else if (!colorTypedProperties.Contains(prop))
+                {
+                    violations.Add(rel + ":" + lineNo + " uses BindThemeColor with unknown property " + prop + " -- add to allow-list if Color-typed");
+                }
+            }
+
+            // Check direct SetAppThemeColor calls
+            foreach (Match m in setAppThemeColorRegex.Matches(text))
+            {
+                var lineNo = 1 + text.AsSpan(0, m.Index).Count('\n');
+                var line = lines[lineNo - 1];
+                if (line.Contains("=>") || line.Contains("private static")) continue;
+
+                var prop = m.Groups["prop"].Value;
+                if (brushTypedProperties.Contains(prop))
+                {
+                    violations.Add(rel + ":" + lineNo + " uses SetAppThemeColor with Brush-typed property " + prop + " -- use BindThemeBrush for Brush properties");
+                }
+                else if (!colorTypedProperties.Contains(prop))
+                {
+                    violations.Add(rel + ":" + lineNo + " uses SetAppThemeColor with unknown property " + prop + " -- add to allow-list if Color-typed");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "Theme binding property type violations:\n" + string.Join("\n", violations));
+    }
+
     private static HashSet<string> LoadGlobalResourceKeys(string appRoot)
     {
         // Global resource dictionaries merged by App.xaml.

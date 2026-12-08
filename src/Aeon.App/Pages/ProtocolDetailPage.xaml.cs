@@ -1,5 +1,6 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
+using Microsoft.Maui.Controls;
 using Aeon.Data;
 
 namespace Aeon.App.Pages;
@@ -15,6 +16,13 @@ public partial class ProtocolDetailPage : ContentPage
 
     private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
         => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
+
+    private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetBinding(property, new AppThemeBinding
+        {
+            Light = new SolidColorBrush(ThemeColor(lightKey)),
+            Dark = new SolidColorBrush(ThemeColor(darkKey))
+        });
 
     private readonly BundleService _bundle;
     private readonly ConditioningProtocol _protocol;

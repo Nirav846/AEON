@@ -1,5 +1,6 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
+using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace Aeon.App.Pages;
@@ -19,6 +20,13 @@ public partial class WorkoutDetailPage : ContentPage
 
     private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
         => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
+
+    private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetBinding(property, new AppThemeBinding
+        {
+            Light = new SolidColorBrush(ThemeColor(lightKey)),
+            Dark = new SolidColorBrush(ThemeColor(darkKey))
+        });
 
     private readonly WorkoutStore _store;
     private readonly BundleService _bundle;
@@ -120,7 +128,7 @@ public partial class WorkoutDetailPage : ContentPage
                 Margin = new Thickness(0, 4),
                 Content = stack,
             };
-            BindThemeColor(card, Border.StrokeProperty, "BorderLight", "BorderDark");
+            BindThemeBrush(card, Border.StrokeProperty, "BorderLight", "BorderDark");
 
             var tap = new TapGestureRecognizer();
             tap.Tapped += async (_, _) => await OnEntryTappedAsync(index);
