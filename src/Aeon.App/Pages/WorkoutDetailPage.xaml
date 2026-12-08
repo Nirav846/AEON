@@ -11,10 +11,12 @@
         </ScrollView>
         <VerticalStackLayout Grid.Row="1" Padding="16,10" Spacing="8">
             <Button x:Name="ExportButton" Text="Export PDF &amp; share" Clicked="OnExport"
-                    BackgroundColor="{StaticResource Accent}" TextColor="White"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentDark}}"
+                    TextColor="{AppThemeBinding Light={StaticResource TextOnAccentLight}, Dark={StaticResource TextOnAccentDark}}"
                     FontAttributes="Bold" HeightRequest="48" />
             <Button Text="Delete workout" Clicked="OnDelete"
-                    BackgroundColor="{StaticResource Danger}" TextColor="White"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource Danger}, Dark={StaticResource DangerDark}}"
+                    TextColor="{AppThemeBinding Light={StaticResource TextOnAccentLight}, Dark={StaticResource TextOnAccentDark}}"
                     HeightRequest="44" />
         </VerticalStackLayout>
     </Grid>

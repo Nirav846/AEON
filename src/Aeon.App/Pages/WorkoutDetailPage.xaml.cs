@@ -10,12 +10,15 @@ namespace Aeon.App.Pages;
 /// the current text of the source record — never a stale copy.</summary>
 public partial class WorkoutDetailPage : ContentPage
 {
-    /// <summary>Accent shared with the other pages, resolved from the resource
-    /// dictionary rather than hard-coded.</summary>
-    private static Color AccentColor
-        => Application.Current?.Resources.TryGetValue("Accent", out var v) == true && v is Color c
+    /// <summary>Theme-aware semantic colors resolved from the app resource dictionary.
+    /// Keys are lint-checked by ThemeLintTests; missing key means a broken resource dictionary.</summary>
+    private static Color ThemeColor(string key)
+        => Application.Current?.Resources.TryGetValue(key, out var v) == true && v is Color c
             ? c
-            : Color.FromArgb("#8B7CF6");
+            : throw new InvalidOperationException($"Missing color resource '{key}'.");
+
+    private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
 
     private readonly WorkoutStore _store;
     private readonly BundleService _bundle;
@@ -47,7 +50,7 @@ public partial class WorkoutDetailPage : ContentPage
             {
                 Text = _workout.Meta,
                 FontSize = 13,
-                TextColor = Colors.Gray,
+                TextColor = SecondaryTextColor,
             });
         }
 
@@ -68,7 +71,7 @@ public partial class WorkoutDetailPage : ContentPage
                 Text = "Nothing yet. Open a complex or conditioning protocol from Browse, "
                      + "Conditioning or Search, then tap Add to workout.",
                 FontSize = 14,
-                TextColor = Colors.Gray,
+                TextColor = SecondaryTextColor,
                 LineBreakMode = LineBreakMode.WordWrap,
             });
             return;
@@ -87,32 +90,37 @@ public partial class WorkoutDetailPage : ContentPage
                 FontSize = 15,
                 FontAttributes = FontAttributes.Bold,
             });
-            stack.Add(new Label
+            var metaLabel = new Label
             {
                 Text = view.Meta,
                 FontSize = 11,
-                TextColor = Colors.Gray,
-            });
+            };
+            BindThemeColor(metaLabel, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            stack.Add(metaLabel);
 
             // Prescription is the one field Nirav owns — never pulled from the bundle.
             var rx = string.IsNullOrWhiteSpace(entry.Prescription) ? null : entry.Prescription;
-            stack.Add(new Label
+            var rxLabel = new Label
             {
                 Text = rx is null ? "Rx: tap to add prescription" : $"Rx: {rx}",
                 FontSize = 13,
-                TextColor = rx is null ? Colors.Gray : Colors.Black,
                 LineBreakMode = LineBreakMode.WordWrap,
-            });
+            };
+            if (rx is null)
+                BindThemeColor(rxLabel, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            else
+                BindThemeColor(rxLabel, Label.TextColorProperty, "TextPrimaryLight", "TextPrimaryDark");
+            stack.Add(rxLabel);
 
             var card = new Border
             {
-                Stroke = Colors.LightGray,
                 StrokeThickness = 1,
                 StrokeShape = new RoundRectangle { CornerRadius = 12 },
                 Padding = new Thickness(14, 12),
                 Margin = new Thickness(0, 4),
                 Content = stack,
             };
+            BindThemeColor(card, Border.StrokeProperty, "BorderLight", "BorderDark");
 
             var tap = new TapGestureRecognizer();
             tap.Tapped += async (_, _) => await OnEntryTappedAsync(index);

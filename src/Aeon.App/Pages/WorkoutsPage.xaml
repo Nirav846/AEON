@@ -30,7 +30,7 @@
         <Label x:Name="EmptyLabel" Grid.Row="0" IsVisible="False"
                HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
                FontSize="14"
-               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}"
+               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
                Padding="32,0"
                Text="No workouts yet.&#x0a;Open a complex or protocol, then tap Add to workout." />
 

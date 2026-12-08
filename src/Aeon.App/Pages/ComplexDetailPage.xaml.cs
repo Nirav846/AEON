@@ -6,13 +6,15 @@ namespace Aeon.App.Pages;
 
 public partial class ComplexDetailPage : ContentPage
 {
-    /// <summary>Accent shared with the NRV icon and the list chevrons. Resolved
-    /// from the app resource dictionary rather than hard-coded, so the icon and
-    /// the running app cannot drift apart.</summary>
-    private static Color AccentColor
-        => Application.Current?.Resources.TryGetValue("Accent", out var v) == true && v is Color c
+    /// <summary>Theme-aware semantic colors resolved from the app resource dictionary.
+    /// Keys are lint-checked by ThemeLintTests; missing key means a broken resource dictionary.</summary>
+    private static Color ThemeColor(string key)
+        => Application.Current?.Resources.TryGetValue(key, out var v) == true && v is Color c
             ? c
-            : Color.FromArgb("#8B7CF6");
+            : throw new InvalidOperationException($"Missing color resource '{key}'.");
+
+    private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
 
     private readonly BundleService _bundle;
     private readonly Complex _complex;
@@ -40,8 +42,8 @@ public partial class ComplexDetailPage : ContentPage
         {
             Text = $"{_complex.Sport} · {_complex.Role} · {_complex.Category}",
             FontSize = 13,
-            TextColor = Colors.Gray,
         };
+        BindThemeColor(chips, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
         Body.Add(chips);
 
         AddSection("Focus", _complex.Focus);
@@ -101,30 +103,32 @@ public partial class ComplexDetailPage : ContentPage
         }
         if (footers.Count > 0)
         {
-            Body.Add(new Label
+            var footer = new Label
             {
                 Text = string.Join(Environment.NewLine, footers),
                 FontSize = 12,
-                TextColor = Colors.Gray,
-            });
+            };
+            BindThemeColor(footer, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            Body.Add(footer);
         }
     }
 
     private void AddSection(string header, string body)
     {
-        Body.Add(new Label
+        var label = new Label
         {
             Text = header,
             // Section headers sit above the record title's subtitle and below the
             // title itself: uppercase, letter-spaced, accent-coloured, so a long
             // why/cue block reads as its own section rather than running on from
             // the field above it.
-            TextColor = AccentColor,
             FontSize = 12,
             FontAttributes = FontAttributes.Bold,
             CharacterSpacing = 1.1,
             Margin = new Thickness(0, 18, 0, 0),
-        });
+        };
+        BindThemeColor(label, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+        Body.Add(label);
         Body.Add(new Label
         {
             Text = body,
