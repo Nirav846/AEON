@@ -163,6 +163,12 @@ pushed.
 the complex trains or demands — supersede it. Do not reach for `annotate.py`;
 it will refuse anything but `goals`.
 
+## Promotion pitfalls (learned)
+
+- Before staging, confirm equipment names against existing vocab in `data/complexes/` (`rg` over equipment arrays). Map draft names to existing tags (e.g. `Hex Bar` -> `Trap Bar`; "barbell" only if already used) and report the mapping; never invent a new tag silently. If no sensible mapping exists, skip.
+- When promoting several records from one sport inbox, prefer one `promote.py <sport> --all-approved --confirm` run (after confirming the inbox contains only the intended approved records). One-by-one `--confirm` runs work but rebuild the bundle each time and are easy to mis-sequence.
+- After any promote hiccup, stop and verify: `python scripts/validate.py`, then confirm no duplicate ids/names and that the inbox was actually cleared. Do not keep promoting on top of a bad state; repair first.
+
 ## The three design filters (apply to every new complex)
 
 **1. Sport & role specificity**
