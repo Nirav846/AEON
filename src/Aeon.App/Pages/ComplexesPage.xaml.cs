@@ -1,5 +1,5 @@
-using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.Data;
 
 namespace Aeon.App.Pages;
 
@@ -28,11 +28,7 @@ public partial class ComplexesPage : ContentPage
             return;
         }
 
-        IdeasList.ItemsSource = _bundle.Data.Complexes
-            .Where(c => c.Sport == _sport && c.Role == _role && c.Category == _category)
-            .Select(c => new IdeaRow(c))
-            .OrderBy(r => r.Complex.Name, StringComparer.Ordinal)
-            .ToList();
+        IdeasList.ItemsSource = BrowseQuery.Ideas(_bundle.Data.Complexes, _sport, _role, _category).ToList();
     }
 
     private async void OnIdeaSelected(object? sender, SelectionChangedEventArgs e)

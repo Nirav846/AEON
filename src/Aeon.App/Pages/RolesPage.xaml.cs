@@ -1,5 +1,5 @@
-using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.Data;
 
 namespace Aeon.App.Pages;
 
@@ -24,13 +24,7 @@ public partial class RolesPage : ContentPage
             return;
         }
 
-        RolesList.ItemsSource = _bundle.Data.Complexes
-            .Where(c => c.Sport == _sport)
-            .GroupBy(c => c.Role)
-            .Select(g => new RoleRow(g.Key, g.Count()))
-            .OrderBy(r => r.Role == "All" ? 0 : 1)
-            .ThenBy(r => r.Role, StringComparer.Ordinal)
-            .ToList();
+        RolesList.ItemsSource = BrowseQuery.Roles(_bundle.Data.Complexes, _sport).ToList();
     }
 
     private async void OnRoleSelected(object? sender, SelectionChangedEventArgs e)

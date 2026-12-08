@@ -1,9 +1,6 @@
-using Aeon.App.Models;
-using Aeon.App.Services;
+namespace Aeon.Data;
 
-namespace Aeon.App.Pages;
-
-public sealed class BrowseOrder
+public static class BrowseOrder
 {
     private static readonly string[] CategorySequence =
         ["Multi", "Primer", "Core", "Knee Dom", "Hip Dom", "Push", "Pull"];
@@ -17,6 +14,6 @@ public sealed class BrowseOrder
     public static IOrderedEnumerable<string> Roles(IEnumerable<string> roles)
         => roles
             .Distinct()
-            .OrderBy(r => r == "All" ? 0 : 1)
+            .OrderBy(r => string.Equals(r, "All", StringComparison.Ordinal) ? 0 : 1)
             .ThenBy(r => r, StringComparer.Ordinal);
 }

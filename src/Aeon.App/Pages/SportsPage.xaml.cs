@@ -1,4 +1,3 @@
-using Aeon.App.Models;
 using Aeon.App.Services;
 using Aeon.Data;
 
@@ -43,12 +42,7 @@ public partial class SportsPage : ContentPage
 
     private void Populate()
     {
-        var rows = _bundle.Data!.Complexes
-            .GroupBy(c => c.Sport)
-            .Select(g => new SportRow(g.Key, g.Count()))
-            .OrderBy(r => r.Name, StringComparer.Ordinal)
-            .ToList();
-        SportsList.ItemsSource = rows;
+        SportsList.ItemsSource = BrowseQuery.Sports(_bundle.Data!.Complexes).ToList();
 
         var source = _bundle.ServedFromEmbeddedFallback
             ? "bundled copy (cache unusable)"
