@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:models="clr-namespace:Aeon.App.Models"
+             xmlns:models="clr-namespace:Aeon.Data;assembly=Aeon.Data"
              x:Class="Aeon.App.Pages.ComplexesPage">
     <CollectionView x:Name="IdeasList"
                     SelectionMode="Single"
@@ -18,6 +18,8 @@
                     <VerticalStackLayout Spacing="4">
                         <Label Text="{Binding Complex.Name}" Style="{StaticResource CardTitle}" />
                         <Label Text="{Binding Complex.Focus}" Style="{StaticResource CardSubtitle}" />
+                        <Label Text="{Binding AlsoSuitsNote}" Style="{StaticResource CardAccent}"
+                               IsVisible="{Binding ShowAlsoSuits}" />
                         <Label Text="{Binding GoalsPreview}" Style="{StaticResource CardAccent}"
                                IsVisible="{Binding HasGoals}" />
                     </VerticalStackLayout>

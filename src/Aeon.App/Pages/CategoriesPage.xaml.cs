@@ -1,5 +1,5 @@
-using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.Data;
 
 namespace Aeon.App.Pages;
 
@@ -26,12 +26,7 @@ public partial class CategoriesPage : ContentPage
             return;
         }
 
-        CategoriesList.ItemsSource = _bundle.Data.Complexes
-            .Where(c => c.Sport == _sport && c.Role == _role)
-            .GroupBy(c => c.Category)
-            .Select(g => new CategoryRow(g.Key, g.Count()))
-            .OrderBy(r => BrowseOrder.Categories([r.Category]).First())
-            .ToList();
+        CategoriesList.ItemsSource = BrowseQuery.Categories(_bundle.Data.Complexes, _sport, _role).ToList();
     }
 
     private async void OnCategorySelected(object? sender, SelectionChangedEventArgs e)
