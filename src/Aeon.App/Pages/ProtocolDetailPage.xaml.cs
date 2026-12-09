@@ -17,6 +17,9 @@ public partial class ProtocolDetailPage : ContentPage
     private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
         => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
 
+    private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetAppTheme<Brush>(property, new SolidColorBrush(ThemeColor(lightKey)), new SolidColorBrush(ThemeColor(darkKey)));
+
     private readonly BundleService _bundle;
     private readonly ConditioningProtocol _protocol;
 

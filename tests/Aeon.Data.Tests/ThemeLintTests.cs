@@ -243,6 +243,35 @@ public sealed class ThemeLintTests
     }
 
     [Fact]
+    public void CsFiles_DoNotUseLegacyThemeBindingApis()
+    {
+        var root = FindRepoRoot();
+        var csFiles = Directory.GetFiles(Path.Combine(root, "src", "Aeon.App"), "*.cs", SearchOption.AllDirectories)
+            .Where(p => !Normalize(p).Contains("/obj/") && !Normalize(p).Contains("/bin/"))
+            .OrderBy(p => p, StringComparer.Ordinal)
+            .ToList();
+
+        var violations = new List<string>();
+        foreach (var file in csFiles)
+        {
+            var rel = Normalize(Path.GetRelativePath(root, file));
+            var lines = File.ReadAllLines(file);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i];
+                var lineNo = i + 1;
+                if (line.Contains("new AppThemeBinding") || line.Contains("AppThemeBinding<"))
+                    violations.Add(rel + ":" + lineNo + " constructs AppThemeBinding (not public on net10; use SetAppTheme/SetAppThemeColor)");
+                if (Regex.IsMatch(line, @"SetAppThemeColor\s*\([^\n]*new\s+SolidColorBrush"))
+                    violations.Add(rel + ":" + lineNo + " passes SolidColorBrush to SetAppThemeColor (use SetAppTheme<Brush>)");
+                if (Regex.IsMatch(line, @"\b(AccentColor|SecondaryTextColor|PrimaryTextColor)\b"))
+                    violations.Add(rel + ":" + lineNo + " references removed legacy color property");
+            }
+        }
+
+        Assert.True(violations.Count == 0, "Legacy/incorrect theme API usage:\n" + string.Join("\n", violations));
+    }
+    [Fact]
     public void ThemeBindingCalls_TargetColorTypedPropertiesOnly()
     {
         var root = FindRepoRoot();

@@ -20,11 +20,7 @@ public partial class WorkoutDetailPage : ContentPage
         => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
 
     private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
-    {
-        var lightBrush = new SolidColorBrush(ThemeColor(lightKey));
-        var darkBrush = new SolidColorBrush(ThemeColor(darkKey));
-        target.SetAppThemeColor(property, lightBrush, darkBrush);
-    }
+        => target.SetAppTheme<Brush>(property, new SolidColorBrush(ThemeColor(lightKey)), new SolidColorBrush(ThemeColor(darkKey)));
 
     private readonly WorkoutStore _store;
     private readonly BundleService _bundle;
