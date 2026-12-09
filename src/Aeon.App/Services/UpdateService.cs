@@ -116,7 +116,8 @@ public static class UpdateService
             if (root.TryGetProperty("assets", out var assets) &&
                 assets.ValueKind == JsonValueKind.Array)
             {
-                foreach (var asset in assets.EnumerateArray())
+                using var assetsEnumerator = assets.EnumerateArray();
+                foreach (var asset in assetsEnumerator)
                 {
                     if (!asset.TryGetProperty("name", out var nameElement) ||
                         !asset.TryGetProperty("browser_download_url", out var urlElement))
@@ -330,18 +331,20 @@ public static class UpdateService
         if (OperatingSystem.IsAndroidVersionAtLeast(26) &&
             !context.PackageManager!.CanRequestPackageInstalls())
         {
-            var settings = new Android.Content.Intent(
+            using var packageUri = Android.Net.Uri.Parse($"package:{context.PackageName}");
+            using var settings = new Android.Content.Intent(
                 Android.Provider.Settings.ActionManageUnknownAppSources,
-                Android.Net.Uri.Parse($"package:{context.PackageName}"));
+                packageUri);
             settings.AddFlags(Android.Content.ActivityFlags.NewTask);
             context.StartActivity(settings);
             return false;
         }
 
-        var uri = AndroidX.Core.Content.FileProvider.GetUriForFile(
-            context, $"{context.PackageName}.fileprovider", new Java.IO.File(path));
+        using var apkFile = new Java.IO.File(path);
+        using var uri = AndroidX.Core.Content.FileProvider.GetUriForFile(
+            context, $"{context.PackageName}.fileprovider", apkFile);
 
-        var intent = new Android.Content.Intent(Android.Content.Intent.ActionView);
+        using var intent = new Android.Content.Intent(Android.Content.Intent.ActionView);
         intent.SetDataAndType(uri, ApkMimeType);
         intent.AddFlags(Android.Content.ActivityFlags.GrantReadUriPermission |
                         Android.Content.ActivityFlags.NewTask);
