@@ -363,6 +363,30 @@ def check_how_to(path, line_no, r):
                     f"how_to is {len(val)} characters (max {HOW_TO_MAX})")
 
 
+def check_conditioning_also_suits(path, line_no, r):
+    """also_suits is optional; when present must be valid sports, unique, and not own sport."""
+    if "also_suits" not in r:
+        return
+    val = r.get("also_suits")
+    if not isinstance(val, list):
+        yield_error(path, line_no, f"also_suits must be an array, got {type(val).__name__}")
+        return
+    seen = set()
+    for item in val:
+        if not isinstance(item, str):
+            yield_error(path, line_no, f"also_suits item must be a string, got {type(item).__name__}")
+            continue
+        if item not in VALID_SPORTS:
+            yield_error(path, line_no, f"also_suits '{item}' not in {sorted(VALID_SPORTS)}")
+            continue
+        if item in seen:
+            yield_error(path, line_no, f"also_suits contains duplicate '{item}'")
+            continue
+        seen.add(item)
+        if item == r.get("sport"):
+            yield_error(path, line_no, f"also_suits must not contain the record's own sport '{item}'")
+
+
 def check_conditioning_record(path, line_no, r, schema, required):
     """Validate one conditioning protocol record.
 
@@ -382,6 +406,7 @@ def check_conditioning_record(path, line_no, r, schema, required):
     check_schema_conformance(path, line_no, r, "conditioning", schema)
     check_targets(path, line_no, r)
     check_how_to(path, line_no, r)
+    check_conditioning_also_suits(path, line_no, r)
 
 
 def check_ids(all_records):
@@ -534,7 +559,10 @@ def main():
     # inbox, so `validate.py data/inbox/proposed/conditioning.jsonl` inspects exactly
     # what it says. Without this the single-file form silently reported 0 records.
     explicit_cond = [Path(p) for p in cond_only]
-    staging_paths = explicit_cond if explicit_cond else [ROOT / "data/inbox/proposed" / CONDITIONING_INBOX]
+    staging_paths = explicit_cond if explicit_cond else [
+        ROOT / "data/inbox/proposed" / CONDITIONING_INBOX,
+        ROOT / "data/inbox/rejected" / CONDITIONING_INBOX,
+    ]
 
     all_records = []
     for path in targets:
@@ -584,7 +612,7 @@ def main():
         check_embedded_freshness()
 
     if ERRORS:
-        print(f"FAILED — {len(ERRORS)} issue(s):\n")
+        print(f"FAILED - {len(ERRORS)} issue(s):\n")
         for e in ERRORS:
             print(" -", e)
         if WARNINGS:
@@ -593,7 +621,9 @@ def main():
                 print(" ~", w)
         sys.exit(1)
     else:
-        print(f"OK — {len(all_records)} record(s) validated, no issues.")
+        non_cond = [t for t in all_records if os.path.basename(t[0]) != CONDITIONING_INBOX]
+        total = len(non_cond) + len(conditioning_records)
+        print(f"OK - {total} record(s) validated, no issues.")
         if WARNINGS:
             print(f"\n{len(WARNINGS)} warning(s):\n")
             for w in WARNINGS:
