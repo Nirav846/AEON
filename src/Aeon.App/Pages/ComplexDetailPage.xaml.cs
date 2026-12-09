@@ -18,11 +18,11 @@ public partial class ComplexDetailPage : ContentPage
         => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
 
     private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
-        => target.SetBinding(property, new AppThemeBinding
-        {
-            Light = new SolidColorBrush(ThemeColor(lightKey)),
-            Dark = new SolidColorBrush(ThemeColor(darkKey))
-        });
+    {
+        var lightBrush = new SolidColorBrush(ThemeColor(lightKey));
+        var darkBrush = new SolidColorBrush(ThemeColor(darkKey));
+        target.SetAppThemeColor(property, lightBrush, darkBrush);
+    }
 
     private readonly BundleService _bundle;
     private readonly Complex _complex;
@@ -111,32 +111,29 @@ public partial class ComplexDetailPage : ContentPage
         }
         if (footers.Count > 0)
         {
-            var footer = new Label
+            var footerLabel = new Label
             {
                 Text = string.Join(Environment.NewLine, footers),
                 FontSize = 12,
             };
-            BindThemeColor(footer, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
-            Body.Add(footer);
+            BindThemeColor(footerLabel, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            Body.Add(footerLabel);
         }
     }
 
     private void AddSection(string header, string body)
     {
-        var label = new Label
+        var headerLabel = new Label
         {
             Text = header,
-            // Section headers sit above the record title's subtitle and below the
-            // title itself: uppercase, letter-spaced, accent-coloured, so a long
-            // why/cue block reads as its own section rather than running on from
-            // the field above it.
             FontSize = 12,
             FontAttributes = FontAttributes.Bold,
             CharacterSpacing = 1.1,
             Margin = new Thickness(0, 18, 0, 0),
         };
-        BindThemeColor(label, Label.TextColorProperty, "AccentTextLight", "AccentDark");
-        Body.Add(label);
+        BindThemeColor(headerLabel, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+        Body.Add(headerLabel);
+
         Body.Add(new Label
         {
             Text = body,

@@ -286,12 +286,12 @@ public sealed class ThemeLintTests
             // Check BindThemeColor calls
             foreach (Match m in bindThemeColorRegex.Matches(text))
             {
-                // Skip if this match is on a method definition line (contains "=>" or "private static")
                 var lineNo = 1 + text.AsSpan(0, m.Index).Count('\n');
                 var line = lines[lineNo - 1];
                 if (line.Contains("=>") || line.Contains("private static")) continue;
 
                 var prop = m.Groups["prop"].Value;
+                if (prop == "property") continue; // method parameter name
                 if (brushTypedProperties.Contains(prop))
                 {
                     violations.Add(rel + ":" + lineNo + " uses BindThemeColor with Brush-typed property " + prop + " -- use BindThemeBrush for Brush properties");
@@ -310,6 +310,7 @@ public sealed class ThemeLintTests
                 if (line.Contains("=>") || line.Contains("private static")) continue;
 
                 var prop = m.Groups["prop"].Value;
+                if (prop == "property") continue; // method parameter name
                 if (brushTypedProperties.Contains(prop))
                 {
                     violations.Add(rel + ":" + lineNo + " uses SetAppThemeColor with Brush-typed property " + prop + " -- use BindThemeBrush for Brush properties");

@@ -1,7 +1,7 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
-using Microsoft.Maui.Controls;
 using Aeon.Data;
+using Microsoft.Maui.Controls;
 
 namespace Aeon.App.Pages;
 
@@ -16,13 +16,6 @@ public partial class ProtocolDetailPage : ContentPage
 
     private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
         => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
-
-    private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
-        => target.SetBinding(property, new AppThemeBinding
-        {
-            Light = new SolidColorBrush(ThemeColor(lightKey)),
-            Dark = new SolidColorBrush(ThemeColor(darkKey))
-        });
 
     private readonly BundleService _bundle;
     private readonly ConditioningProtocol _protocol;
@@ -83,9 +76,6 @@ public partial class ProtocolDetailPage : ContentPage
         var label = new Label
         {
             Text = text,
-            // Uppercase, letter-spaced and accent-coloured so each field reads as its
-            // own section. Matches ComplexDetailPage so the two detail views share one
-            // hierarchy: name > section header > value.
             FontSize = 12,
             FontAttributes = FontAttributes.Bold,
             CharacterSpacing = 1.1,
@@ -107,10 +97,7 @@ public partial class ProtocolDetailPage : ContentPage
             FontSize = 15,
             LineBreakMode = LineBreakMode.WordWrap,
         };
-        if (raw is null)
-            BindThemeColor(label, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
-        else
-            BindThemeColor(label, Label.TextColorProperty, "TextPrimaryLight", "TextPrimaryDark");
+        BindThemeColor(label, Label.TextColorProperty, raw is null ? "TextSecondaryLight" : "TextPrimaryLight", raw is null ? "TextSecondaryDark" : "TextPrimaryDark");
         return label;
     }
 
