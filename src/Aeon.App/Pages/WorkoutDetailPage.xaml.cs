@@ -2,6 +2,7 @@ using Aeon.App.Models;
 using Aeon.App.Services;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
+using static Aeon.App.Services.ThemeBindings;
 
 namespace Aeon.App.Pages;
 
@@ -11,17 +12,6 @@ namespace Aeon.App.Pages;
 /// the current text of the source record - never a stale copy.</summary>
 public partial class WorkoutDetailPage : ContentPage
 {
-    private static Color ThemeColor(string key)
-        => Application.Current?.Resources.TryGetValue(key, out var v) == true && v is Color c
-            ? c
-            : throw new InvalidOperationException($"Missing color resource '{key}'.");
-
-    private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
-        => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
-
-    private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
-        => target.SetAppTheme<Brush>(property, new SolidColorBrush(ThemeColor(lightKey)), new SolidColorBrush(ThemeColor(darkKey)));
-
     private readonly WorkoutStore _store;
     private readonly BundleService _bundle;
     private readonly Workout _workout;

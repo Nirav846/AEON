@@ -2,24 +2,12 @@ using Aeon.App.Models;
 using Aeon.App.Services;
 using Microsoft.Maui.Controls;
 using Aeon.Data;
+using static Aeon.App.Services.ThemeBindings;
 
 namespace Aeon.App.Pages;
 
 public partial class ComplexDetailPage : ContentPage
 {
-    /// <summary>Theme-aware semantic colors resolved from the app resource dictionary.
-    /// Keys are lint-checked by ThemeLintTests; missing key means a broken resource dictionary.</summary>
-    private static Color ThemeColor(string key)
-        => Application.Current?.Resources.TryGetValue(key, out var v) == true && v is Color c
-            ? c
-            : throw new InvalidOperationException($"Missing color resource '{key}'.");
-
-    private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
-        => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
-
-    private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
-        => target.SetAppTheme<Brush>(property, new SolidColorBrush(ThemeColor(lightKey)), new SolidColorBrush(ThemeColor(darkKey)));
-
     private readonly BundleService _bundle;
     private readonly Complex _complex;
 
