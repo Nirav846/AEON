@@ -148,11 +148,14 @@ public sealed class ThemeLintTests
         var violations = new List<string>();
 
         // Matches: Resources["Key"], Resources.TryGetValue("Key", ...), SetDynamicResource(..., "Key")
+        // Also matches ThemeBindings helper calls: BindThemeColor/BindThemeBrush(..., "LightKey", "DarkKey")
         var patterns = new[]
         {
             new Regex(@"Resources\[\s*""(?<k>[^""]+)""\s*\]", RegexOptions.Compiled),
             new Regex(@"TryGetValue\(\s*""(?<k>[^""]+)""", RegexOptions.Compiled),
             new Regex(@"SetDynamicResource\([^,]+,\s*""(?<k>[^""]+)""\)", RegexOptions.Compiled),
+            new Regex(@"BindThemeColor\s*\([^,]+,\s*[^,]+,\s*""(?<k>[^""]+)""\s*,\s*""(?<k2>[^""]+)""\s*\)", RegexOptions.Compiled),
+            new Regex(@"BindThemeBrush\s*\([^,]+,\s*[^,]+,\s*""(?<k>[^""]+)""\s*,\s*""(?<k2>[^""]+)""\s*\)", RegexOptions.Compiled),
         };
 
         foreach (var file in csFiles)
@@ -162,11 +165,15 @@ public sealed class ThemeLintTests
             {
                 foreach (Match m in rx.Matches(text))
                 {
-                    var key = m.Groups["k"].Value;
-                    if (definedGlobal.Contains(key)) continue;
-                    var rel = Normalize(Path.GetRelativePath(root, file));
-                    var line = 1 + text.AsSpan(0, m.Index).Count('\n');
-                    violations.Add($"{rel}:{line} missing resource key '{key}'");
+                    var keys = new List<string> { m.Groups["k"].Value };
+                    if (m.Groups["k2"].Success) keys.Add(m.Groups["k2"].Value);
+                    foreach (var key in keys)
+                    {
+                        if (definedGlobal.Contains(key)) continue;
+                        var rel = Normalize(Path.GetRelativePath(root, file));
+                        var line = 1 + text.AsSpan(0, m.Index).Count('\n');
+                        violations.Add($"{rel}:{line} missing resource key '{key}'");
+                    }
                 }
             }
         }
@@ -272,6 +279,42 @@ public sealed class ThemeLintTests
         Assert.True(violations.Count == 0, "Legacy/incorrect theme API usage:\n" + string.Join("\n", violations));
     }
     [Fact]
+    public void ThemeHelpers_AreDefinedOnlyInThemeBindings()
+    {
+        var root = FindRepoRoot();
+        var csFiles = Directory.GetFiles(Path.Combine(root, "src", "Aeon.App"), "*.cs", SearchOption.AllDirectories)
+            .Where(p => !Normalize(p).Contains("/obj/") && !Normalize(p).Contains("/bin/"))
+            .OrderBy(p => p, StringComparer.Ordinal)
+            .ToList();
+
+        var violations = new List<string>();
+        foreach (var file in csFiles)
+        {
+            var rel = Normalize(Path.GetRelativePath(root, file));
+            var text = File.ReadAllText(file);
+            bool isOwner = rel.EndsWith("src/Aeon.App/Services/ThemeBindings.cs", StringComparison.Ordinal);
+
+            var defs = new[]
+            {
+                "ThemeColor(string key)",
+                "BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)",
+                "BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)",
+            };
+
+            foreach (var def in defs)
+            {
+                var hasDef = text.Contains(def, StringComparison.Ordinal);
+                if (isOwner && !hasDef)
+                    violations.Add(rel + " missing helper definition: " + def);
+                if (!isOwner && hasDef)
+                    violations.Add(rel + " defines theme helper copy: " + def);
+            }
+        }
+
+        Assert.True(violations.Count == 0, "Theme helper definitions must live only in Services/ThemeBindings.cs:\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
     public void ThemeBindingCalls_TargetColorTypedPropertiesOnly()
     {
         var root = FindRepoRoot();
@@ -317,7 +360,8 @@ public sealed class ThemeLintTests
             {
                 var lineNo = 1 + text.AsSpan(0, m.Index).Count('\n');
                 var line = lines[lineNo - 1];
-                if (line.Contains("=>") || line.Contains("private static")) continue;
+                // Skip helper method definitions (ThemeBindings.cs) and any method signature.
+                if (line.Contains("=>") || line.Contains("private static") || line.Contains("internal static")) continue;
 
                 var prop = m.Groups["prop"].Value;
                 if (prop == "property") continue; // method parameter name
@@ -336,7 +380,7 @@ public sealed class ThemeLintTests
             {
                 var lineNo = 1 + text.AsSpan(0, m.Index).Count('\n');
                 var line = lines[lineNo - 1];
-                if (line.Contains("=>") || line.Contains("private static")) continue;
+                if (line.Contains("=>") || line.Contains("private static") || line.Contains("internal static")) continue;
 
                 var prop = m.Groups["prop"].Value;
                 if (prop == "property") continue; // method parameter name
