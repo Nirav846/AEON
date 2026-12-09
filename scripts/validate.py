@@ -602,8 +602,9 @@ def main():
     # between a staged placeholder and a live id is not a real conflict and flagging
     # it would be noise. (Staged complexes carry unique placeholder ids for the
     # opposite reason - there, check_ids does run over the inbox.)
+    live_cond_path = str((ROOT / "data" / "conditioning.jsonl").resolve())
     check_ids([t for t in conditioning_records
-               if os.path.basename(t[0]) != CONDITIONING_INBOX])
+               if str(Path(t[0]).resolve()) == live_cond_path])
 
     if full_repo:
         conditioning_ids = {r["id"] for _, _, r in conditioning_records}
