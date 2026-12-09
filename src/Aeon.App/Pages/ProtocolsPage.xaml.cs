@@ -24,10 +24,9 @@ public partial class ProtocolsPage : ContentPage
 
     private void Populate()
     {
-        ProtocolsList.ItemsSource = _bundle.Data!.Conditioning
-            .Where(p => p.Sport == _sport && p.Modality == _modality)
-            .OrderBy(p => p.Id)
-            .Select(p => new ProtocolRow(p))
+        var items = ConditioningBrowseQuery.Protocols(_bundle.Data!.Conditioning, _sport, _modality);
+        ProtocolsList.ItemsSource = items
+            .Select(item => new ProtocolRow(item.Protocol, item.IsAlsoSuit, item.AlsoSuitsNote))
             .ToList();
     }
 

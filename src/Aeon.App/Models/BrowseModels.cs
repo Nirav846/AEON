@@ -13,12 +13,13 @@ public sealed record SearchRow(Complex Complex, string MatchedIn);
 // has, so the browse axis is Sport -> Modality -> Protocol rather than the Complex
 // Sport -> Role -> Category -> Idea.
 
-public sealed record ConditioningSportRow(string Name, int ProtocolCount);
+// ConditioningSportRow/ModalityRow moved to Aeon.Data (ConditioningBrowseQuery.cs) for shared pure query/tests.
 
-public sealed record ModalityRow(string Modality, int ProtocolCount);
 
-public sealed record ProtocolRow(ConditioningProtocol Protocol)
+public sealed record ProtocolRow(ConditioningProtocol Protocol, bool IsAlsoSuit = false, string? AlsoSuitsNote = null)
 {
+    public bool ShowAlsoSuits => IsAlsoSuit && !string.IsNullOrWhiteSpace(AlsoSuitsNote);
+
     /// <summary>
     /// Targets are free-form and context-dependent on modality (pace km/h, watts,
     /// seconds, grade, load, belt instruction), so the raw string is shown verbatim

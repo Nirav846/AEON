@@ -1,4 +1,3 @@
-using Aeon.App.Models;
 using Aeon.App.Services;
 using Aeon.Data;
 
@@ -39,11 +38,7 @@ public partial class ConditioningPage : ContentPage
 
     private void Populate()
     {
-        var rows = _bundle.Data!.Conditioning
-            .GroupBy(p => p.Sport)
-            .Select(g => new ConditioningSportRow(g.Key, g.Count()))
-            .OrderBy(r => r.Name, StringComparer.Ordinal)
-            .ToList();
+        var rows = ConditioningBrowseQuery.Sports(_bundle.Data!.Conditioning);
         SportsList.ItemsSource = rows;
         FooterLabel.Text = $"{rows.Count} sports · {_bundle.Data.Conditioning.Count} protocols";
     }

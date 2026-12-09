@@ -1,4 +1,3 @@
-using Aeon.App.Models;
 using Aeon.App.Services;
 using Aeon.Data;
 
@@ -22,18 +21,12 @@ public partial class ModalitiesPage : ContentPage
 
     private void Populate()
     {
-        var rows = _bundle.Data!.Conditioning
-            .Where(p => p.Sport == _sport)
-            .GroupBy(p => p.Modality)
-            .Select(g => new ModalityRow(g.Key, g.Count()))
-            .OrderBy(r => r.Modality, StringComparer.Ordinal)
-            .ToList();
-        ModalitiesList.ItemsSource = rows;
+        ModalitiesList.ItemsSource = ConditioningBrowseQuery.Modalities(_bundle.Data!.Conditioning, _sport);
     }
 
     private async void OnModalitySelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not ModalityRow row)
+        if (e.CurrentSelection.FirstOrDefault() is not ConditioningModalityRow row)
         {
             return;
         }
