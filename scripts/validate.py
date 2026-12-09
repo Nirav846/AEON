@@ -344,6 +344,25 @@ def check_targets(path, line_no, r):
                           f"- check it is not malformed")
 
 
+HOW_TO_MAX = 700
+
+
+def check_how_to(path, line_no, r):
+    """how_to is optional; when present it must be a non-empty string, max 700 chars."""
+    if "how_to" not in r:
+        return
+    val = r.get("how_to")
+    if not isinstance(val, str):
+        yield_error(path, line_no, f"how_to must be a string, got {type(val).__name__}")
+        return
+    if not val.strip():
+        yield_error(path, line_no, "how_to must not be empty when present")
+        return
+    if len(val) > HOW_TO_MAX:
+        yield_error(path, line_no,
+                    f"how_to is {len(val)} characters (max {HOW_TO_MAX})")
+
+
 def check_conditioning_record(path, line_no, r, schema, required):
     """Validate one conditioning protocol record.
 
@@ -362,6 +381,7 @@ def check_conditioning_record(path, line_no, r, schema, required):
 
     check_schema_conformance(path, line_no, r, "conditioning", schema)
     check_targets(path, line_no, r)
+    check_how_to(path, line_no, r)
 
 
 def check_ids(all_records):
