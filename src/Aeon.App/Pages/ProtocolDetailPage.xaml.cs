@@ -38,6 +38,8 @@ public partial class ProtocolDetailPage : ContentPage
         Body.Add(chips);
 
         AddSection("Work : rest", _protocol.WorkToRest);
+        if (!string.IsNullOrWhiteSpace(_protocol.HowTo))
+            AddSection("How to perform", _protocol.HowTo);
 
         // Targets are printed as raw strings with no unit label. The unit depends on
         // the modality - pace km/h, watts, seconds, grade, load or a belt
