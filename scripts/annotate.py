@@ -43,6 +43,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The single field this script is permitted to write. Anything not in here is
 # out of scope by definition.
 WRITABLE_FIELDS = {"goals"}
+CONDITIONING_WRITABLE_FIELDS = {"how_to", "also_suits"}
+CONDITIONING_PATH = os.path.join(ROOT, "data", "conditioning.jsonl")
+VALID_SPORTS = {"Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal"}
+HOW_TO_MAX = 700
 
 EXIT_OK = 0
 EXIT_VALIDATE_FAILED = 1
@@ -141,18 +145,180 @@ def resolve_sport_path(sport):
     return None
 
 
+def _load_lines(path):
+    with open(path, "r", encoding="utf-8", newline="") as fh:
+        original = fh.read()
+    return original, original.split("\n")
+
+
+def _write_lines(path, original, lines, label, record_id, record_name, after_summary):
+    new_text = "\n".join(lines)
+    tmp_path = path + ".annotate.tmp"
+    try:
+        with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(new_text)
+        os.replace(tmp_path, path)
+    except OSError as exc:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+        print("error: could not write {}: {}".format(path, exc))
+        return EXIT_VALIDATE_FAILED
+
+    if run_validate("after"):
+        print("\nannotated {} id {} ({}): {}".format(label, record_id, record_name, after_summary))
+        rebuild_bundle()
+        return EXIT_OK
+
+    print("error: post-write validation failed - restoring original file")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(original)
+    print("restored {} to its pre-annotation contents".format(os.path.relpath(path, ROOT)))
+    return EXIT_ROLLED_BACK
+
+
+def main_conditioning(args):
+    if args.dry_run and args.confirm:
+        print("error: --dry-run and --confirm are mutually exclusive")
+        return EXIT_REFUSED
+    if not args.name:
+        print("error: conditioning annotate requires --name \"<exact name>\"")
+        return EXIT_REFUSED
+    if args.how_to is None and args.also_suits is None:
+        print("error: conditioning annotate requires --how-to and/or --also-suits")
+        return EXIT_REFUSED
+    # refuse any other field request: only these two flags exist; also reject goals positional misuse
+    if args.goals:
+        print("error: conditioning annotate may change only how_to and also_suits (no goals/other fields)")
+        return EXIT_REFUSED
+
+    path = CONDITIONING_PATH
+    if not os.path.exists(path):
+        print("error: missing {}".format(os.path.relpath(path, ROOT)))
+        return EXIT_REFUSED
+
+    original, lines = _load_lines(path)
+    matches = []
+    for i, line in enumerate(lines):
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if rec.get("id") == args.id:
+            matches.append((i, rec))
+    if not matches:
+        print("error: no conditioning record with id {} in {}".format(args.id, os.path.relpath(path, ROOT)))
+        return EXIT_REFUSED
+    if len(matches) > 1:
+        print("error: id {} appears {} times - refusing to guess".format(args.id, len(matches)))
+        return EXIT_REFUSED
+    line_no, record = matches[0]
+
+    if record.get("name") != args.name:
+        print("error: id {} name mismatch: expected {!r}, found {!r}".format(args.id, args.name, record.get("name")))
+        print("       conditioning annotate requires id AND exact name")
+        return EXIT_REFUSED
+    if record.get("status") != "approved":
+        print("error: id {} is {!r}, not 'approved'".format(args.id, record.get("status")))
+        return EXIT_REFUSED
+
+    updated = dict(record)
+    changes = []
+    if args.how_to is not None:
+        if not isinstance(args.how_to, str) or not args.how_to.strip():
+            print("error: --how-to must be a non-empty string")
+            return EXIT_REFUSED
+        if len(args.how_to) > HOW_TO_MAX:
+            print("error: --how-to is {} characters (max {})".format(len(args.how_to), HOW_TO_MAX))
+            return EXIT_REFUSED
+        updated["how_to"] = args.how_to
+        changes.append("how_to")
+    if args.also_suits is not None:
+        raw = args.also_suits.strip()
+        items = [] if raw == "" else [x.strip() for x in raw.split(",")]
+        items = [x for x in items if x]
+        seen = set()
+        for item in items:
+            if item not in VALID_SPORTS:
+                print("error: also_suits '{}' not in {}".format(item, sorted(VALID_SPORTS)))
+                return EXIT_REFUSED
+            if item in seen:
+                print("error: also_suits contains duplicate '{}'".format(item))
+                return EXIT_REFUSED
+            seen.add(item)
+            if item == record.get("sport"):
+                print("error: also_suits must not contain the record's own sport '{}'".format(item))
+                return EXIT_REFUSED
+        updated["also_suits"] = items
+        changes.append("also_suits")
+
+    touched = {k for k in set(record) | set(updated) if record.get(k) != updated.get(k)}
+    if not touched <= CONDITIONING_WRITABLE_FIELDS:
+        print("error: would change {}, only {} permitted".format(sorted(touched), sorted(CONDITIONING_WRITABLE_FIELDS)))
+        return EXIT_REFUSED
+
+    print("annotate preview (conditioning {})".format(args.id))
+    print("  file   : {}".format(os.path.relpath(path, ROOT)))
+    print("  line   : {}".format(line_no + 1))
+    print("  name   : {}".format(record.get("name")))
+    print("  sport  : {}".format(record.get("sport")))
+    print("  status : {}".format(record.get("status")))
+    if "how_to" in changes:
+        before = record.get("how_to")
+        after = updated.get("how_to")
+        print("  how_to before: {}".format("(none)" if before is None else "({} chars)".format(len(str(before)))))
+        print("  how_to after : ({} chars)".format(len(str(after))))
+    if "also_suits" in changes:
+        print("  also_suits before: {}".format(record.get("also_suits")))
+        print("  also_suits after : {}".format(updated.get("also_suits")))
+    print("  writes : {} only".format(", ".join(changes)))
+
+    if not touched:
+        print("\nno change - nothing written.")
+        return EXIT_OK
+    if not args.confirm:
+        print("\npreview only - nothing written. Pass --confirm to apply.")
+        return EXIT_OK
+
+    if not run_validate("before"):
+        print("error: repo does not validate - aborting without writing")
+        return EXIT_VALIDATE_FAILED
+
+    new_line = json.dumps(updated, ensure_ascii=False)
+    if json.loads(new_line) != updated:
+        print("error: reserialisation did not round-trip - aborting")
+        return EXIT_VALIDATE_FAILED
+    # byte-for-byte guarantee for other lines: only this line changes
+    lines[line_no] = new_line
+    return _write_lines(path, original, lines, "conditioning", args.id, record.get("name"), ", ".join(changes))
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description="Edit ONLY the goals array on an existing approved complex.",
+        description="Edit ONLY the goals array on an existing approved complex, or (conditioning mode) only how_to/also_suits on an approved conditioning record.",
         epilog="Without --confirm this prints a preview and writes nothing.")
-    parser.add_argument("sport", help="sport, e.g. cricket")
-    parser.add_argument("id", type=int, help="complex id (not a name)")
-    parser.add_argument("goals", nargs="+", help="one or more short outcome phrases")
+    parser.add_argument("sport", help="sport, e.g. cricket; or 'conditioning' for conditioning mode")
+    parser.add_argument("id", type=int, help="record id (not a name)")
+    parser.add_argument("goals", nargs="*", help="complex mode: one or more short outcome phrases")
+    parser.add_argument("--name", help="conditioning mode: exact record name (required)")
+    parser.add_argument("--how-to", dest="how_to", help="conditioning mode: new how_to text")
+    parser.add_argument("--also-suits", dest="also_suits", help="conditioning mode: comma-separated sports list (e.g. Tennis,Badminton)")
     parser.add_argument("--confirm", action="store_true",
                         help="actually write (otherwise preview only)")
     parser.add_argument("--dry-run", action="store_true",
                         help="no-op alias, kept for symmetry with promote.py")
     args = parser.parse_args()
+
+    if args.sport.strip().lower() == "conditioning":
+        return main_conditioning(args)
+
+    if args.name or args.how_to is not None or args.also_suits is not None:
+        print("error: --name/--how-to/--also-suits are only valid in conditioning mode")
+        return EXIT_REFUSED
+    if not args.goals:
+        print("error: complex mode requires one or more goal phrases")
+        return EXIT_REFUSED
 
     if args.dry_run and args.confirm:
         print("error: --dry-run and --confirm are mutually exclusive")

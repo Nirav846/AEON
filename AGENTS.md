@@ -163,6 +163,34 @@ pushed.
 the complex trains or demands — supersede it. Do not reach for `annotate.py`;
 it will refuse anything but `goals`.
 
+## Conditioning annotate (restricted, policy exception)
+
+Approved conditioning records may be changed in place **only** for `how_to` and
+`also_suits`, via `scripts/annotate.py`:
+
+```
+annotate.py conditioning <id> --name "<exact name>" --how-to "<text>" [--confirm]
+annotate.py conditioning <id> --name "<exact name>" --also-suits Tennis,Badminton [--confirm]
+```
+
+- The target is identified by **id AND exact name**; both must match. Status
+  must be `approved`. Otherwise refuse.
+- Only `how_to` and `also_suits` may change. Any other field request is refused.
+- `how_to`: non-empty string, at most 700 chars. `also_suits`: valid sport enum,
+  unique, must not contain the record's own sport.
+- Preview by default; `--confirm` writes. `validate.py` runs before/after;
+  failed post-check restores the original file byte-for-byte. The bundle is
+  rebuilt on the `--confirm` path (same as complex annotate).
+
+**Why this exception exists.** Conditioning has no supersede path (`promote.py`
+refuses it) and saved workouts reference protocols by id (`RefType="conditioning"`,
+`RefId`), so changing ids or superseding would orphan workout links. `how_to` and
+`also_suits` do not change what a protocol trains or its identity.
+
+**Supersede remains unsupported for conditioning** for that same identity/link
+reason. Everything except `how_to`/`also_suits` on an approved conditioning
+record still requires the normal inbox/proposal workflow.
+
 ## Promotion pitfalls (learned)
 
 - Before staging, confirm equipment names against existing vocab in `data/complexes/` (`rg` over equipment arrays). Map draft names to existing tags (e.g. `Hex Bar` -> `Trap Bar`; "barbell" only if already used) and report the mapping; never invent a new tag silently. If no sensible mapping exists, skip.

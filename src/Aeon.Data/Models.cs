@@ -74,6 +74,7 @@ public sealed record ConditioningProtocol
     [JsonPropertyName("male_target")] public string? MaleTarget { get; init; }
     [JsonPropertyName("female_target")] public string? FemaleTarget { get; init; }
     [JsonPropertyName("how_to")] public string? HowTo { get; init; }
+    [JsonPropertyName("also_suits")] public List<string>? AlsoSuits { get; init; }
     [JsonPropertyName("status")] public string Status { get; init; } = "";
 }
 
