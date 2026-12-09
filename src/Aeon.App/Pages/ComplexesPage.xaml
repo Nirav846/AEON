@@ -9,7 +9,7 @@
         <CollectionView.EmptyView>
             <Label Text="No complexes for this combination"
                    FontSize="14"
-                   TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}"
+                   TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
                    HorizontalOptions="Center" Margin="24" />
         </CollectionView.EmptyView>
         <CollectionView.ItemTemplate>

@@ -1,5 +1,6 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
+using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace Aeon.App.Pages;
@@ -7,15 +8,19 @@ namespace Aeon.App.Pages;
 /// <summary>One workout: header, ordered exercise cards (tap a card to edit its
 /// freeform prescription or remove it), and export/delete actions. Every render
 /// resolves entries live against the current bundle, so what's on screen is always
-/// the current text of the source record — never a stale copy.</summary>
+/// the current text of the source record - never a stale copy.</summary>
 public partial class WorkoutDetailPage : ContentPage
 {
-    /// <summary>Accent shared with the other pages, resolved from the resource
-    /// dictionary rather than hard-coded.</summary>
-    private static Color AccentColor
-        => Application.Current?.Resources.TryGetValue("Accent", out var v) == true && v is Color c
+    private static Color ThemeColor(string key)
+        => Application.Current?.Resources.TryGetValue(key, out var v) == true && v is Color c
             ? c
-            : Color.FromArgb("#8B7CF6");
+            : throw new InvalidOperationException($"Missing color resource '{key}'.");
+
+    private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
+
+    private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetAppTheme<Brush>(property, new SolidColorBrush(ThemeColor(lightKey)), new SolidColorBrush(ThemeColor(darkKey)));
 
     private readonly WorkoutStore _store;
     private readonly BundleService _bundle;
@@ -41,36 +46,40 @@ public partial class WorkoutDetailPage : ContentPage
             FontSize = 22,
             FontAttributes = FontAttributes.Bold,
         });
+
         if (!string.IsNullOrWhiteSpace(_workout.Meta))
         {
-            Body.Add(new Label
+            var meta = new Label
             {
                 Text = _workout.Meta,
                 FontSize = 13,
-                TextColor = Colors.Gray,
-            });
+            };
+            BindThemeColor(meta, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            Body.Add(meta);
         }
 
-        Body.Add(new Label
+        var exercisesHeader = new Label
         {
             Text = "EXERCISES",
-            TextColor = AccentColor,
             FontSize = 12,
             FontAttributes = FontAttributes.Bold,
             CharacterSpacing = 1.1,
             Margin = new Thickness(0, 14, 0, 2),
-        });
+        };
+        BindThemeColor(exercisesHeader, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+        Body.Add(exercisesHeader);
 
         if (_workout.Entries.Count == 0)
         {
-            Body.Add(new Label
+            var empty = new Label
             {
                 Text = "Nothing yet. Open a complex or conditioning protocol from Browse, "
                      + "Conditioning or Search, then tap Add to workout.",
                 FontSize = 14,
-                TextColor = Colors.Gray,
                 LineBreakMode = LineBreakMode.WordWrap,
-            });
+            };
+            BindThemeColor(empty, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            Body.Add(empty);
             return;
         }
 
@@ -87,32 +96,41 @@ public partial class WorkoutDetailPage : ContentPage
                 FontSize = 15,
                 FontAttributes = FontAttributes.Bold,
             });
-            stack.Add(new Label
-            {
-                Text = view.Meta,
-                FontSize = 11,
-                TextColor = Colors.Gray,
-            });
 
-            // Prescription is the one field Nirav owns — never pulled from the bundle.
+            if (view.Meta is not null)
+            {
+                var metaLabel = new Label
+                {
+                    Text = view.Meta,
+                    FontSize = 11,
+                };
+                BindThemeColor(metaLabel, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+                stack.Add(metaLabel);
+            }
+
+            // Prescription is the one field Nirav owns - never pulled from the bundle.
             var rx = string.IsNullOrWhiteSpace(entry.Prescription) ? null : entry.Prescription;
-            stack.Add(new Label
+            var rxLabel = new Label
             {
                 Text = rx is null ? "Rx: tap to add prescription" : $"Rx: {rx}",
                 FontSize = 13,
-                TextColor = rx is null ? Colors.Gray : Colors.Black,
                 LineBreakMode = LineBreakMode.WordWrap,
-            });
+            };
+            if (rx is null)
+                BindThemeColor(rxLabel, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            else
+                BindThemeColor(rxLabel, Label.TextColorProperty, "TextPrimaryLight", "TextPrimaryDark");
+            stack.Add(rxLabel);
 
             var card = new Border
             {
-                Stroke = Colors.LightGray,
                 StrokeThickness = 1,
                 StrokeShape = new RoundRectangle { CornerRadius = 12 },
                 Padding = new Thickness(14, 12),
                 Margin = new Thickness(0, 4),
                 Content = stack,
             };
+            BindThemeBrush(card, Border.StrokeProperty, "BorderLight", "BorderDark");
 
             var tap = new TapGestureRecognizer();
             tap.Tapped += async (_, _) => await OnEntryTappedAsync(index);
@@ -135,7 +153,7 @@ public partial class WorkoutDetailPage : ContentPage
                 "Type it as you'd say it on the floor",
                 "Save",
                 "Cancel",
-                "e.g. 4×5 @ 80% · 90s rest",
+                "e.g. 4x5 @ 80% · 90s rest",
                 initialValue: entry.Prescription);
             if (text is null)
             {
@@ -167,7 +185,7 @@ public partial class WorkoutDetailPage : ContentPage
 
     private async void OnEditDetails(object? sender, EventArgs e)
     {
-        // Cancel on either prompt aborts the whole edit — stated in the meta hint so
+        // Cancel on either prompt aborts the whole edit - stated in the meta hint so
         // "back out of the second box" is never mistaken for "save what I typed so far".
         var name = await DisplayPromptAsync(
             "Workout name", "Shown at the top of the sheet", "Next", "Cancel",

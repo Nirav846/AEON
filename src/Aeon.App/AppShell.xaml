@@ -5,9 +5,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:pages="clr-namespace:Aeon.App.Pages"
     Title="Aeon"
-    TitleColor="{StaticResource Accent}"
-    TabBarBackgroundColor="#12121A"
-    TabBarForegroundColor="{StaticResource Accent}">
+    TitleColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentDark}}"
+    TabBarBackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource PageBackgroundDark}}"
+    TabBarForegroundColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentDark}}"
+    TabBarTitleColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentDark}}"
+    TabBarUnselectedColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">
 
     <TabBar>
         <Tab Title="Browse">

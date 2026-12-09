@@ -12,7 +12,7 @@
 
         <Label x:Name="CountLabel" Grid.Row="1"
                FontSize="13"
-               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
 
         <CollectionView x:Name="ResultsList" Grid.Row="2"
                         SelectionMode="Single"
@@ -21,7 +21,7 @@
                 <Label x:Name="EmptyLabel"
                        Text="Type to search the database"
                        FontSize="14"
-                       TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
                        HorizontalOptions="Center" Margin="24" />
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>

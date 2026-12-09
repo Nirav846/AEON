@@ -1,18 +1,24 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
 using Aeon.Data;
+using Microsoft.Maui.Controls;
 
 namespace Aeon.App.Pages;
 
 public partial class ProtocolDetailPage : ContentPage
 {
-    /// <summary>Accent shared with the NRV icon and the list chevrons. Resolved
-    /// from the app resource dictionary rather than hard-coded, so the icon and
-    /// the running app cannot drift apart.</summary>
-    private static Color AccentColor
-        => Application.Current?.Resources.TryGetValue("Accent", out var v) == true && v is Color c
+    /// <summary>Theme-aware semantic colors resolved from the app resource dictionary.
+    /// Keys are lint-checked by ThemeLintTests; missing key means a broken resource dictionary.</summary>
+    private static Color ThemeColor(string key)
+        => Application.Current?.Resources.TryGetValue(key, out var v) == true && v is Color c
             ? c
-            : Color.FromArgb("#8B7CF6");
+            : throw new InvalidOperationException($"Missing color resource '{key}'.");
+
+    private static void BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetAppThemeColor(property, ThemeColor(lightKey), ThemeColor(darkKey));
+
+    private static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
+        => target.SetAppTheme<Brush>(property, new SolidColorBrush(ThemeColor(lightKey)), new SolidColorBrush(ThemeColor(darkKey)));
 
     private readonly BundleService _bundle;
     private readonly ConditioningProtocol _protocol;
@@ -35,12 +41,13 @@ public partial class ProtocolDetailPage : ContentPage
             FontAttributes = FontAttributes.Bold,
         });
 
-        Body.Add(new Label
+        var chips = new Label
         {
             Text = $"{_protocol.Sport} · {_protocol.Modality}",
             FontSize = 13,
-            TextColor = Colors.Gray,
-        });
+        };
+        BindThemeColor(chips, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+        Body.Add(chips);
 
         AddSection("Work : rest", _protocol.WorkToRest);
 
@@ -67,32 +74,37 @@ public partial class ProtocolDetailPage : ContentPage
         });
     }
 
-    private static Label Header(string text) => new()
+    private static Label Header(string text)
     {
-        Text = text,
-        // Uppercase, letter-spaced and accent-coloured so each field reads as its
-        // own section. Matches ComplexDetailPage so the two detail views share one
-        // hierarchy: name > section header > value.
-        TextColor = AccentColor,
-        FontSize = 12,
-        FontAttributes = FontAttributes.Bold,
-        CharacterSpacing = 1.1,
-    };
+        var label = new Label
+        {
+            Text = text,
+            FontSize = 12,
+            FontAttributes = FontAttributes.Bold,
+            CharacterSpacing = 1.1,
+        };
+        BindThemeColor(label, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+        return label;
+    }
 
     /// <summary>
     /// A missing target and an explicit "-" marker both mean "no target set", and
     /// are shown as prose. Printing a bare hyphen would read to a coach like a data
     /// error rather than a deliberate marker.
     /// </summary>
-    private static Label Value(string? raw) => new()
+    private static Label Value(string? raw)
     {
-        Text = raw is null ? "No target set" : raw,
-        FontSize = 15,
-        LineBreakMode = LineBreakMode.WordWrap,
-        TextColor = raw is null ? Colors.Gray : Colors.Black,
-    };
+        var label = new Label
+        {
+            Text = raw is null ? "No target set" : raw,
+            FontSize = 15,
+            LineBreakMode = LineBreakMode.WordWrap,
+        };
+        BindThemeColor(label, Label.TextColorProperty, raw is null ? "TextSecondaryLight" : "TextPrimaryLight", raw is null ? "TextSecondaryDark" : "TextPrimaryDark");
+        return label;
+    }
 
-    /// <summary>Send this protocol to a workout — conditioning entries carry the same
+    /// <summary>Send this protocol to a workout - conditioning entries carry the same
     /// ref + snapshot shape as complexes, so one workout can hold both kinds.</summary>
     private async void OnAddToWorkout(object? sender, EventArgs e)
     {
