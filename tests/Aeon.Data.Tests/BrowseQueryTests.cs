@@ -150,6 +150,52 @@ public class BrowseQueryTests
     }
 
     [Fact]
+    public void UniversalComplex_AppearsUnderEveryOtherSport_AllOnly_WithUniversalNote()
+    {
+        var data = new[]
+        {
+            C(1, "Universal", "All", "Hip Dom", "U", alsoSuits: ["Cricket"]), // dedupe when also lists a sport too
+            C(2, "Cricket", "Batsman", "Pull", "C")
+        };
+
+        var sports = BrowseQuery.Sports(data).ToDictionary(r => r.Name);
+        Assert.Equal((1, 0), (sports["Universal"].PrimaryCount, sports["Universal"].AlsoCount));
+        Assert.Equal("1 complexes", sports["Universal"].CountLabel);
+        Assert.Equal((1, 1), (sports["Cricket"].PrimaryCount, sports["Cricket"].AlsoCount));
+        Assert.Equal("1 + 1 also", sports["Cricket"].CountLabel);
+
+        var cricketRoles = BrowseQuery.Roles(data, "Cricket");
+        Assert.Contains(cricketRoles, r => r.Role == "All" && r.PrimaryCount == 0 && r.AlsoCount == 1);
+        Assert.DoesNotContain(cricketRoles, r => r.Role == "Batsman" && r.AlsoCount != 0);
+
+        var allIdeas = BrowseQuery.Ideas(data, "Cricket", "All", "Hip Dom");
+        var row = Assert.Single(allIdeas);
+        Assert.Equal(1, row.Complex.Id);
+        Assert.True(row.IsAlsoSuit);
+        Assert.Equal("Universal", row.AlsoSuitsNote);
+
+        // not in specific role
+        var batsmanIdeas = BrowseQuery.Ideas(data, "Cricket", "Batsman", "Hip Dom");
+        Assert.Empty(batsmanIdeas);
+    }
+
+    [Fact]
+    public void UniversalComplex_CreatesSyntheticAllRole_ForSportWithNoPrimaryAll()
+    {
+        var data = new[]
+        {
+            C(1, "Universal", "All", "Pull", "U"),
+            C(2, "Cricket", "Batsman", "Pull", "C")
+        };
+
+        var roles = BrowseQuery.Roles(data, "Cricket");
+        Assert.Equal(["All", "Batsman"], roles.Select(r => r.Role).ToArray());
+        var all = roles.Single(r => r.Role == "All");
+        Assert.Equal(0, all.PrimaryCount);
+        Assert.Equal(1, all.AlsoCount);
+    }
+
+    [Fact]
     public void Ordering_RolesAndCategories()
     {
         var roles = BrowseQuery.Roles([

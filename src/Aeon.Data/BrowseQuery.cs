@@ -14,9 +14,7 @@ public static class BrowseQuery
             .Select(sport =>
             {
                 var primary = all.Count(c => string.Equals(c.Sport, sport, StringComparison.Ordinal));
-                var also = all.Count(c =>
-                    !string.Equals(c.Sport, sport, StringComparison.Ordinal)
-                    && Contains(c.AlsoSuits, sport));
+                var also = all.Count(c => AlsoSuitsRule.AppliesTo(c.Sport, c.AlsoSuits, sport));
                 return new SportRow(sport, primary, also);
             })
             .OrderBy(r => r.Name, StringComparer.Ordinal)
@@ -30,8 +28,7 @@ public static class BrowseQuery
             .Where(c => string.Equals(c.Sport, sport, StringComparison.Ordinal))
             .ToList();
         var crossSportAlso = all
-            .Where(c => !string.Equals(c.Sport, sport, StringComparison.Ordinal)
-                && Contains(c.AlsoSuits, sport))
+            .Where(c => AlsoSuitsRule.AppliesTo(c.Sport, c.AlsoSuits, sport))
             .ToList();
 
         var roles = sportComplexes
@@ -103,10 +100,9 @@ public static class BrowseQuery
         // Cross-sport also_suits records have unknown role in this sport; include only in "All".
         var alsoCross = string.Equals(role, "All", StringComparison.Ordinal)
             ? all
-                .Where(c => !string.Equals(c.Sport, sport, StringComparison.Ordinal)
-                    && Contains(c.AlsoSuits, sport)
+                .Where(c => AlsoSuitsRule.AppliesTo(c.Sport, c.AlsoSuits, sport)
                     && string.Equals(c.Category, category, StringComparison.Ordinal))
-                .Select(c => new IdeaRow(c, IsAlsoSuit: true, AlsoSuitsNote: $"Also suits - from {c.Sport}"))
+                .Select(c => new IdeaRow(c, IsAlsoSuit: true, AlsoSuitsNote: AlsoSuitsRule.Note(c.Sport)))
             : Enumerable.Empty<IdeaRow>();
 
         return primary
@@ -134,8 +130,7 @@ public static class BrowseQuery
             .ToList();
         // Cross-sport also_suits records have unknown role in this sport; include only in "All".
         var alsoCross = string.Equals(role, "All", StringComparison.Ordinal)
-            ? all.Where(c => !string.Equals(c.Sport, sport, StringComparison.Ordinal)
-                && Contains(c.AlsoSuits, sport)).ToList()
+            ? all.Where(c => AlsoSuitsRule.AppliesTo(c.Sport, c.AlsoSuits, sport)).ToList()
             : new List<Complex>();
 
         // Dedupe by Id so a record can never be counted twice.

@@ -53,9 +53,23 @@ public class BrowseQueryRealDataTests
             }
         }
 
-        // every record whose also_suits contains S appears in (S, All) with the badge
         var sportNames = sports.Select(s => s.Name).ToHashSet(StringComparer.Ordinal);
-        foreach (var c in complexes)
+
+        // every Universal complex appears under every other sport in (S, All) with note "Universal"
+        foreach (var c in complexes.Where(x => string.Equals(x.Sport, "Universal", StringComparison.Ordinal)))
+        {
+            foreach (var s in sportNames.Where(s => !string.Equals(s, "Universal", StringComparison.Ordinal)))
+            {
+                var ideas = BrowseQuery.Ideas(complexes, s, "All", c.Category);
+                var match = ideas.SingleOrDefault(r => r.Complex.Id == c.Id);
+                Assert.NotNull(match);
+                Assert.True(match!.IsAlsoSuit);
+                Assert.Equal("Universal", match.AlsoSuitsNote);
+            }
+        }
+
+        // every non-Universal record whose also_suits contains S appears in (S, All) with the badge
+        foreach (var c in complexes.Where(x => !string.Equals(x.Sport, "Universal", StringComparison.Ordinal)))
         {
             foreach (var s in c.AlsoSuits ?? Enumerable.Empty<string>())
             {
