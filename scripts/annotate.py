@@ -257,7 +257,10 @@ def _write_lines(path, original_bytes, parts, line_no, new_line_text, label, rec
         return EXIT_ROLLED_BACK
 
     if run_validate("after"):
-        print("\nannotated {} id {} ({}): {}".format(label, record_id, record_name, after_summary))
+        if label == "complex":
+            print("\nannotated id {} ({}): {}".format(record_id, record_name, after_summary))
+        else:
+            print("\nannotated {} id {} ({}): {}".format(label, record_id, record_name, after_summary))
         rebuild_bundle()
         return EXIT_OK
 
