@@ -180,7 +180,8 @@ annotate.py conditioning <id> --name "<exact name>" --also-suits Tennis,Badminto
   unique, must not contain the record's own sport.
 - Preview by default; `--confirm` writes. `validate.py` runs before/after;
   failed post-check restores the original file byte-for-byte. The bundle is
-  rebuilt on the `--confirm` path (same as complex annotate).
+  rebuilt on the `--confirm` path (same as complex annotate). annotate preserves
+  each line's original ending and verifies that only the target line changed.
 
 **Why this exception exists.** Conditioning has no supersede path (`promote.py`
 refuses it) and saved workouts reference protocols by id (`RefType="conditioning"`,

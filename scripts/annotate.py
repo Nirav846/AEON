@@ -145,18 +145,92 @@ def resolve_sport_path(sport):
     return None
 
 
+def _split_lines_keep_endings(original_bytes):
+    """Split bytes into (line_content_without_eol, eol) pairs, preserving each line's own ending."""
+    parts = []
+    i = 0
+    n = len(original_bytes)
+    while i < n:
+        j = i
+        while j < n and original_bytes[j:j + 1] not in (b"\n", b"\r"):
+            j += 1
+        if j >= n:
+            parts.append((original_bytes[i:j], b""))
+            i = j
+        elif original_bytes[j:j + 2] == b"\r\n":
+            parts.append((original_bytes[i:j], b"\r\n"))
+            i = j + 2
+        else:
+            parts.append((original_bytes[i:j], original_bytes[j:j + 1]))
+            i = j + 1
+    if n == 0:
+        parts.append((b"", b""))
+    return parts
+
+
 def _load_lines(path):
-    with open(path, "r", encoding="utf-8", newline="") as fh:
-        original = fh.read()
-    return original, original.split("\n")
+    with open(path, "rb") as fh:
+        original_bytes = fh.read()
+    parts = _split_lines_keep_endings(original_bytes)
+    lines = [content.decode("utf-8") for content, _eol in parts]
+    return original_bytes, parts, lines
 
 
-def _write_lines(path, original, lines, label, record_id, record_name, after_summary):
-    new_text = "\n".join(lines)
+def _restore_original_bytes(path, original_bytes):
+    with open(path, "wb") as fh:
+        fh.write(original_bytes)
+    print("restored {} to its pre-annotation contents".format(os.path.relpath(path, ROOT)))
+
+
+def _assert_line_change(original_bytes, parts, line_no, new_content_bytes, record_before, record_after, allowed_fields):
+    rebuilt_count = len(parts)
+    original_count = len(_split_lines_keep_endings(original_bytes))
+    if rebuilt_count != original_count:
+        raise ValueError("line count changed ({} -> {})".format(original_count, rebuilt_count))
+
+    original_parts = _split_lines_keep_endings(original_bytes)
+    for i, ((orig_content, orig_eol), (new_content, new_eol)) in enumerate(zip(original_parts, parts)):
+        if i == line_no:
+            continue
+        if orig_content != new_content or orig_eol != new_eol:
+            raise ValueError("non-target line {} changed".format(i + 1))
+
+    if parts[line_no][1] != original_parts[line_no][1]:
+        raise ValueError("target line {} ending changed ({} -> {})".format(
+            line_no + 1, repr(original_parts[line_no][1]), repr(parts[line_no][1])))
+
+    touched = {k for k in set(record_before) | set(record_after) if record_before.get(k) != record_after.get(k)}
+    if not touched:
+        raise ValueError("target line changed but no keys differ")
+    if not touched <= allowed_fields:
+        raise ValueError("target changed keys {} outside allowed {}".format(sorted(touched), sorted(allowed_fields)))
+
+
+def _write_lines(path, original_bytes, parts, line_no, new_line_text, label, record_id, record_name, after_summary, record_before, record_after, allowed_fields):
+    new_content_bytes = new_line_text.encode("utf-8")
+    new_parts = list(parts)
+    new_parts[line_no] = (new_content_bytes, parts[line_no][1])
+
+    try:
+        _assert_line_change(original_bytes, new_parts, line_no, new_content_bytes, record_before, record_after, allowed_fields)
+    except ValueError as exc:
+        print("error: self-check before write failed: {}".format(exc))
+        return EXIT_VALIDATE_FAILED
+
+    new_bytes = b"".join(content + eol for content, eol in new_parts)
+
+    original_parts = _split_lines_keep_endings(original_bytes)
+    for i, ((orig_content, orig_eol), (new_content, new_eol)) in enumerate(zip(original_parts, new_parts)):
+        if i == line_no:
+            continue
+        if orig_content != new_content or orig_eol != new_eol:
+            print("error: self-check before write failed: non-target line {} differs in rebuilt bytes".format(i + 1))
+            return EXIT_VALIDATE_FAILED
+
     tmp_path = path + ".annotate.tmp"
     try:
-        with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(new_text)
+        with open(tmp_path, "wb") as fh:
+            fh.write(new_bytes)
         os.replace(tmp_path, path)
     except OSError as exc:
         if os.path.exists(tmp_path):
@@ -164,15 +238,31 @@ def _write_lines(path, original, lines, label, record_id, record_name, after_sum
         print("error: could not write {}: {}".format(path, exc))
         return EXIT_VALIDATE_FAILED
 
+    try:
+        with open(path, "rb") as fh:
+            written = fh.read()
+        written_parts = _split_lines_keep_endings(written)
+        if len(written_parts) != len(original_parts):
+            raise ValueError("line count changed after write ({} -> {})".format(len(original_parts), len(written_parts)))
+        for i, ((orig_content, orig_eol), (w_content, w_eol)) in enumerate(zip(original_parts, written_parts)):
+            if i == line_no:
+                continue
+            if orig_content != w_content or orig_eol != w_eol:
+                raise ValueError("non-target line {} differs after write".format(i + 1))
+        if written_parts[line_no][1] != original_parts[line_no][1]:
+            raise ValueError("target line ending changed after write")
+    except Exception as exc:
+        print("error: post-write self-check failed: {}".format(exc))
+        _restore_original_bytes(path, original_bytes)
+        return EXIT_ROLLED_BACK
+
     if run_validate("after"):
         print("\nannotated {} id {} ({}): {}".format(label, record_id, record_name, after_summary))
         rebuild_bundle()
         return EXIT_OK
 
     print("error: post-write validation failed - restoring original file")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(original)
-    print("restored {} to its pre-annotation contents".format(os.path.relpath(path, ROOT)))
+    _restore_original_bytes(path, original_bytes)
     return EXIT_ROLLED_BACK
 
 
@@ -196,7 +286,7 @@ def main_conditioning(args):
         print("error: missing {}".format(os.path.relpath(path, ROOT)))
         return EXIT_REFUSED
 
-    original, lines = _load_lines(path)
+    original_bytes, parts, lines = _load_lines(path)
     matches = []
     for i, line in enumerate(lines):
         if not line.strip():
@@ -289,9 +379,7 @@ def main_conditioning(args):
     if json.loads(new_line) != updated:
         print("error: reserialisation did not round-trip - aborting")
         return EXIT_VALIDATE_FAILED
-    # byte-for-byte guarantee for other lines: only this line changes
-    lines[line_no] = new_line
-    return _write_lines(path, original, lines, "conditioning", args.id, record.get("name"), ", ".join(changes))
+    return _write_lines(path, original_bytes, parts, line_no, new_line, "conditioning", args.id, record.get("name"), ", ".join(changes), record, updated, CONDITIONING_WRITABLE_FIELDS)
 
 
 def main():
@@ -334,9 +422,7 @@ def main():
         return EXIT_REFUSED
 
     sport_label = os.path.basename(path)[:-6]
-    with open(path, "r", encoding="utf-8", newline="") as fh:
-        original = fh.read()
-    lines = original.split("\n")
+    original_bytes, parts, lines = _load_lines(path)
 
     matches = []
     for i, line in enumerate(lines):
@@ -435,33 +521,7 @@ def main():
         print("error: reserialisation did not round-trip - aborting")
         return EXIT_VALIDATE_FAILED
 
-    lines[line_no] = new_line
-    new_text = "\n".join(lines)
-
-    tmp_path = path + ".annotate.tmp"
-    try:
-        with open(tmp_path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(new_text)
-        os.replace(tmp_path, path)
-    except OSError as exc:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
-        print("error: could not write {}: {}".format(path, exc))
-        return EXIT_VALIDATE_FAILED
-
-    # --- post validation, with rollback -------------------------------------
-    if run_validate("after"):
-        print("\nannotated id {} ({}): goals {}".format(
-            args.id, record.get("name"), merged))
-        rebuild_bundle()
-        return EXIT_OK
-
-    print("error: post-write validation failed - restoring original file")
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(original)
-    print("restored {} to its pre-annotation contents".format(
-        os.path.relpath(path, ROOT)))
-    return EXIT_ROLLED_BACK
+    return _write_lines(path, original_bytes, parts, line_no, new_line, "complex", args.id, record.get("name"), "goals {}".format(merged), record, updated, WRITABLE_FIELDS)
 
 
 if __name__ == "__main__":
