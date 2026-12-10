@@ -70,13 +70,13 @@ public static class ConditioningBrowseQuery
 
         var primary = relevant
             .Where(p => IsPrimaryForSport(p, sport))
-            .OrderBy(p => p.Name, StringComparer.Ordinal)
+            .OrderBy(p => p.Id)
             .Select(p => new ConditioningProtocolItem(p));
 
         var also = relevant
             .Where(p => IsAlsoForSport(p, sport))
-            .OrderBy(p => p.Name, StringComparer.Ordinal)
-            .Select(p => new ConditioningProtocolItem(p, IsAlsoSuit: true, AlsoSuitsNote: AlsoNote(p)));
+            .OrderBy(p => p.Id)
+            .Select(p => new ConditioningProtocolItem(p, IsAlsoSuit: true, AlsoSuitsNote: AlsoSuitsRule.Note(p.Sport)));
 
         return primary
             .Concat(also)
@@ -89,15 +89,5 @@ public static class ConditioningBrowseQuery
         => string.Equals(p.Sport, sport, StringComparison.Ordinal);
 
     private static bool IsAlsoForSport(ConditioningProtocol p, string sport)
-    {
-        if (string.Equals(p.Sport, sport, StringComparison.Ordinal)) return false;
-        if (string.Equals(sport, "Universal", StringComparison.Ordinal)) return false;
-        if (string.Equals(p.Sport, "Universal", StringComparison.Ordinal)) return true;
-        return p.AlsoSuits?.Contains(sport, StringComparer.Ordinal) ?? false;
-    }
-
-    private static string AlsoNote(ConditioningProtocol p)
-        => string.Equals(p.Sport, "Universal", StringComparison.Ordinal)
-            ? "Universal"
-            : $"Also suits - from {p.Sport}";
+        => AlsoSuitsRule.AppliesTo(p.Sport, p.AlsoSuits, sport);
 }
