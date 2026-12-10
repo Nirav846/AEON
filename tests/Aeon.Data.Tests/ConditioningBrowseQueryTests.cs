@@ -87,7 +87,7 @@ public class ConditioningBrowseQueryTests
     }
 
     [Fact]
-    public void Protocols_PrimaryFirst_ThenAlso_NameOrderedWithinGroup()
+    public void Protocols_PrimaryFirst_ThenAlso_IdOrderedWithinGroup()
     {
         var list = new[]
         {
@@ -97,8 +97,10 @@ public class ConditioningBrowseQueryTests
             P(4, "Bravo", "Tennis", "Field", alsoSuits: new() { "Cricket" }),
         };
         var protos = ConditioningBrowseQuery.Protocols(list, "Cricket", "Field");
-        Assert.Equal(new[] { "Alpha", "Zulu", "Bravo", "Mike" }, protos.Select(p => p.Protocol.Name).ToArray());
+        // Id order within each group (primary first, then also) to preserve pre-also-suits behavior.
+        Assert.Equal(new[] { "Zulu", "Alpha", "Mike", "Bravo" }, protos.Select(p => p.Protocol.Name).ToArray());
         Assert.Equal(new[] { false, false, true, true }, protos.Select(p => p.IsAlsoSuit).ToArray());
+        Assert.Equal(new[] { 1, 2, 3, 4 }, protos.Select(p => p.Protocol.Id).ToArray());
     }
 
     [Fact]
