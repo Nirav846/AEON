@@ -198,6 +198,15 @@ record still requires the normal inbox/proposal workflow.
 - When promoting several records from one sport inbox, prefer one `promote.py <sport> --all-approved --confirm` run (after confirming the inbox contains only the intended approved records). One-by-one `--confirm` runs work but rebuild the bundle each time and are easy to mis-sequence.
 - After any promote hiccup, stop and verify: `python scripts/validate.py`, then confirm no duplicate ids/names and that the inbox was actually cleared. Do not keep promoting on top of a bad state; repair first.
 
+## Bodybuilding conventions
+
+- Audience: general-population clients who want to improve their physique (not competitors). Bodybuilding records use role `"All"`.
+- Name: the movement sequence in plain words, ending in a technique word (`Pair`, `Burnout`, `Giant Set`, `Tri-Set`, `Primer`, `Finisher`, `Hold`). No abbreviations. Never use `iso`; write `Isolation` or `Isometric` in full (in `focus` or `how_to_perform`).
+- Focus format: `Muscle: Technique` (text on both sides of `: `).
+- `goals`: 1 to 3 terms from `schema/goals.vocabulary.json` for the sport. Edit goals in place with `scripts/annotate.py` (do not supersede for goals-only changes).
+- When a swap is bodyweight, the swap text says `Bodyweight ...`.
+- Equipment details that are not equipment tags go in `how_to_perform`.
+
 ## The three design filters (apply to every new complex)
 
 **1. Sport & role specificity**

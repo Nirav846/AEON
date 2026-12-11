@@ -27,6 +27,25 @@ VALID_STATUSES = {"proposed", "approved", "rejected", "superseded"}
 # Neither is a proposal any more, so warning about one is pure noise.
 INACTIVE_STATUSES = {"superseded", "rejected"}
 
+# Per-sport goals vocabulary (optional). If present, any complex whose sport has an
+# entry must use only these goal terms. Missing file = no vocabulary enforcement.
+GOALS_VOCAB_PATH = ROOT / "schema" / "goals.vocabulary.json"
+GOALS_VOCAB = None
+
+
+def load_goals_vocab():
+    global GOALS_VOCAB
+    if GOALS_VOCAB is not None:
+        return GOALS_VOCAB
+    try:
+        with open(GOALS_VOCAB_PATH, "r", encoding="utf-8") as f:
+            GOALS_VOCAB = json.load(f)
+    except FileNotFoundError:
+        GOALS_VOCAB = {}
+    except Exception:
+        GOALS_VOCAB = {}
+    return GOALS_VOCAB
+
 # Heavy-load keywords that must never be followed immediately by a loaded
 # single-leg landing or a station requiring a rack exit.
 HEAVY_PATTERN = re.compile(r"\bheavy\b.*\b(squat|deadlift|press|row)\b", re.I)
@@ -122,9 +141,37 @@ def check_record(path, line_no, r):
 
     check_also_suits(path, line_no, r)
     check_equipment_tags(path, line_no, r)
+    check_goals(path, line_no, r)
     check_inversion(path, line_no, r)
 
 
+
+
+def check_goals(path, line_no, r):
+    """If a per-sport goals vocabulary exists, every goal term must be in it.
+
+    Applies to any complex record (any status, including inbox/proposed/rejected),
+    but only for sports that have an entry in schema/goals.vocabulary.json.
+    Missing vocab file or missing sport entry => no enforcement.
+    """
+    goals = r.get("goals")
+    if goals is None:
+        return
+    if not isinstance(goals, list):
+        yield_error(path, line_no, f"[{r.get('name')}] goals must be an array")
+        return
+    sport = r.get("sport")
+    vocab = load_goals_vocab()
+    allowed = vocab.get(sport) if isinstance(vocab, dict) else None
+    if not allowed:
+        return
+    allowed_set = set(allowed)
+    for g in goals:
+        if not isinstance(g, str):
+            yield_error(path, line_no, f"[{r.get('name')}] goal must be a string")
+            continue
+        if g not in allowed_set:
+            yield_error(path, line_no, f"[{r.get('name')}] goal {g!r} is not in {sport} goals vocabulary")
 def check_inversion(path, line_no, r):
     """The inversion check from AGENTS.md filter 3, mechanised.
 
