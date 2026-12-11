@@ -6,7 +6,7 @@
   "properties": {
     "id": { "type": "integer" },
     "name": { "type": "string" },
-    "sport": { "type": "string", "enum": ["Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Racquet Sports", "Universal"] },
+    "sport": { "type": "string", "enum": ["Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Racquet Sports", "Universal", "Bodybuilding"] },
     "role": { "type": "string" },
     "format": { "type": "string" },
     "stations": {

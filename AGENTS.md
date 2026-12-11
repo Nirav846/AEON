@@ -23,8 +23,8 @@ previewed and one had never been run at all.
 ## What you are building
 
 A JSONL database of training "complexes" (paired movements, e.g. a brace +
-an explosive expression) across five sports: Cricket, Tennis, Badminton,
-Pickleball, Hyrox. More sports will be added later using the same shape.
+an explosive expression) across six sports: Cricket, Tennis, Badminton,
+Pickleball, Hyrox, Bodybuilding. More sports will be added later using the same shape.
 
 A **pattern** is the sport-neutral biomechanical idea (e.g. "low-stance
 isometric to contralateral sling drive"). A **complex** is one sport/role/
@@ -337,9 +337,10 @@ rules. Until then it stays a question you must ask, not a gate you must pass.
 is skipped by `validate.py`'s duplicate checks and excluded from
 `build/index.jsonl` by default, so it never clutters normal browsing.
 
-Vocabulary is fixed. Do not invent new values for `sport` or `category` —
+Vocabulary is fixed. Do not invent new values for `sport` or `category` -
 use what's in the schema enum. New equipment strings are fine; keep them
-short and Title Case, matching existing tags in the index.
+short and Title Case, matching existing tags in the index. `Barbell` and
+`Machine` are fixed gym-equipment tags (same reserved tier as `Cable`).
 
 ### `equipment` vs `swap_equipment`
 
