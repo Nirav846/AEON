@@ -51,7 +51,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INBOX_DIR = ROOT / "data/inbox/proposed"
-VALID_SPORTS = {"Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal"}
+VALID_SPORTS = {"Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal", "Bodybuilding"}
 
 # Conditioning protocols are a different record type with their own schema and their
 # own flat file, so they get their own inbox and their own promotion path rather than

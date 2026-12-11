@@ -14,7 +14,7 @@
     "how_to": { "type": "string", "minLength": 1 },
     "also_suits": {
       "type": "array",
-      "items": { "type": "string", "enum": ["Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal"] },
+      "items": { "type": "string", "enum": ["Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal", "Bodybuilding"] },
       "uniqueItems": true
     },
     "status": { "type": "string", "enum": ["proposed", "approved", "rejected"] }
