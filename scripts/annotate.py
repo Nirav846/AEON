@@ -45,7 +45,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WRITABLE_FIELDS = {"goals"}
 CONDITIONING_WRITABLE_FIELDS = {"how_to", "also_suits"}
 CONDITIONING_PATH = os.path.join(ROOT, "data", "conditioning.jsonl")
-VALID_SPORTS = {"Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal", "Bodybuilding"}HOW_TO_MAX = 700
+VALID_SPORTS = {"Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal", "Bodybuilding"}
+HOW_TO_MAX = 700
 
 EXIT_OK = 0
 EXIT_VALIDATE_FAILED = 1
