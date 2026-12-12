@@ -26,7 +26,8 @@ VALID_STATUSES = {"proposed", "approved", "rejected", "superseded"}
 #     duplicate a live record and will already have had its warnings adjudicated.
 # Neither is a proposal any more, so warning about one is pure noise.
 INACTIVE_STATUSES = {"superseded", "rejected"}
-SPORTS_REQUIRING_MUSCLES = {"Bodybuilding"}
+# Approved complexes (all sports) require a muscles field (filled in place via annotate.py --muscles).
+MUSCLES_REQUIRED_STATUSES = {"approved"}
 
 # Per-sport goals vocabulary (optional). If present, any complex whose sport has an
 # entry must use only these goal terms. Missing file = no vocabulary enforcement.
@@ -178,11 +179,9 @@ def check_goals(path, line_no, r):
 
 
 def check_muscles(path, line_no, r):
-    """Require a short non-empty muscles string for configured sports."""
+    """Require a short non-empty muscles string for every approved complex."""
     sport = r.get("sport")
-    if sport not in SPORTS_REQUIRING_MUSCLES:
-        return
-    if r.get("status") in INACTIVE_STATUSES:
+    if r.get("status") not in MUSCLES_REQUIRED_STATUSES:
         return
     muscles = r.get("muscles")
     if not isinstance(muscles, str) or not muscles.strip():
