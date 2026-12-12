@@ -107,4 +107,15 @@ public class BodybuildingConventionTests
                         .ToList();
         Assert.Empty(dupes);
     }
+
+    [Fact]
+    public void Muscles_AreNonEmpty_AndUnder300Chars()
+    {
+        var rows = LoadBodybuildingComplexes();
+        foreach (var c in rows)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(c.Muscles), $"{c.Name} must have muscles");
+            Assert.True(c.Muscles!.Length <= 300, $"{c.Name} muscles too long ({c.Muscles.Length})");
+        }
+    }
 }

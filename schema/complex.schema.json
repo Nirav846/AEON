@@ -18,8 +18,7 @@
       "description": "Short athlete-facing outcome phrases, e.g. [\"more power hitting sixes\", \"faster between-wicket running\"]. Free text and deliberately NOT a controlled vocabulary: the real shape is not known until real examples exist. Optional - leaving this absent is correct where no genuine outcome is obvious from the complex itself; do not invent one to fill the gap."
     },
     "muscles": {
-      "type": "array",
-      "items": { "type": "string" },
+      "type": "string",
       "description": "primary muscles trained, reference only. Optional - leaving this absent is correct where no muscle focus is obvious from the complex itself."
     },
     "how_to_perform": {
@@ -33,7 +32,7 @@
     "execution": { "type": "string", "minLength": 5 },
     "swap": { "type": "string", "minLength": 5 },
     "equipment": { "type": "array", "items": { "type": "string" } },
-    "swap_equipment": { "type": "array", "items": { "type": "string" } },
+    "swap_equipment": { "type": ["array", "null"], "items": { "type": "string" } },
     "also_suits": { "type": "array", "items": { "type": "string", "enum": ["Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal", "Bodybuilding"] } },
     "also_suits_roles": { "type": "array", "items": { "type": "string", "enum": ["All", "Batsman", "Pacer", "Spinner", "WK"] } },
     "sources": { "type": "array", "items": { "type": "string" } },

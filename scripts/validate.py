@@ -26,6 +26,7 @@ VALID_STATUSES = {"proposed", "approved", "rejected", "superseded"}
 #     duplicate a live record and will already have had its warnings adjudicated.
 # Neither is a proposal any more, so warning about one is pure noise.
 INACTIVE_STATUSES = {"superseded", "rejected"}
+SPORTS_REQUIRING_MUSCLES = {"Bodybuilding"}
 
 # Per-sport goals vocabulary (optional). If present, any complex whose sport has an
 # entry must use only these goal terms. Missing file = no vocabulary enforcement.
@@ -116,7 +117,7 @@ def yield_warning(path, line_no, msg):
     WARNINGS.append(f"{path}:{line_no}  {msg}")
 
 
-def check_record(path, line_no, r):
+def check_record(path, line_no, r, complex_schema=None):
     for field in REQUIRED_FIELDS:
         if field not in r or r[field] in (None, ""):
             yield_error(path, line_no, f"missing required field '{field}'")
@@ -133,16 +134,18 @@ def check_record(path, line_no, r):
     # Rule: a heavy barbell lift immediately followed by another movement
     # has no safe exit (can't drop a barbell like a dumbbell/sled/trap bar).
     if RACK_RISK_PATTERN.search(execution) and HEAVY_PATTERN.search(execution) and IMMEDIATE_PATTERN.search(execution):
-        yield_error(path, line_no, f"[{r.get('name')}] heavy barbell lift + 'immediate' next movement — no safe exit, swap to trap bar/dumbbell/sled")
+        yield_error(path, line_no, f"[{r.get('name')}] heavy barbell lift + 'immediate' next movement - no safe exit, swap to trap bar/dumbbell/sled")
 
     # Rule: heavy load word near a single-leg landing phrase.
     if SINGLE_LEG_LANDING.search(execution) and re.search(r"\bheavy\b", execution, re.I):
-        yield_error(path, line_no, f"[{r.get('name')}] heavy load paired with a single-leg landing — check unilateral landing safety")
+        yield_error(path, line_no, f"[{r.get('name')}] heavy load paired with a single-leg landing - check unilateral landing safety")
 
     check_also_suits(path, line_no, r)
     check_equipment_tags(path, line_no, r)
     check_goals(path, line_no, r)
+    check_muscles(path, line_no, r)
     check_inversion(path, line_no, r)
+    check_schema_conformance(path, line_no, r, "complex", complex_schema)
 
 
 
@@ -172,6 +175,21 @@ def check_goals(path, line_no, r):
             continue
         if g not in allowed_set:
             yield_error(path, line_no, f"[{r.get('name')}] goal {g!r} is not in {sport} goals vocabulary")
+
+
+def check_muscles(path, line_no, r):
+    """Require a short non-empty muscles string for configured sports."""
+    sport = r.get("sport")
+    if sport not in SPORTS_REQUIRING_MUSCLES:
+        return
+    if r.get("status") in INACTIVE_STATUSES:
+        return
+    muscles = r.get("muscles")
+    if not isinstance(muscles, str) or not muscles.strip():
+        yield_error(path, line_no, f"[{r.get('name')}] muscles is required for {sport} (non-empty string)")
+        return
+    if len(muscles) > 300:
+        yield_error(path, line_no, f"[{r.get('name')}] muscles is too long ({len(muscles)} chars, max 300)")
 def check_inversion(path, line_no, r):
     """The inversion check from AGENTS.md filter 3, mechanised.
 
@@ -330,6 +348,10 @@ def load_schema(name):
         return None
 
 
+_JSONSCHEMA_IMPORT_FAILED_WARNED = False
+_REQUIRE_JSONSCHEMA = False
+
+
 def check_schema_conformance(path, line_no, r, schema_name, schema):
     """Validate one record against its JSON schema.
 
@@ -337,17 +359,27 @@ def check_schema_conformance(path, line_no, r, schema_name, schema):
     required/type/enum/minimum are enforced by one implementation instead of a
     conditioning-specific copy that could drift from the schema file.
 
-    Skips cleanly if jsonschema is unavailable or the schema cannot be read,
-    warning once rather than failing the run - a broken check must never block
-    the coach from validating the rest of the database."""
+    Default behavior: if jsonschema is unavailable or the schema cannot be read,
+    warn once rather than failing the run. With --require-jsonschema, missing
+    jsonschema or an unreadable schema is a hard error (used in CI).
+    """
+    global _JSONSCHEMA_IMPORT_FAILED_WARNED
     if schema is None:
+        if _REQUIRE_JSONSCHEMA:
+            yield_error(path, line_no, f"schema {schema_name}: schema not loaded but --require-jsonschema is set")
         return
     try:
         import jsonschema
     except ImportError:
-        yield_warning(path, line_no,
-                      "jsonschema not installed - skipping schema conformance "
-                      "(pip install jsonschema to enable)")
+        if _REQUIRE_JSONSCHEMA:
+            yield_error(path, line_no,
+                        "jsonschema not installed but --require-jsonschema is set "
+                        "(pip install jsonschema)")
+        elif not _JSONSCHEMA_IMPORT_FAILED_WARNED:
+            _JSONSCHEMA_IMPORT_FAILED_WARNED = True
+            yield_warning(path, line_no,
+                          "jsonschema not installed - skipping schema conformance "
+                          "(pip install jsonschema to enable)")
         return
     validator = jsonschema.Draft7Validator(schema)
     for err in sorted(validator.iter_errors(r), key=lambda e: list(e.path)):
@@ -580,6 +612,7 @@ def check_embedded_freshness():
 
 
 def main():
+    global _REQUIRE_JSONSCHEMA
     complex_paths = glob.glob(str(ROOT / "data/complexes/*.jsonl"))
     inbox_paths = (glob.glob(str(ROOT / "data/inbox/proposed/*.jsonl")) +
                    glob.glob(str(ROOT / "data/inbox/rejected/*.jsonl")))
@@ -595,9 +628,13 @@ def main():
     def is_conditioning_path(p):
         return os.path.basename(p) == CONDITIONING_INBOX
 
-    if sys.argv[1:]:
-        targets = [p for p in sys.argv[1:] if not is_conditioning_path(p)]
-        cond_only = [p for p in sys.argv[1:] if is_conditioning_path(p)]
+    argv = sys.argv[1:]
+    _REQUIRE_JSONSCHEMA = "--require-jsonschema" in argv
+    argv = [a for a in argv if a != "--require-jsonschema"]
+
+    if argv:
+        targets = [p for p in argv if not is_conditioning_path(p)]
+        cond_only = [p for p in argv if is_conditioning_path(p)]
         if not targets and not cond_only:
             targets = complex_paths + inbox_paths
     else:
@@ -613,10 +650,11 @@ def main():
         ROOT / "data/inbox/rejected" / CONDITIONING_INBOX,
     ]
 
+    complex_schema = load_schema("complex")
     all_records = []
     for path in targets:
         for line_no, r in load_jsonl(path):
-            check_record(path, line_no, r)
+            check_record(path, line_no, r, complex_schema)
             all_records.append((path, line_no, r))
 
     # Staged conditioning is included here too, so its ids are checked against the
@@ -630,7 +668,7 @@ def main():
     check_duplicates([t for t in all_records if not os.path.basename(t[0]) == CONDITIONING_INBOX])
     check_ids([t for t in all_records if not os.path.basename(t[0]) == CONDITIONING_INBOX])
 
-    full_repo = not sys.argv[1:]
+    full_repo = not argv
     complex_ids = {r["id"] for _, _, r in all_records if "name" in r and "execution" in r}
 
     # Conditioning is validated as records in their own right, not only as

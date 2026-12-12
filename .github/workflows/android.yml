@@ -39,8 +39,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install validator dependency
+        run: python -m pip install --upgrade pip jsonschema
+
       - name: Validate data
-        run: python scripts/validate.py
+        run: python scripts/validate.py --require-jsonschema
 
       - name: Set up .NET 8
         uses: actions/setup-dotnet@v5

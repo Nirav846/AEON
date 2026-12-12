@@ -283,6 +283,9 @@ def main_conditioning(args):
     if args.goals:
         print("error: conditioning annotate may change only how_to and also_suits (no goals/other fields)")
         return EXIT_REFUSED
+    if args.muscles is not None:
+        print("error: conditioning annotate may change only how_to and also_suits (no muscles)")
+        return EXIT_REFUSED
 
     path = CONDITIONING_PATH
     if not os.path.exists(path):
@@ -391,10 +394,11 @@ def main():
         epilog="Without --confirm this prints a preview and writes nothing.")
     parser.add_argument("sport", help="sport, e.g. cricket; or 'conditioning' for conditioning mode")
     parser.add_argument("id", type=int, help="record id (not a name)")
-    parser.add_argument("goals", nargs="*", help="complex mode: one or more short outcome phrases")
+    parser.add_argument("goals", nargs="*", help="complex mode: one or more short outcome phrases (goals mode)")
     parser.add_argument("--name", help="conditioning mode: exact record name (required)")
     parser.add_argument("--how-to", dest="how_to", help="conditioning mode: new how_to text")
     parser.add_argument("--also-suits", dest="also_suits", help="conditioning mode: comma-separated sports list (e.g. Tennis,Badminton)")
+    parser.add_argument("--muscles", dest="muscles", help="complex mode (fill-only): set muscles when the record currently has no muscles field")
     parser.add_argument("--confirm", action="store_true",
                         help="actually write (otherwise preview only)")
     parser.add_argument("--dry-run", action="store_true",
@@ -407,8 +411,14 @@ def main():
     if args.name or args.how_to is not None or args.also_suits is not None:
         print("error: --name/--how-to/--also-suits are only valid in conditioning mode")
         return EXIT_REFUSED
-    if not args.goals:
-        print("error: complex mode requires one or more goal phrases")
+
+    wants_muscles = args.muscles is not None
+    wants_goals = bool(args.goals)
+    if wants_muscles and wants_goals:
+        print("error: complex mode: use either goal phrases OR --muscles, not both")
+        return EXIT_REFUSED
+    if not wants_muscles and not wants_goals:
+        print("error: complex mode requires one or more goal phrases, or --muscles \"...\"")
         return EXIT_REFUSED
 
     if args.dry_run and args.confirm:
@@ -459,6 +469,50 @@ def main():
     if declared_sport != sport_label:
         print("warning: record sport is {!r} but file is {!r}".format(
             record.get("sport"), sport_label))
+
+    # --- muscles fill-only mode --------------------------------------------
+    if wants_muscles:
+        muscles_value = args.muscles
+        if not isinstance(muscles_value, str) or not muscles_value.strip():
+            print("error: --muscles must be a non-empty string")
+            return EXIT_REFUSED
+        if "muscles" in record:
+            print("error: id {} already has muscles set/present; this mode is fill-only (no overwrite)".format(args.id))
+            print("       existing: {}".format(record.get("muscles")))
+            return EXIT_REFUSED
+
+        updated = dict(record)
+        updated["muscles"] = muscles_value
+        touched = {k for k in set(record) | set(updated) if record.get(k) != updated.get(k)}
+        allowed = {"muscles"}
+        if not touched <= allowed:
+            print("error: internal guard tripped - would change {}, only {} permitted".format(
+                sorted(touched), sorted(allowed)))
+            return EXIT_REFUSED
+
+        print("annotate preview ({} {})".format(sport_label, args.id))
+        print("  file   : {}".format(os.path.relpath(path, ROOT)))
+        print("  line   : {}".format(line_no + 1))
+        print("  name   : {}".format(record.get("name")))
+        print("  role   : {}".format(record.get("role")))
+        print("  status : {}".format(status))
+        print("  muscles before : {}".format("(missing)" if "muscles" not in record else record.get("muscles")))
+        print("  muscles after  : {}".format(muscles_value))
+        print("  writes : muscles only (no id, status or any other field)")
+
+        if not args.confirm:
+            print("\npreview only - nothing written. Pass --confirm to apply.")
+            return EXIT_OK
+
+        if not run_validate("before"):
+            print("error: repo does not validate - aborting without writing")
+            return EXIT_VALIDATE_FAILED
+
+        new_line = json.dumps(updated, ensure_ascii=False)
+        if json.loads(new_line) != updated:
+            print("error: reserialisation did not round-trip - aborting")
+            return EXIT_VALIDATE_FAILED
+        return _write_lines(path, original_bytes, parts, line_no, new_line, "complex", args.id, record.get("name"), "muscles set", record, updated, allowed)
 
     # --- build the new goals array (append + dedup) ------------------------
     incoming = [g.strip() for g in args.goals]
