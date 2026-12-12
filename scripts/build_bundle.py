@@ -82,6 +82,91 @@ def is_active(rec):
     return status is None or status in ACTIVE_STATUSES
 
 
+def load_all_complex_records():
+    """Load ALL complex records from data (including superseded/rejected/proposed) for redirect resolution."""
+    rows = []
+    paths = sorted(glob.glob(str(ROOT / "data/complexes/*.jsonl")))
+    for path in paths:
+        for line in open(path, encoding="utf-8"):
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            if "name" in rec and "execution" in rec:
+                rows.append(rec)
+    return rows
+
+
+def compute_complex_redirects(all_complexes, active_complex_ids):
+    """Build collapsed old_id->final_approved_id redirects from supersedes links.
+
+    Only includes redirects whose final target is an approved complex present in the bundle.
+    Fails loudly on cycles, self-redirects, or targets missing from the bundle.
+    Returns (redirects_dict, no_redirect_ids).
+    """
+    by_id = {r.get("id"): r for r in all_complexes if isinstance(r.get("id"), int)}
+    supersedes_of = {}
+    for r in all_complexes:
+        old = r.get("supersedes")
+        new = r.get("id")
+        if old is None:
+            continue
+        if not isinstance(old, int) or not isinstance(new, int):
+            raise SystemExit(f"complex_redirects: invalid supersedes link new={new!r} old={old!r}")
+        if old == new:
+            raise SystemExit(f"complex_redirects: self-redirect id {new}")
+        supersedes_of.setdefault(old, []).append(new)
+
+    for old, news in supersedes_of.items():
+        if len(news) != 1:
+            raise SystemExit(f"complex_redirects: id {old} is superseded by multiple records {sorted(news)}")
+
+    redirects = {}
+    no_redirect = []
+    for r in all_complexes:
+        if r.get("status") != "superseded":
+            continue
+        old = r.get("id")
+        if not isinstance(old, int):
+            continue
+        cur = old
+        seen = set()
+        final = None
+        while True:
+            nxts = supersedes_of.get(cur, [])
+            if not nxts:
+                # No successor. only accept if cur already approved and not the start.
+                rec = by_id.get(cur)
+                if rec is not None and rec.get("status") == "approved" and cur != old:
+                    final = cur
+                    break
+                final = None
+                break
+            nxt = nxts[0]
+            if nxt == old or nxt in seen:
+                raise SystemExit(f"complex_redirects: cycle detected while resolving id {old} at {nxt}")
+            seen.add(nxt)
+            rec = by_id.get(nxt)
+            if rec is None:
+                raise SystemExit(f"complex_redirects: id {old} resolves through missing record {nxt}")
+            if rec.get("status") == "approved":
+                # follow further if chain continues
+                if supersedes_of.get(nxt):
+                    cur = nxt
+                    continue
+                final = nxt
+                break
+            cur = nxt
+
+        if final is None:
+            no_redirect.append(old)
+            continue
+        if final not in active_complex_ids:
+            raise SystemExit(f"complex_redirects: id {old} resolves to {final} which is not in bundle complexes")
+        redirects[str(old)] = final
+
+    return dict(sorted(redirects.items(), key=lambda kv: int(kv[0]))), sorted(no_redirect)
+
+
 def load_active():
     """Return (bundle, counts, excluded, missing). Nothing is written."""
     bundle, counts, excluded, missing = {}, {}, [], []
@@ -147,6 +232,9 @@ def sync_embedded():
 
 def build():
     bundle, counts, excluded, missing = load_active()
+    active_complex_ids = {r.get("id") for r in bundle.get("complexes", []) if isinstance(r.get("id"), int)}
+    all_complexes = load_all_complex_records()
+    complex_redirects, no_redirect = compute_complex_redirects(all_complexes, active_complex_ids)
     version = compute_version(bundle)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -154,6 +242,7 @@ def build():
         print(f"  ! missing source, skipped: {path}")
 
     ordered = {k: bundle[k] for k in KINDS}
+    ordered["complex_redirects"] = complex_redirects
     ordered["version"] = version
     ordered["generated_at"] = generated_at
 
@@ -177,6 +266,11 @@ def build():
     print(f"  version      : {version}")
     print(f"  generated_at : {generated_at}")
     print(f"  records      : {counts}  total={sum(counts.values())}")
+    print(f"  complex_redirects: {len(complex_redirects)}")
+    if no_redirect:
+        print(f"  superseded with no redirect ({len(no_redirect)}): {no_redirect}")
+    else:
+        print("  superseded with no redirect: none")
     if excluded:
         by = Counter(f"{k}/{s}" for k, _, s in excluded)
         print(f"  excluded     : {len(excluded)} "
