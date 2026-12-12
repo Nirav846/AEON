@@ -224,6 +224,7 @@ record still requires the normal inbox/proposal workflow.
 - `muscles`: required for every approved Bodybuilding complex (non-empty string, <= 300 chars) naming the primary muscles trained. Add/fill it in place via `annotate.py <sport> <id> --muscles "..." [--confirm]` (fill-only; no overwrite, no other fields).
 - When a swap is bodyweight, the swap text says `Bodyweight ...`.
 - Equipment details that are not equipment tags go in `how_to_perform`.
+- Conditioning for Bodybuilding is general-population cardio (modalities Treadmill, S-Bike, Elliptical, SkiErg & Row); targets use a heart-rate zone, RPE, grade and speed, or pace; equipment and setup details go in `how_to`.
 
 ## The three design filters (apply to every new complex)
 
