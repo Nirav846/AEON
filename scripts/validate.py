@@ -26,6 +26,7 @@ VALID_STATUSES = {"proposed", "approved", "rejected", "superseded"}
 #     duplicate a live record and will already have had its warnings adjudicated.
 # Neither is a proposal any more, so warning about one is pure noise.
 INACTIVE_STATUSES = {"superseded", "rejected"}
+SPORTS_REQUIRING_MUSCLES = {"Bodybuilding"}
 
 # Per-sport goals vocabulary (optional). If present, any complex whose sport has an
 # entry must use only these goal terms. Missing file = no vocabulary enforcement.
@@ -142,6 +143,7 @@ def check_record(path, line_no, r, complex_schema=None):
     check_also_suits(path, line_no, r)
     check_equipment_tags(path, line_no, r)
     check_goals(path, line_no, r)
+    check_muscles(path, line_no, r)
     check_inversion(path, line_no, r)
     check_schema_conformance(path, line_no, r, "complex", complex_schema)
 
@@ -175,6 +177,19 @@ def check_goals(path, line_no, r):
             yield_error(path, line_no, f"[{r.get('name')}] goal {g!r} is not in {sport} goals vocabulary")
 
 
+def check_muscles(path, line_no, r):
+    """Require a short non-empty muscles string for configured sports."""
+    sport = r.get("sport")
+    if sport not in SPORTS_REQUIRING_MUSCLES:
+        return
+    if r.get("status") in INACTIVE_STATUSES:
+        return
+    muscles = r.get("muscles")
+    if not isinstance(muscles, str) or not muscles.strip():
+        yield_error(path, line_no, f"[{r.get('name')}] muscles is required for {sport} (non-empty string)")
+        return
+    if len(muscles) > 300:
+        yield_error(path, line_no, f"[{r.get('name')}] muscles is too long ({len(muscles)} chars, max 300)")
 def check_inversion(path, line_no, r):
     """The inversion check from AGENTS.md filter 3, mechanised.
 

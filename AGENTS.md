@@ -221,6 +221,7 @@ record still requires the normal inbox/proposal workflow.
 - Name: the movement sequence in plain words, ending in a technique word (`Pair`, `Burnout`, `Giant Set`, `Tri-Set`, `Primer`, `Finisher`, `Hold`). No abbreviations. Never use `iso`; write `Isolation` or `Isometric` in full (in `focus` or `how_to_perform`).
 - Focus format: `Muscle: Technique` (text on both sides of `: `).
 - `goals`: 1 to 3 terms from `schema/goals.vocabulary.json` for the sport. Edit goals in place with `scripts/annotate.py` (do not supersede for goals-only changes).
+- `muscles`: required for every approved Bodybuilding complex (non-empty string, <= 300 chars) naming the primary muscles trained. Add/fill it in place via `annotate.py <sport> <id> --muscles "..." [--confirm]` (fill-only; no overwrite, no other fields).
 - When a swap is bodyweight, the swap text says `Bodyweight ...`.
 - Equipment details that are not equipment tags go in `how_to_perform`.
 
