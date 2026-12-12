@@ -167,6 +167,82 @@ def compute_complex_redirects(all_complexes, active_complex_ids):
     return dict(sorted(redirects.items(), key=lambda kv: int(kv[0]))), sorted(no_redirect)
 
 
+OVERRIDE_MATCH_FIELDS = ["sport", "role", "category", "name", "focus"]
+
+
+def load_redirect_overrides():
+    path = ROOT / "data/redirect_overrides.json"
+    if not path.exists():
+        return []
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:
+        raise SystemExit(f"redirect_overrides: malformed JSON in {path}: {e}")
+    if not isinstance(raw, dict) or set(raw.keys()) != {"overrides"}:
+        raise SystemExit("redirect_overrides: expected top-level object with only 'overrides' key")
+    overrides = raw["overrides"]
+    if not isinstance(overrides, list):
+        raise SystemExit("redirect_overrides: 'overrides' must be a list")
+    out = []
+    for i, item in enumerate(overrides):
+        if not isinstance(item, dict):
+            raise SystemExit(f"redirect_overrides[{i}]: must be an object")
+        expected = {"from", "to", "reason"}
+        if set(item.keys()) != expected:
+            raise SystemExit(f"redirect_overrides[{i}]: expected keys {sorted(expected)}, got {sorted(item.keys())}")
+        frm, to, reason = item["from"], item["to"], item["reason"]
+        if not isinstance(frm, int) or not isinstance(to, int):
+            raise SystemExit(f"redirect_overrides[{i}]: 'from' and 'to' must be ints")
+        if not isinstance(reason, str) or not reason.strip():
+            raise SystemExit(f"redirect_overrides[{i}]: 'reason' must be a non-empty string")
+        out.append({"from": frm, "to": to, "reason": reason})
+    return out
+
+
+def apply_redirect_overrides(redirects, no_redirect, all_complexes, active_complex_ids):
+    overrides = load_redirect_overrides()
+    by_id = {r.get("id"): r for r in all_complexes if isinstance(r.get("id"), int)}
+    seen_from = set()
+    applied = 0
+    for item in overrides:
+        frm, to = item["from"], item["to"]
+        if frm in seen_from:
+            raise SystemExit(f"redirect_overrides: duplicate 'from' id {frm}")
+        seen_from.add(frm)
+        if str(frm) in redirects:
+            # override applies only when the "from" id has no computed redirect
+            continue
+        if frm == to:
+            raise SystemExit(f"redirect_overrides: self-redirect from {frm} to {to}")
+        src = by_id.get(frm)
+        dst = by_id.get(to)
+        if src is None or src.get("status") != "superseded":
+            raise SystemExit(f"redirect_overrides: from id {frm} is not a superseded complex")
+        if dst is None or dst.get("status") != "approved" or to not in active_complex_ids:
+            raise SystemExit(f"redirect_overrides: to id {to} is not an approved complex in the bundle")
+        diffs = []
+        for f in OVERRIDE_MATCH_FIELDS:
+            if src.get(f) != dst.get(f):
+                diffs.append(f"{f}: {src.get(f)!r} != {dst.get(f)!r}")
+        if diffs:
+            raise SystemExit(f"redirect_overrides: {frm}->{to} record mismatch: {'; '.join(diffs)}")
+        # cycle check (collapsed table, but be safe)
+        cur = to
+        seen = {frm}
+        while str(cur) in redirects:
+            if cur in seen:
+                raise SystemExit(f"redirect_overrides: would create cycle at id {cur} for {frm}->{to}")
+            seen.add(cur)
+            cur = redirects[str(cur)]
+        if cur == frm:
+            raise SystemExit(f"redirect_overrides: would create cycle for {frm}->{to}")
+        redirects[str(frm)] = to
+        if frm in no_redirect:
+            no_redirect.remove(frm)
+        applied += 1
+    return dict(sorted(redirects.items(), key=lambda kv: int(kv[0]))), sorted(no_redirect), len(overrides), applied
+
+
 def load_active():
     """Return (bundle, counts, excluded, missing). Nothing is written."""
     bundle, counts, excluded, missing = {}, {}, [], []
@@ -235,6 +311,8 @@ def build():
     active_complex_ids = {r.get("id") for r in bundle.get("complexes", []) if isinstance(r.get("id"), int)}
     all_complexes = load_all_complex_records()
     complex_redirects, no_redirect = compute_complex_redirects(all_complexes, active_complex_ids)
+    complex_redirects, no_redirect, override_total, override_applied = apply_redirect_overrides(
+        complex_redirects, no_redirect, all_complexes, active_complex_ids)
     version = compute_version(bundle)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -266,7 +344,7 @@ def build():
     print(f"  version      : {version}")
     print(f"  generated_at : {generated_at}")
     print(f"  records      : {counts}  total={sum(counts.values())}")
-    print(f"  complex_redirects: {len(complex_redirects)}")
+    print(f"  complex_redirects: {len(complex_redirects)} (computed={len(complex_redirects)-override_applied}, overrides_applied={override_applied}/{override_total})")
     if no_redirect:
         print(f"  superseded with no redirect ({len(no_redirect)}): {no_redirect}")
     else:
