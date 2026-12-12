@@ -102,6 +102,7 @@ public sealed record Bundle
     [JsonPropertyName("circuits")] public List<Circuit> Circuits { get; init; } = new();
     [JsonPropertyName("conditioning")] public List<ConditioningProtocol> Conditioning { get; init; } = new();
     [JsonPropertyName("concepts")] public List<Concept> Concepts { get; init; } = new();
+    [JsonPropertyName("complex_redirects")] public Dictionary<string, int>? ComplexRedirects { get; init; }
     [JsonPropertyName("version")] public string Version { get; init; } = "";
     [JsonPropertyName("generated_at")] public DateTimeOffset GeneratedAt { get; init; }
 
