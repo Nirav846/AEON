@@ -221,7 +221,7 @@ record still requires the normal inbox/proposal workflow.
 - Name: the movement sequence in plain words, ending in a technique word (`Pair`, `Burnout`, `Giant Set`, `Tri-Set`, `Primer`, `Finisher`, `Hold`). No abbreviations. Never use `iso`; write `Isolation` or `Isometric` in full (in `focus` or `how_to_perform`).
 - Focus format: `Muscle: Technique` (text on both sides of `: `).
 - `goals`: 1 to 3 terms from `schema/goals.vocabulary.json` for the sport. Edit goals in place with `scripts/annotate.py` (do not supersede for goals-only changes).
-- `muscles`: required for every approved Bodybuilding complex (non-empty string, <= 300 chars) naming the primary muscles trained. Add/fill it in place via `annotate.py <sport> <id> --muscles "..." [--confirm]` (fill-only; no overwrite, no other fields).
+- `muscles`: required for every approved complex (all sports; comma-separated plain muscle names, primary first, non-empty string, <= 300 chars). Add/fill it in place via `annotate.py <sport> <id> --muscles "..." [--confirm]` (fill-only; no overwrite, no other fields).
 - When a swap is bodyweight, the swap text says `Bodyweight ...`.
 - Equipment details that are not equipment tags go in `how_to_perform`.
 - Conditioning for Bodybuilding is general-population cardio (modalities Treadmill, S-Bike, Elliptical, SkiErg & Row); targets use a heart-rate zone, RPE, grade and speed, or pace; equipment and setup details go in `how_to`.
@@ -446,6 +446,10 @@ a no-op alias so older commands keep working, but it is not what makes this
 safe — the absence of `--confirm` is. To test any change to either script,
 run it against the live repo *without* `--confirm`; the preview path is safe
 to exercise directly.
+
+## Redirect overrides
+
+- When a superseded complex was replaced by a new record with the same sport, role, category, name and focus but no supersedes link, list it in `data/redirect_overrides.json` (`overrides`: `from`, `to`, `reason`). The build merges an override only when the `from` id has no computed redirect, and it fails loudly on a malformed file, a missing/non-superseded `from`, a missing/non-approved `to`, a sport/role/category/name/focus mismatch, a duplicate `from`, or a cycle/self-redirect. The records themselves are never edited.
 
 ## Known issues
 
