@@ -43,7 +43,7 @@ public partial class SearchPage : ContentPage
         var results = new List<SearchRow>();
         foreach (var c in _all)
         {
-            var matched = MatchField(term, c);
+            var matched = Aeon.Data.ComplexSearch.MatchField(term, c);
             if (matched is not null)
             {
                 results.Add(new SearchRow(c, matched));
@@ -53,23 +53,6 @@ public partial class SearchPage : ContentPage
         ResultsList.ItemsSource = results.OrderBy(r => r.Complex.Name, StringComparer.Ordinal).ToList();
         CountLabel.Text = $"{results.Count} match{(results.Count == 1 ? "" : "es")} for \u201C{term}\u201D";
         EmptyLabel.Text = "No matches";
-    }
-
-    /// <summary>Ordinal case-insensitive contains across the searchable text fields,
-    /// reporting WHICH field matched so the coach can see why a result appeared.</summary>
-    private static string? MatchField(string term, Aeon.Data.Complex c)
-    {
-        if (Contains(c.Name)) return "name";
-        if (Contains(c.Focus)) return "focus";
-        if (Contains(c.Category)) return "category";
-        if (c.Goals is not null && c.Goals.Any(Contains)) return "goals";
-        if (Contains(c.Execution)) return "execution";
-        if (Contains(c.Swap)) return "swap";
-        if (c.Equipment.Any(Contains)) return "equipment";
-        return null;
-
-        bool Contains(string s) =>
-            s.Contains(term, StringComparison.OrdinalIgnoreCase);
     }
 
     private async void OnResultSelected(object? sender, SelectionChangedEventArgs e)
