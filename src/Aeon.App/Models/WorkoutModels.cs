@@ -71,12 +71,13 @@ public static class WorkoutText
         }
         else if (bundle is not null)
         {
-            var c = bundle.Complexes.FirstOrDefault(x => x.Id == entry.RefId);
+            var (c, redirected) = ComplexResolver.Resolve(bundle.Complexes, bundle.ComplexRedirects, entry.RefId);
             if (c is not null)
             {
                 var cue = string.IsNullOrWhiteSpace(c.Manual?.Cue) ? null : c.Manual!.Cue;
                 var swap = string.IsNullOrWhiteSpace(c.Swap) ? null : c.Swap;
-                return new ResolvedEntry(c.Name, $"{c.Sport} · {c.Role} · {c.Category}", cue, swap, true);
+                var meta = $"{c.Sport} · {c.Role} · {c.Category}" + (redirected ? " · updated version" : "");
+                return new ResolvedEntry(c.Name, meta, cue, swap, true);
             }
         }
 
