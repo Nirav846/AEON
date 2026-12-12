@@ -91,7 +91,7 @@ existing pattern that already fits — reuse it rather than duplicating.
    complex is invisible to them until the bundle is rebuilt *and* pushed.
    Expect 1-2 minutes of CDN propagation delay after pushing.
 
-## Annotating `goals` — the one exception to supersede
+## Annotating `goals` - the one exception to supersede
 
 `goals` is the **only** field that may be edited in place on an existing
 approved complex, and it uses `scripts/annotate.py`, not the supersede
@@ -119,7 +119,7 @@ to a complex's substance, and a goal phrase is not that.
 
 Note what this exemption does and does not cover. It exempts the *act of
 editing* `goals`, so a goal phrase never forks the record. It does not relax
-the `--confirm` invariant — an in-place rewrite of live approved data is
+the `--confirm` invariant - an in-place rewrite of live approved data is
 warranted the same guard rails as a promotion.
 
 **Why it is still dangerous.** `promote.py` only ever appends, so a mistake
@@ -128,7 +128,7 @@ place, so a mistake silently corrupts data. It therefore takes the same
 precautions as `promote.py`, plus two more:
 
 - **`--confirm` is required for any write.** Default is preview-only, for the
-  same reason as `promote.py` — the write goes straight into
+  same reason as `promote.py` - the write goes straight into
   `data/complexes/` and the script cannot undo it. Never add a flag that
   bypasses `--confirm`.
 - **Refuses any target that is not `approved`.** Superseded, proposed and
@@ -141,17 +141,17 @@ precautions as `promote.py`, plus two more:
 - **Goals append, deduplicated.** Re-running with a phrase already present
   writes nothing rather than duplicating it.
 
-`annotate.py` matches by **id, never by name** — names repeat. "Sweep Base &
+`annotate.py` matches by **id, never by name** - names repeat. "Sweep Base &
 Swing" is both id 81 (`superseded`) and id 148 (`approved`); only 148 is
 annotatable, and keying on the name would make that choice ambiguous.
 
 **After a successful write, `annotate.py` rebuilds the bundle**, exactly as
-`promote.py` does — `scripts/build_bundle.py` runs on the `--confirm` path
+`promote.py` does - `scripts/build_bundle.py` runs on the `--confirm` path
 only. Same failure behaviour: it fails loudly, and it does **not** roll back
 the annotation. The annotation has already been written and is correct; the
 bundle is merely stale. Rolling back a coaching decision because a publishing
 step hiccuped would be worse than the staleness it was trying to avoid. It
-also does not commit or push — publishing stays a separate, deliberate act.
+also does not commit or push - publishing stays a separate, deliberate act.
 
 The consequence: a batch of annotations leaves `build/` already regenerated
 and correct, so `validate.py`'s bundle-staleness warning clears immediately.
@@ -159,9 +159,26 @@ The new goals still do not reach the apps until `build/` is committed and
 pushed.
 
 **Every other field change still goes through supersede.** If you correct a
-`focus`, an `execution`, a `swap`, `equipment` — anything that changes what
-the complex trains or demands — supersede it. Do not reach for `annotate.py`;
+`focus`, an `execution`, a `swap`, `equipment` - anything that changes what
+the complex trains or demands - supersede it. Do not reach for `annotate.py`;
 it will refuse anything but `goals`.
+
+## Muscles annotate (restricted, fill-only policy exception)
+
+Approved complex records may be changed in place **only** to fill a missing
+`muscles` field, via `scripts/annotate.py` (complex mode, fill-only):
+
+```
+annotate.py bodybuilding 248 --muscles "pectoralis major, anterior deltoid, triceps"            # preview
+annotate.py bodybuilding 248 --muscles "pectoralis major, anterior deltoid, triceps" --confirm  # writes
+```
+
+- Target: existing complex record identified by **id** in the given sport file. Status must be `approved`.
+- Fill-only: refused if the record already has a `muscles` field/value (no overwrite, no clear).
+- Only `muscles` may change. No other field, no supersede, no new ids.
+- Preview by default; `--confirm` writes. `validate.py` runs before/after; failed post-check restores the original file byte-for-byte. The bundle is rebuilt on the `--confirm` path (same as goals). Untouched lines stay byte-identical and their original line endings are preserved.
+
+**Why this exception exists.** `muscles` is additive reference metadata (like goals) that does not change what the complex trains. Superseding to add it would fork identical historical copies for no audit value. This mode is narrower than goals: it only fills missing values, never edits existing ones.
 
 ## Conditioning annotate (restricted, policy exception)
 
