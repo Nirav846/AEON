@@ -11,6 +11,7 @@ public partial class SportsPage : ContentPage
     {
         InitializeComponent();
         _bundle = bundle;
+        ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
     }
 
     protected override async void OnAppearing()
@@ -57,6 +58,11 @@ public partial class SportsPage : ContentPage
     private async void OnCheckForUpdates(object? sender, EventArgs e)
     {
         await UpdateService.PromptIfAvailableAsync(this, force: true);
+    }
+
+    private async void OnSearchClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SearchPage(_bundle));
     }
 
     private async void OnSportSelected(object? sender, SelectionChangedEventArgs e)

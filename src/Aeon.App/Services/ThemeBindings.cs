@@ -17,4 +17,9 @@ internal static class ThemeBindings
 
     internal static void BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)
         => target.SetAppTheme<Brush>(property, new SolidColorBrush(ThemeColor(lightKey)), new SolidColorBrush(ThemeColor(darkKey)));
+
+    /// <summary>Theme-aware image source. Files are MAUI image resources, so an SVG
+    /// named search_light.svg is referenced here as search_light.png.</summary>
+    public static void BindThemeImage(BindableObject target, BindableProperty property, string lightFile, string darkFile)
+        => target.SetAppTheme<ImageSource>(property, ImageSource.FromFile(lightFile), ImageSource.FromFile(darkFile));
 }

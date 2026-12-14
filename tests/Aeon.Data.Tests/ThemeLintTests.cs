@@ -299,6 +299,7 @@ public sealed class ThemeLintTests
                 "ThemeColor(string key)",
                 "BindThemeColor(BindableObject target, BindableProperty property, string lightKey, string darkKey)",
                 "BindThemeBrush(BindableObject target, BindableProperty property, string lightKey, string darkKey)",
+                "BindThemeImage(BindableObject target, BindableProperty property, string lightFile, string darkFile)",
             };
 
             foreach (var def in defs)
@@ -396,6 +397,53 @@ public sealed class ThemeLintTests
         }
 
         Assert.True(violations.Count == 0, "Theme binding property type violations:\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ThemeImageBindingCalls_TargetToolbarIconsOnly()
+    {
+        var root = FindRepoRoot();
+        var csFiles = Directory.GetFiles(Path.Combine(root, "src", "Aeon.App"), "*.cs", SearchOption.AllDirectories)
+            .Where(p => !Normalize(p).Contains("/obj/") && !Normalize(p).Contains("/bin/"))
+            .OrderBy(p => p, StringComparer.Ordinal)
+            .ToList();
+
+        Assert.NotEmpty(csFiles);
+
+        // Images have no theme-aware Color/Brush equivalent, so BindThemeImage is
+        // allow-listed for the one property that needs it: the toolbar search icon.
+        // Anything else (a non-image property, or an image property on a different
+        // control) is a mistake, not an extension point.
+        var allowedProperties = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "ToolbarItem.IconImageSourceProperty",
+        };
+
+        var violations = new List<string>();
+        var bindThemeImageRegex = new Regex(@"BindThemeImage\s*\(\s*[^,]+,\s*(?<prop>[A-Za-z_][\w.]*)\s*,", RegexOptions.Compiled);
+
+        foreach (var file in csFiles)
+        {
+            var rel = Normalize(Path.GetRelativePath(root, file));
+            var text = File.ReadAllText(file);
+            var lines = text.Split('\n');
+
+            foreach (Match m in bindThemeImageRegex.Matches(text))
+            {
+                var lineNo = 1 + text.AsSpan(0, m.Index).Count('\n');
+                var line = lines[lineNo - 1];
+                if (line.Contains("=>") || line.Contains("static")) continue;
+
+                var prop = m.Groups["prop"].Value;
+                if (!allowedProperties.Contains(prop))
+                {
+                    violations.Add(rel + ":" + lineNo + " uses BindThemeImage with property " + prop
+                        + " -- only ToolbarItem.IconImageSourceProperty is allowed");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "Theme image binding property violations:\n" + string.Join("\n", violations));
     }
 
     private static HashSet<string> LoadGlobalResourceKeys(string appRoot)

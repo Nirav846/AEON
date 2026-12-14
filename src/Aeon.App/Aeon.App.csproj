@@ -56,6 +56,10 @@
   	     colour between splash and first frame. -->
   	<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#12121A" BaseSize="128,128" />
 
+		<!-- Images (SVG sources are converted to PNG at build time; reference them
+		     by the .png name, e.g. search_light.png). -->
+		<MauiImage Include="Resources\Images\*" />
+
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />
 

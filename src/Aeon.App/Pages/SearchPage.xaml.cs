@@ -27,6 +27,13 @@ public partial class SearchPage : ContentPage
         {
             EmptyLabel.Text = $"No data: {_bundle.Error}";
         }
+
+        // The page is pushed from the Complexes toolbar, so it is the only thing the
+        // user asked for: land in the field and open the keyboard straight away.
+        if (string.IsNullOrEmpty(SearchInput.Text))
+        {
+            Dispatcher.Dispatch(() => SearchInput.Focus());
+        }
     }
 
     private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
