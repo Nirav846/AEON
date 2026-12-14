@@ -29,6 +29,13 @@ namespace Aeon.Data;
 ///     they are metadata about the build, not part of its content. Including them
 ///     would make the hash self-referential and unverifiable.
 ///
+/// Programs and complex_redirects are also deliberately excluded. They are written to
+/// the bundle but stay out of the hash, because the released app hashes exactly these
+/// four arrays: adding a fifth key would make every installed app's integrity check
+/// fail and silently fall back to its cache. The cost is that a change touching ONLY
+/// programs does not change the version, so a device already holding that version will
+/// not re-download. Any complex, circuit, conditioning or concept change still does.
+///
 /// Note on key ordering: Python sorts strings by Unicode code point; .NET's ordinal
 /// comparer orders by UTF-16 code unit. These differ only above the BMP. Every key in
 /// this bundle is ASCII, so the two agree - but a future non-ASCII field name would
