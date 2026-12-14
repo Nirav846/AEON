@@ -554,6 +554,26 @@ def check_bundle_freshness():
             f"published bundle is STALE: meta says version {committed!r} but data/ now "
             f"hashes to {live!r}. The apps are serving outdated data. Fix with: "
             f"python scripts/build_bundle.py && git add build/ && git commit && git push")
+        return
+
+    # The version hash deliberately excludes programs (see build_bundle.compute_version),
+    # so a programs-only change leaves it identical. Comparing the counts shipping in
+    # bundle-meta.json is the only thing that notices the published bundle lagging there.
+    try:
+        from build_bundle import current_counts
+        live_counts = current_counts()
+    except Exception:                             # noqa: BLE001 - version check already ran
+        live_counts = {}
+    published_counts = meta.get("record_counts") or {}
+    drift = {k: (published_counts[k], live_counts.get(k))
+             for k in published_counts
+             if k in live_counts and published_counts[k] != live_counts[k]}
+    if drift:
+        detail = ", ".join(f"{k} {was}->{now}" for k, (was, now) in sorted(drift.items()))
+        yield_warning(rel, 1,
+            f"published bundle is STALE: record counts {detail} but the version is "
+            f"unchanged (programs are not hashed). The app will not re-download it. "
+            f"Fix with: python scripts/build_bundle.py && git add build/ && git commit && git push")
 
 
 def check_embedded_freshness():
@@ -610,6 +630,236 @@ def check_embedded_freshness():
                 f"python scripts/build_bundle.py")
 
 
+# ---------------------------------------------------------------------------
+# Programs
+# ---------------------------------------------------------------------------
+# A program is a hand-written template of one repeating week: a list of sessions whose
+# entries reference approved complexes or conditioning protocols by id. It is a third
+# record type, so it is routed here rather than through check_record - a correctly
+# shaped program has no category, focus, execution, swap or equipment, and the complex
+# checks would report phantom errors for every field it rightly lacks.
+#
+# Sets, reps and rest live only in an entry's free-text rx and in the program's
+# progression note. Nothing here checks prescriptions, because the design says there
+# are none to check: the referenced complexes and protocols stay prescription-free.
+PROGRAMS_INBOX = "programs.jsonl"
+PROGRAMS_FILE = ROOT / "data" / "programs.jsonl"
+
+
+def is_programs_path(p):
+    return os.path.basename(str(p)) == PROGRAMS_INBOX
+
+
+def also_suits_applies(home_sport, also_suits, target_sport):
+    """Sport coherence for a program reference, mirroring src/Aeon.Data/AlsoSuitsRule.cs.
+
+    The app decides "does this record suit this sport?" with that C# rule, so the
+    validator must decide it the same way or it would bless a reference the browse
+    screens will never show. Kept deliberately tiny and identical in shape:
+
+      - the record's own sport is not a cross-sport fit (handled by the caller);
+      - a Universal record suits any target;
+      - a Universal target receives no also rows;
+      - otherwise the target must be listed in also_suits.
+    """
+    if home_sport == target_sport:
+        return True
+    if target_sport == "Universal":
+        return False
+    if home_sport == "Universal":
+        return True
+    return target_sport in (also_suits or [])
+
+
+def program_context():
+    """Reference targets, per-sport roles and the redirect table, built once per run.
+
+    Only approved complexes and approved conditioning protocols are legal reference
+    targets. Every complex id is kept as well, purely so an error can say why an id
+    was refused ("that complex exists with status 'superseded'").
+
+    The redirect table is imported from build_bundle.py rather than re-implemented:
+    it is the same collapsed old->current map that ships in the bundle, and this
+    check's job is to tell an author which id to use. A second definition would drift
+    and send them to a dead record.
+    """
+    approved_complexes, all_complexes = {}, {}
+    for path in glob.glob(str(ROOT / "data/complexes/*.jsonl")):
+        for _, r in load_jsonl(path):
+            rid = r.get("id")
+            if not isinstance(rid, int):
+                continue
+            all_complexes[rid] = r
+            if r.get("status") == "approved":
+                approved_complexes[rid] = r
+
+    approved_conditioning = {}
+    cond_path = ROOT / "data/conditioning.jsonl"
+    if cond_path.exists():
+        for _, r in load_jsonl(cond_path):
+            if r.get("status") == "approved" and isinstance(r.get("id"), int):
+                approved_conditioning[r["id"]] = r
+
+    roles = {}
+    for r in all_complexes.values():
+        roles.setdefault(r.get("sport"), set()).add(r.get("role"))
+
+    redirects = {}
+    try:
+        if str(ROOT / "scripts") not in sys.path:
+            sys.path.insert(0, str(ROOT / "scripts"))
+        from build_bundle import build_redirect_table, load_all_complex_records
+        redirects, _, _, _ = build_redirect_table(load_all_complex_records())
+    except (Exception, SystemExit):              # noqa: BLE001 - a hint must never fail the run
+        redirects = {}
+
+    return {
+        "complexes": approved_complexes,
+        "other_complexes": all_complexes,
+        "conditioning": approved_conditioning,
+        "roles": roles,
+        "redirects": redirects,
+    }
+
+
+def check_program_text(path, line_no, where, e):
+    """rx and note are free text, but blank or space-padded text is a data-entry slip."""
+    rx = e.get("rx")
+    if isinstance(rx, str):
+        if not rx.strip():
+            yield_error(path, line_no, f"{where}: rx must be a non-blank string")
+        elif rx != rx.strip():
+            yield_error(path, line_no, f"{where}: rx has leading or trailing spaces")
+    note = e.get("note")
+    if note is not None:
+        if not isinstance(note, str):
+            yield_error(path, line_no, f"{where}: note must be a string when present")
+        elif not note.strip():
+            yield_error(path, line_no, f"{where}: note must be a non-blank string")
+        elif note != note.strip():
+            yield_error(path, line_no, f"{where}: note has leading or trailing spaces")
+
+
+def check_program_record(path, line_no, r, schema, ctx, schema_only=False):
+    """Validate one program record.
+
+    schema_only is used for data/inbox/rejected/programs.jsonl. A rejected program is
+    a record of something already declined, and its references have usually moved on
+    since, so its semantic checks would report errors nobody can act on.
+    """
+    check_schema_conformance(path, line_no, r, "program", schema)
+    if schema_only:
+        return
+
+    name = r.get("name")
+    label = f"[{name}]"
+
+    if r.get("status") not in VALID_STATUSES:
+        yield_error(path, line_no, f"status '{r.get('status')}' not in {sorted(VALID_STATUSES)}")
+
+    # Same per-sport vocabulary rule as complexes: enforced only where
+    # schema/goals.vocabulary.json has an entry for the sport.
+    check_goals(path, line_no, r)
+
+    sport = r.get("sport")
+    role = r.get("role")
+    sport_roles = ctx["roles"].get(sport, set())
+    if role != "All" and role not in sport_roles:
+        yield_error(path, line_no,
+                    f"{label} role '{role}' does not exist for {sport} among complexes - "
+                    f"use 'All' or one of {sorted(sport_roles)}")
+
+    sessions = r.get("sessions")
+    if not isinstance(sessions, list):
+        return
+
+    seen_session_names = {}
+    for si, s in enumerate(sessions, 1):
+        if not isinstance(s, dict):
+            continue
+        sname = s.get("name")
+        if not isinstance(sname, str):
+            continue
+        skey = sname.strip().lower()
+        if skey in seen_session_names:
+            yield_error(path, line_no,
+                        f"{label} session name '{sname}' repeats session "
+                        f"{seen_session_names[skey]}")
+        else:
+            seen_session_names[skey] = si
+
+        entries = s.get("entries")
+        if not isinstance(entries, list):
+            continue
+
+        seen_refs = set()
+        for pos, e in enumerate(entries, 1):
+            if not isinstance(e, dict):
+                continue
+            where = f"{label} session {si} '{sname}' position {pos}"
+            check_program_text(path, line_no, where, e)
+
+            ref, rid = e.get("ref"), e.get("id")
+            key = (ref, rid)
+            if key in seen_refs:
+                yield_error(path, line_no,
+                            f"{where}: repeats {ref} id {rid} in the same session")
+            seen_refs.add(key)
+
+            if ref == "complex":
+                pool = ctx["complexes"]
+            elif ref == "conditioning":
+                pool = ctx["conditioning"]
+            else:
+                continue                    # schema enum already reported it
+
+            rec = pool.get(rid)
+            if rec is None:
+                msg = f"{where}: {ref} id {rid} is not an approved record"
+                if ref == "complex":
+                    current = ctx["redirects"].get(str(rid))
+                    if current is not None:
+                        msg += f" (id {rid} was superseded; use {current})"
+                    else:
+                        old = ctx["other_complexes"].get(rid)
+                        if old is not None:
+                            msg += f" (that complex exists with status '{old.get('status')}')"
+                yield_error(path, line_no, msg)
+                continue
+
+            home = rec.get("sport")
+            also = rec.get("also_suits") or []
+            if not also_suits_applies(home, also, sport):
+                yield_error(path, line_no,
+                            f"{where}: {ref} id {rid} is a {home} record and does not "
+                            f"suit {sport}")
+
+
+def check_program_duplicates(program_records):
+    """Ids unique across the live file and both inboxes; names among live programs.
+
+    A superseded program keeps its id forever, so ids are checked over every status.
+    Names are only compared between non-rejected, non-superseded records: a retired
+    program may legitimately share its name with the record that replaced it.
+    """
+    ids = {}
+    names = {}
+    for path, line_no, r in program_records:
+        pid = r.get("id")
+        if pid in ids:
+            yield_error(path, line_no, f"duplicate program id {pid}, also at {ids[pid]}")
+        else:
+            ids[pid] = f"{path}:{line_no}"
+
+        if r.get("status") in ("rejected", "superseded"):
+            continue
+        key = (r.get("sport"), str(r.get("name", "")).strip().lower())
+        if key in names:
+            yield_error(path, line_no,
+                        f"duplicate program name '{r.get('name')}' also at {names[key]}")
+        names[key] = f"{path}:{line_no}"
+
+
 def main():
     global _REQUIRE_JSONSCHEMA
     complex_paths = glob.glob(str(ROOT / "data/complexes/*.jsonl"))
@@ -632,13 +882,17 @@ def main():
     argv = [a for a in argv if a != "--require-jsonschema"]
 
     if argv:
-        targets = [p for p in argv if not is_conditioning_path(p)]
+        targets = [p for p in argv
+                   if not is_conditioning_path(p) and not is_programs_path(p)]
         cond_only = [p for p in argv if is_conditioning_path(p)]
-        if not targets and not cond_only:
+        programs_only = [p for p in argv if is_programs_path(p)]
+        if not targets and not cond_only and not programs_only:
             targets = complex_paths + inbox_paths
     else:
-        targets = [p for p in complex_paths + inbox_paths if not is_conditioning_path(p)]
+        targets = [p for p in complex_paths + inbox_paths
+                   if not is_conditioning_path(p) and not is_programs_path(p)]
         cond_only = []
+        programs_only = []
 
     # A conditioning file named on the command line is checked instead of the default
     # inbox, so `validate.py data/inbox/proposed/conditioning.jsonl` inspects exactly
@@ -692,6 +946,34 @@ def main():
     check_ids([t for t in conditioning_records
                if str(Path(t[0]).resolve()) == live_cond_path])
 
+    # Programs have their own flat file and their own inbox, so they are checked as
+    # records in their own right. Their ids form a third id space: they are never fed
+    # through check_ids, which covers complexes and live conditioning only.
+    prog_schema = load_schema("program")
+    rejected_programs = (ROOT / "data/inbox/rejected" / PROGRAMS_INBOX).resolve()
+    explicit_programs = [Path(p).resolve() for p in programs_only]
+    if explicit_programs:
+        program_scan_paths = explicit_programs
+    elif not argv:
+        program_scan_paths = [p for p in (
+            PROGRAMS_FILE.resolve(),
+            (ROOT / "data/inbox/proposed" / PROGRAMS_INBOX).resolve(),
+            rejected_programs,
+        ) if p.exists()]
+    else:
+        program_scan_paths = []
+
+    program_records = []
+    if program_scan_paths:
+        ctx = program_context()
+        for path in program_scan_paths:
+            schema_only = path == rejected_programs
+            for line_no, r in load_jsonl(path):
+                check_program_record(path, line_no, r, prog_schema, ctx,
+                                     schema_only=schema_only)
+                program_records.append((str(path), line_no, r))
+        check_program_duplicates(program_records)
+
     if full_repo:
         conditioning_ids = {r["id"] for _, _, r in conditioning_records}
         check_circuit_refs(circuit_paths, complex_ids, conditioning_ids)
@@ -709,7 +991,7 @@ def main():
         sys.exit(1)
     else:
         non_cond = [t for t in all_records if os.path.basename(t[0]) != CONDITIONING_INBOX]
-        total = len(non_cond) + len(conditioning_records)
+        total = len(non_cond) + len(conditioning_records) + len(program_records)
         print(f"OK - {total} record(s) validated, no issues.")
         if WARNINGS:
             print(f"\n{len(WARNINGS)} warning(s):\n")

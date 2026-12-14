@@ -1,0 +1,141 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AEON Program",
+  "description": "One hand-written program template: a repeating week of sessions whose entries point at approved complexes or conditioning protocols by id. Sets, reps and rest live only in each entry's free-text rx and in the program's progression note; the referenced records carry no prescriptions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "sport",
+    "role",
+    "goals",
+    "summary",
+    "sessions",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80
+    },
+    "sport": {
+      "type": "string",
+      "enum": [
+        "Cricket",
+        "Tennis",
+        "Badminton",
+        "Pickleball",
+        "Hyrox",
+        "Universal",
+        "Bodybuilding"
+      ]
+    },
+    "role": {
+      "type": "string",
+      "minLength": 2
+    },
+    "goals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 400
+    },
+    "progression": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "supersedes": {
+      "type": "integer"
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "focus",
+          "entries"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "focus": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "entries": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ref",
+                "id",
+                "rx"
+              ],
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "enum": [
+                    "complex",
+                    "conditioning"
+                  ]
+                },
+                "id": {
+                  "type": "integer"
+                },
+                "rx": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 160
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "approved",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Only on records in data/inbox/rejected/programs.jsonl: why the coach declined it. Mirrors the other rejected inboxes."
+    }
+  }
+}
