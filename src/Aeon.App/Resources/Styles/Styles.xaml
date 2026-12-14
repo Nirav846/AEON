@@ -427,7 +427,7 @@
     </Style>
 
     <!-- Shared card + list typography. One definition each so every list screen
-         (Browse, Conditioning, Search, Workouts, Modalities, Protocols,
+         (Complexes, Conditioning, Search, Workouts, Modalities, Protocols,
          Categories, Roles) keeps identical padding, margin and colour, and the
          card surface stays legible in dark mode instead of hardcoding
          LightGray/Gray literals per page. -->

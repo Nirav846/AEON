@@ -3,8 +3,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:Aeon.Data;assembly=Aeon.Data"
              x:Class="Aeon.App.Pages.SportsPage"
-             Title="Browse">
+             Title="Complexes">
     <ContentPage.ToolbarItems>
+        <!-- Search is pushed from here instead of owning a tab. The magnifier icon is
+             theme-bound in code-behind (ThemeBindings.BindThemeImage). -->
+        <ToolbarItem x:Name="SearchItem"
+                     Order="Primary"
+                     SemanticProperties.Description="Search"
+                     Clicked="OnSearchClicked" />
         <!-- Manual check. The automatic one runs once per launch, and a user sent to
              Android's "install unknown apps" screen needs a way to retry afterwards. -->
         <ToolbarItem Text="Update" Clicked="OnCheckForUpdates" />

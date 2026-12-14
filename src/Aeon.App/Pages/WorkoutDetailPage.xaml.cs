@@ -63,8 +63,8 @@ public partial class WorkoutDetailPage : ContentPage
         {
             var empty = new Label
             {
-                Text = "Nothing yet. Open a complex or conditioning protocol from Browse, "
-                     + "Conditioning or Search, then tap Add to workout.",
+                Text = "Nothing yet. Open a complex or conditioning protocol from Complexes, "
+                     + "Conditioning or the search icon, then tap Add to workout.",
                 FontSize = 14,
                 LineBreakMode = LineBreakMode.WordWrap,
             };
