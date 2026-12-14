@@ -326,12 +326,15 @@ def build():
 
     BUILD.mkdir(exist_ok=True)
     bundle_path = BUILD / "app-bundle.json"
-    with open(bundle_path, "w", encoding="utf-8") as f:
+    # newline="\n" keeps the generated bundle LF on Windows; the app hashes these
+    # bytes and the repo stores data as LF, so platform line endings must not leak
+    # into generated output.
+    with open(bundle_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(ordered, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
 
     meta_path = BUILD / "bundle-meta.json"
-    with open(meta_path, "w", encoding="utf-8") as f:
+    with open(meta_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"version": version, "generated_at": generated_at,
                    "record_counts": counts}, f, ensure_ascii=False, indent=2)
         f.write("\n")
