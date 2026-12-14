@@ -32,6 +32,17 @@ Usage:
   python3 scripts/promote.py                     # list everything pending
   python3 scripts/promote.py --list             # same, explicit
 
+  python3 scripts/promote.py programs --list
+  python3 scripts/promote.py programs "Exact Program Name"        # PREVIEW ONLY
+  python3 scripts/promote.py programs "Exact Program Name" --confirm
+  python3 scripts/promote.py programs --all-approved --confirm
+  python3 scripts/promote.py programs "New Name" --supersede 1 --confirm
+                                                 # promote AND mark approved
+                                                 # program id 1 as "superseded"
+  # Programs live in data/programs.jsonl with their own inbox
+  # (data/inbox/proposed/programs.jsonl). Same --confirm invariant: preview is
+  # the default and a write always needs an explicit --confirm.
+
 --supersede refuses to run at all if the target id does not exist or is not
 currently "approved". It never deletes the old record.
 
@@ -101,6 +112,232 @@ def save_conditioning_inbox(records):
 def append_conditioning(record):
     with open(CONDITIONING_FILE, "a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+# Programs are a third record type: a hand-written template of one repeating week,
+# stored in one flat file like conditioning. Promotion mirrors the conditioning path
+# (preview by default, --confirm to write, --all-approved, one record by name), and
+# --supersede mirrors the complex path's lineage because a program CAN be replaced.
+PROGRAMS_INBOX = INBOX_DIR / "programs.jsonl"
+PROGRAMS_FILE = ROOT / "data/programs.jsonl"
+
+
+def next_program_id():
+    """Next free program id: plain max+1 over data/programs.jsonl.
+
+    Program ids are their own space - they never collide with complex or conditioning
+    ids - so this does not consult the other files. Inbox ids are placeholders and are
+    ignored, exactly as they are for conditioning."""
+    max_id = 0
+    if PROGRAMS_FILE.exists():
+        for line in PROGRAMS_FILE.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                max_id = max(max_id, json.loads(line).get("id", 0))
+    return max_id + 1
+
+
+def load_program_inbox():
+    if not PROGRAMS_INBOX.exists():
+        return []
+    return [json.loads(line) for line in
+            PROGRAMS_INBOX.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def save_program_inbox(records):
+    if not PROGRAMS_INBOX.exists() and not records:
+        return
+    body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
+    PROGRAMS_INBOX.write_bytes(body.encode("utf-8"))
+
+
+def append_program(record):
+    with open(PROGRAMS_FILE, "a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def find_program_supersede_target(target_id):
+    """Locate the approved program to supersede. Returns ((path, raw_line, rec), error)."""
+    if not PROGRAMS_FILE.exists():
+        return None, "data/programs.jsonl does not exist"
+    for line in PROGRAMS_FILE.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        if rec.get("id") == target_id:
+            st = rec.get("status")
+            if st != "approved":
+                return None, (f"program id {target_id} ('{rec.get('name')}') has status "
+                              f"'{st}', not 'approved' — nothing to supersede")
+            return (PROGRAMS_FILE, line, rec), None
+    return None, f"no program with id {target_id} in data/programs.jsonl"
+
+
+def apply_program_supersede(target):
+    """Flip only the old record's status. Returns nothing; the caller reports it."""
+    path, old_line, rec = target
+    new_line = old_line.replace('"status": "approved"', '"status": "superseded"', 1)
+    if new_line == old_line:          # formatting differed, fall back to a clean dump
+        new_line = json.dumps({**rec, "status": "superseded"}, ensure_ascii=False)
+    json.loads(new_line)              # must still be valid JSON before we overwrite
+    lines = path.read_text(encoding="utf-8").splitlines()
+    out = []
+    for line in lines:
+        if line.strip() and json.loads(line).get("id") == rec["id"]:
+            out.append(new_line)
+        else:
+            out.append(line)
+    path.write_bytes(("\n".join(out) + "\n").encode("utf-8"))
+
+
+def run_validator():
+    """Run the real validator. Returns (returncode, combined output)."""
+    script = ROOT / "scripts/validate.py"
+    proc = subprocess.run([sys.executable, str(script), "--require-jsonschema"],
+                          capture_output=True, text=True)
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+
+
+def promote_programs_main(argv):
+    """Promotion path for programs.
+
+    SAFETY INVARIANT, same as the other kinds: PREVIEW ONLY unless --confirm is
+    explicitly passed. A real write goes straight into data/programs.jsonl and
+    cannot be undone by this script, so the safe path is the default.
+
+    Unlike the complex and conditioning paths, this one runs the validator BEFORE the
+    write and refuses to write on errors: a program whose entries point at records
+    that are not approved is not promotable, and the file is a single live list.
+    """
+    args = [a for a in argv if a != "programs"]
+    listing = "--list" in args
+    all_approved = "--all-approved" in args
+    confirm = "--confirm" in args
+
+    supersede = None
+    cleaned = []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "--supersede":
+            i += 1
+            if i >= len(args):
+                print("ERROR: --supersede requires an id, e.g. --supersede 1")
+                return
+            try:
+                supersede = int(args[i])
+            except ValueError:
+                print(f"ERROR: --supersede expects a numeric id, got '{args[i]}'")
+                return
+        elif a in ("--list", "--all-approved", "--confirm", "--dry-run", "--preview"):
+            pass
+        elif a.startswith("--"):
+            print(f"ERROR: unknown flag '{a}'")
+            return
+        else:
+            cleaned.append(a)
+        i += 1
+
+    if len(cleaned) > 1:
+        print(f"ERROR: expected at most one name, got {cleaned}")
+        return
+    name = cleaned[0] if cleaned else None
+
+    inbox = load_program_inbox()
+    if listing or not inbox:
+        if not inbox:
+            print("programs inbox is empty — nothing pending")
+            return
+        for r in sorted(inbox, key=lambda x: x.get("id", 0)):
+            print(f"  id {r.get('id'):>4}  [{r.get('status'):9s}] {r.get('name')}")
+        return
+
+    if all_approved:
+        selected = [r for r in inbox if r.get("status") == "approved"]
+    elif name:
+        selected = [r for r in inbox if r.get("name") == name]
+        if not selected:
+            names = sorted(r.get("name", "") for r in inbox)
+            print(f"no program entry named '{name}'. Pending: {names}")
+            return
+    else:
+        print("pending in data/inbox/proposed/programs.jsonl:")
+        for r in sorted(inbox, key=lambda x: x.get("id", 0)):
+            print(f"  id {r.get('id'):>4}  [{r.get('status'):9s}] {r.get('name')}")
+        print("\nNothing written. Select with a name, or --all-approved.")
+        return
+
+    if not selected:
+        print("nothing matches — 0 record(s) would be promoted. Nothing written.")
+        return
+
+    # Pre-flight the supersede target before any write: the target must exist and be
+    # approved, and one replacement supersedes exactly one record.
+    sup_target = sup_err = None
+    if supersede is not None:
+        if len(selected) != 1:
+            print("REFUSING TO RUN: --supersede applies to exactly one program, but "
+                  f"{len(selected)} would be promoted.")
+            return
+        sup_target, sup_err = find_program_supersede_target(supersede)
+        if sup_err:
+            print(f"REFUSING TO RUN: {sup_err}")
+            return
+
+    nid = next_program_id()
+    for r in selected:
+        print(f"would promote inbox id {r.get('id')} '{r.get('name')}'\n"
+              f"            -> data/programs.jsonl as id {nid} (status 'approved')")
+        nid += 1
+    if sup_target:
+        print(f"would mark program id {sup_target[2]['id']} '{sup_target[2]['name']}'\n"
+              f"            status 'approved' -> 'superseded' (record kept, not deleted)")
+
+    if not confirm:
+        print(f"\nPREVIEW ONLY — nothing written. {len(selected)} record(s) would be promoted"
+              + (", 1 program superseded" if sup_target else "")
+              + f", {len(inbox) - len(selected)} would remain in the inbox.")
+        print("Re-run with --confirm to apply: add --confirm to this exact command.")
+        return
+
+    # --- write path, only reachable with --confirm ---
+    rc, out = run_validator()
+    if rc != 0:
+        print("\nREFUSING TO WRITE: the validator reports errors, so this promotion would")
+        print("publish a program whose references do not resolve:")
+        print("\n".join("  " + l for l in out.strip().splitlines()[:40]))
+        return
+
+    nid = next_program_id()
+    for r in selected:
+        out_rec = dict(r)
+        out_rec["id"] = nid
+        if supersede is not None:
+            out_rec["supersedes"] = supersede
+        out_rec["status"] = "approved"
+        append_program(out_rec)
+        print(f"promoted '{out_rec['name']}' -> data/programs.jsonl as id {out_rec['id']}")
+        nid += 1
+
+    if sup_target:
+        apply_program_supersede(sup_target)
+        print(f"marked program id {sup_target[2]['id']} '{sup_target[2]['name']}' "
+              f"as superseded in data/programs.jsonl")
+
+    promoted = {id(r) for r in selected}
+    save_program_inbox([r for r in inbox if id(r) not in promoted])
+
+    # Post-write validation is reported, never rolled back, for the same reason a
+    # failed bundle rebuild is not: the coaching decision is already correctly
+    # written, and undoing it because a check hiccuped would be worse.
+    rc, out = run_validator()
+    if rc != 0:
+        print("\nVALIDATOR FAILED after the write. The promotion above SUCCEEDED and is")
+        print("safely written; nothing was rolled back. Errors:")
+        print("\n".join("  " + l for l in out.strip().splitlines()[:40]))
+    else:
+        print(f"{len(selected)} record(s) promoted. Validator: OK.")
+
+    rebuild_bundle()
 
 
 def load_inbox(sport=None):
@@ -376,8 +613,15 @@ def promote_conditioning_main(argv):
 
 def main():
     argv = sys.argv[1:]
-    if not argv:
+    if not argv or "-h" in argv or "--help" in argv:
         print(__doc__)
+        return
+
+    # Programs are a third record type: one flat file, its own inbox, and its own
+    # ids. "programs" is not a sport name, so this cannot collide with the complex
+    # path below.
+    if "programs" in argv:
+        promote_programs_main(argv)
         return
 
     # Conditioning is a separate record type with its own inbox and file; it never
