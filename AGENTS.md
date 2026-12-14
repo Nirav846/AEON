@@ -56,6 +56,10 @@ existing pattern that already fits — reuse it rather than duplicating.
   human-scannable hint, not a single typed field — the schema files in
   `schema/` are the authority on each record type's real fields.
 - `schema/complex.schema.json` — the structural contract.
+- `data/programs.jsonl`, `data/inbox/proposed/programs.jsonl`,
+  `data/inbox/rejected/programs.jsonl` — programs, one flat file each rather than
+  one per sport, and `schema/program.schema.json` is their contract. See
+  "Programs" below.
 - `scripts/validate.py` — run this before showing the coach anything.
 - `scripts/annotate.py` — edits ONLY the `goals` array on an existing
   approved complex, in place. Preview by default, writes only with
@@ -208,6 +212,91 @@ refuses it) and saved workouts reference protocols by id (`RefType="conditioning
 **Supersede remains unsupported for conditioning** for that same identity/link
 reason. Everything except `how_to`/`also_suits` on an approved conditioning
 record still requires the normal inbox/proposal workflow.
+
+## Programs
+
+A **program** is a hand-written template: one repeating week of sessions whose
+entries point at approved complexes or conditioning protocols by id. Programs are
+the fourth record type, alongside complexes, conditioning and concepts.
+
+- `schema/program.schema.json` — the structural contract.
+- `data/programs.jsonl` — the live, approved programs. One flat file, like
+  conditioning. Never write here directly.
+- `data/inbox/proposed/programs.jsonl` and `data/inbox/rejected/programs.jsonl`
+  — the program inboxes, mirroring the other record types.
+
+**Programs are never generated.** The coach writes the week. No script composes
+sessions, picks exercises, or invents a progression. The agent may lay out a
+program only when the coach supplies the actual content (which movements, which
+days, which rx), and then only through the inbox.
+
+**Prescriptions live only in the program.** Sets, reps, rest, tempo and load
+instructions go in an entry's `rx` and the program's `progression` — both free
+text, deliberately unstructured so the coach can write what they mean. Complex
+and conditioning records stay prescription-free; a program references them, it
+never edits them.
+
+### Promoting a program
+
+```
+promote.py programs --list
+promote.py programs "Exact Program Name"                 -> PREVIEW ONLY
+promote.py programs "Exact Program Name" --confirm       -> writes
+promote.py programs --all-approved --confirm
+promote.py programs "New Name" --supersede 1 --confirm
+```
+
+- The same safety invariant applies: preview is the default, and every write
+  needs an explicit `--confirm`.
+- Program ids are their own space: `max(id) + 1` over `data/programs.jsonl`, so
+  they never collide with complex or conditioning ids. Inbox ids are
+  placeholders.
+- Unlike complexes and conditioning, a program **can** be superseded. A
+  replacement flips the old record to `"status": "superseded"` (kept, not
+  deleted) and records `"supersedes": <old id>` on the new one.
+- The write path runs `validate.py --require-jsonschema` before writing and
+  refuses on errors: a program whose entries do not resolve is not promotable.
+  The validator also runs after the write, and the bundle is rebuilt last.
+
+### What the validator checks
+
+`check_program_record()` in `validate.py` runs eight checks:
+
+1. JSON Schema conformance (`schema/program.schema.json`).
+2. Ids unique across the live file and both inboxes; names unique among
+   non-retired programs.
+3. `goals` in the sport's vocabulary, where `schema/goals.vocabulary.json` has
+   an entry for it.
+4. `role` exists for the program's sport among complexes, or is `"All"`.
+5. Every entry `ref`/`id` points at an **approved** complex or conditioning
+   protocol. A superseded complex reference says which current id to use.
+6. The referenced record suits the program's sport — the same
+   `AlsoSuitsRule` semantics the browse screens use.
+7. No repeated `(ref, id)` inside one session, and no repeated session name.
+8. `rx` and `note` are non-blank and trimmed.
+
+Rejected programs are checked against the schema only: a declined record's
+references have usually moved on, and semantic errors on it are not actionable.
+
+### The bundle and the version hash
+
+`build_bundle.py` writes a top-level `programs` array (approved records, ordered
+by id) and a `programs` count in `bundle-meta.json`. **`programs` is deliberately
+not part of the version hash.** `compute_version()` hashes exactly the four
+arrays the released app hashes (`complexes`, `circuits`, `conditioning`,
+`concepts`, see `src/Aeon.Data/BundleHasher.cs`). Adding a fifth key would make
+every installed app's integrity check fail and fall back to its cached bundle.
+
+The cost, stated plainly: a change that touches **only** programs does not bump
+`version`, so a device already holding that version will not re-download it. Any
+complex, circuit, conditioning or concept change still does. `validate.py` still
+catches the staleness, because `bundle-meta.json` carries a `programs` count and
+it compares counts as well as versions — but detecting it is not the same as
+making the device fetch it.
+
+If programs start changing on their own often enough for this to matter, the fix
+is to ship an app that hashes the new key set first, then add `programs` to both
+sides together — never one side alone.
 
 ## Promotion pitfalls (learned)
 
