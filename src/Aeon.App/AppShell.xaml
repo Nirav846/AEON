@@ -12,7 +12,7 @@
     TabBarUnselectedColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">
 
     <TabBar>
-        <Tab Title="Browse">
+        <Tab Title="Complexes">
             <ShellContent
                 ContentTemplate="{DataTemplate pages:SportsPage}"
                 Route="browse" />

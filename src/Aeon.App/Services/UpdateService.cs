@@ -179,7 +179,7 @@ public static class UpdateService
                     {
                         await page.DisplayAlertAsync(
                             "Allow installs",
-                            "Android still needs permission to install updates from AEON. Allow it on the screen that just opened, then open Browse and tap Update.",
+                            "Android still needs permission to install updates from AEON. Allow it on the screen that just opened, then open Complexes and tap Update.",
                             "OK");
                     }
                     return;
@@ -255,7 +255,7 @@ public static class UpdateService
             {
                 await page.DisplayAlertAsync(
                     "Allow installs",
-                    "Android needs permission to install updates from AEON. Allow it on the screen that just opened, then open Browse and tap Update — the download is already saved, so it will not run again.",
+                    "Android needs permission to install updates from AEON. Allow it on the screen that just opened, then open Complexes and tap Update — the download is already saved, so it will not run again.",
                     "OK");
             }
         }
