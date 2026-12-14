@@ -79,6 +79,43 @@ public sealed record ConditioningProtocol
 }
 
 /// <summary>
+/// Program. From schema/program.schema.json. A hand-written template of one
+/// repeating week: sessions hold entries that point at an approved complex or
+/// conditioning protocol by id. Prescriptions (sets, reps, rest) live only in
+/// ProgramEntry.Rx and Program.Progression; the referenced records stay free of them.
+/// </summary>
+public sealed record Program
+{
+    [JsonPropertyName("id")] public int Id { get; init; }
+    [JsonPropertyName("supersedes")] public int? Supersedes { get; init; }
+    [JsonPropertyName("name")] public string Name { get; init; } = "";
+    [JsonPropertyName("sport")] public string Sport { get; init; } = "";
+    [JsonPropertyName("role")] public string Role { get; init; } = "";
+    [JsonPropertyName("goals")] public List<string> Goals { get; init; } = new();
+    [JsonPropertyName("summary")] public string Summary { get; init; } = "";
+    [JsonPropertyName("progression")] public string? Progression { get; init; }
+    [JsonPropertyName("sessions")] public List<ProgramSession> Sessions { get; init; } = new();
+    [JsonPropertyName("status")] public string Status { get; init; } = "";
+}
+
+public sealed record ProgramSession
+{
+    [JsonPropertyName("name")] public string Name { get; init; } = "";
+    [JsonPropertyName("focus")] public string Focus { get; init; } = "";
+    [JsonPropertyName("entries")] public List<ProgramEntry> Entries { get; init; } = new();
+}
+
+/// <summary>One line of a session. "ref" is a C# keyword-safe property name, so the
+/// JSON name and the property name differ by necessity.</summary>
+public sealed record ProgramEntry
+{
+    [JsonPropertyName("ref")] public string Kind { get; init; } = "";
+    [JsonPropertyName("id")] public int Id { get; init; }
+    [JsonPropertyName("rx")] public string Rx { get; init; } = "";
+    [JsonPropertyName("note")] public string? Note { get; init; }
+}
+
+/// <summary>
 /// Concept. There is no schema/concept.schema.json in the repo - the authoritative
 /// shape was read from data/concepts.jsonl itself. These records are a different
 /// record type with no promote/reject lifecycle, which is why they carry neither
@@ -94,7 +131,7 @@ public sealed record Concept
     [JsonPropertyName("cue")] public string Cue { get; init; } = "";
 }
 
-/// <summary>The four data arrays plus the build metadata, as written to
+/// <summary>The data arrays plus the build metadata, as written to
 /// build/app-bundle.json by scripts/build_bundle.py.</summary>
 public sealed record Bundle
 {
@@ -102,6 +139,9 @@ public sealed record Bundle
     [JsonPropertyName("circuits")] public List<Circuit> Circuits { get; init; } = new();
     [JsonPropertyName("conditioning")] public List<ConditioningProtocol> Conditioning { get; init; } = new();
     [JsonPropertyName("concepts")] public List<Concept> Concepts { get; init; } = new();
+    // A bundle written before programs existed simply omits the key, and JsonSerializer
+    // then leaves this default-empty list alone - so callers never see null.
+    [JsonPropertyName("programs")] public List<Program> Programs { get; init; } = new();
     [JsonPropertyName("complex_redirects")] public Dictionary<string, int>? ComplexRedirects { get; init; }
     [JsonPropertyName("version")] public string Version { get; init; } = "";
     [JsonPropertyName("generated_at")] public DateTimeOffset GeneratedAt { get; init; }

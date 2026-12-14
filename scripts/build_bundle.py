@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build build/app-bundle.json and build/bundle-meta.json for the coaching app.
 
-Reads every active record from the four data sources and writes one JSON object
+Reads every active record from the five data sources and writes one JSON object
 the app can fetch in a single request. Only `approved` records are included, plus
 records that carry no `status` field at all (see the note on concepts below).
 
@@ -43,6 +43,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
+# The arrays that go into the version hash. Programs (and complex_redirects) are
+# written to the bundle but deliberately NOT listed here: the released app hashes
+# exactly this key set, so adding a key would break its integrity check.
 KINDS = ("complexes", "circuits", "conditioning", "concepts")
 
 # The copy of the bundle that ships inside the APK, as a MAUI raw asset.
@@ -67,13 +70,14 @@ ACTIVE_STATUSES = {"approved"}   # explicit opt-in to inclusion
 
 
 def source_paths():
-    """Resolve the four data sources. Globbed at call time, not import time, so
+    """Resolve the data sources. Globbed at call time, not import time, so
     a sandbox or test copy rooted elsewhere picks up its own files."""
     return [
         ("complexes", sorted(glob.glob(str(ROOT / "data/complexes/*.jsonl")))),
         ("circuits", [ROOT / "data/circuits.jsonl"]),
         ("conditioning", [ROOT / "data/conditioning.jsonl"]),
         ("concepts", [ROOT / "data/concepts.jsonl"]),
+        ("programs", [ROOT / "data/programs.jsonl"]),
     ]
 
 
@@ -243,6 +247,21 @@ def apply_redirect_overrides(redirects, no_redirect, all_complexes, active_compl
     return dict(sorted(redirects.items(), key=lambda kv: int(kv[0]))), sorted(no_redirect), len(overrides), applied
 
 
+def build_redirect_table(all_complexes, active_complex_ids=None):
+    """The collapsed old->current redirect table the bundle ships.
+
+    One definition, used by build() and by validate.py's program reference check. The
+    count of applied overrides comes back too, because build() prints it; the tuple is
+    (redirects, no_redirect, override_total, override_applied).
+    """
+    if active_complex_ids is None:
+        active_complex_ids = {r.get("id") for r in all_complexes
+                              if r.get("status") == "approved"}
+    redirects, no_redirect = compute_complex_redirects(all_complexes, active_complex_ids)
+    return apply_redirect_overrides(redirects, no_redirect, all_complexes,
+                                    active_complex_ids)
+
+
 def load_active():
     """Return (bundle, counts, excluded, missing). Nothing is written."""
     bundle, counts, excluded, missing = {}, {}, [], []
@@ -269,7 +288,20 @@ def load_active():
 def compute_version(bundle):
     """Content hash of the payload. Deliberately excludes generated_at, so the
     version tracks the DATA and not the clock - otherwise every rebuild would
-    produce a new version and the app would re-download for no reason."""
+    produce a new version and the app would re-download for no reason.
+
+    The key set is deliberately KINDS, not "every top-level key". Programs and
+    complex_redirects are written to the bundle but NOT hashed, because the released
+    app hashes exactly these four arrays (src/Aeon.Data/BundleHasher.cs, PayloadKeys).
+    Adding a fifth key here would make every installed app's integrity check fail:
+    its own hash of the served bytes would not equal the advertised version, and
+    BundleFetcher would fall back to its cached bundle - the app would stop receiving
+    data updates entirely while the served bundle was perfectly valid.
+
+    The cost of the exclusion is stated plainly: a change that touches ONLY programs
+    does not bump the version, so a device that already has this version will not
+    re-download. Any complex, circuit, conditioning or concept change does bump it.
+    """
     payload = json.dumps(
         {k: bundle[k] for k in KINDS},
         sort_keys=True, ensure_ascii=False, separators=(",", ":"),
@@ -281,6 +313,18 @@ def current_version():
     """The version the committed data/ would produce right now."""
     bundle, _, _, _ = load_active()
     return compute_version(bundle)
+
+
+def current_counts():
+    """The record counts the committed data/ would produce right now.
+
+    Used by validate.py's staleness check. The version alone cannot see a stale
+    programs bundle, because programs are deliberately not part of the hash (see
+    compute_version) - so the counts are the only signal that the published
+    bundle lags the data for that collection.
+    """
+    _, counts, _, _ = load_active()
+    return counts
 
 
 def sync_embedded():
@@ -310,9 +354,8 @@ def build():
     bundle, counts, excluded, missing = load_active()
     active_complex_ids = {r.get("id") for r in bundle.get("complexes", []) if isinstance(r.get("id"), int)}
     all_complexes = load_all_complex_records()
-    complex_redirects, no_redirect = compute_complex_redirects(all_complexes, active_complex_ids)
-    complex_redirects, no_redirect, override_total, override_applied = apply_redirect_overrides(
-        complex_redirects, no_redirect, all_complexes, active_complex_ids)
+    complex_redirects, no_redirect, override_total, override_applied = build_redirect_table(
+        all_complexes, active_complex_ids)
     version = compute_version(bundle)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -320,18 +363,25 @@ def build():
         print(f"  ! missing source, skipped: {path}")
 
     ordered = {k: bundle[k] for k in KINDS}
+    # Programs sit next to the other record collections. They are not part of
+    # compute_version's payload - see the note there - so this key changes the file
+    # without changing the version.
+    ordered["programs"] = bundle["programs"]
     ordered["complex_redirects"] = complex_redirects
     ordered["version"] = version
     ordered["generated_at"] = generated_at
 
     BUILD.mkdir(exist_ok=True)
     bundle_path = BUILD / "app-bundle.json"
-    with open(bundle_path, "w", encoding="utf-8") as f:
+    # newline="\n" keeps the generated bundle LF on Windows; the app hashes these
+    # bytes and the repo stores data as LF, so platform line endings must not leak
+    # into generated output.
+    with open(bundle_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(ordered, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
 
     meta_path = BUILD / "bundle-meta.json"
-    with open(meta_path, "w", encoding="utf-8") as f:
+    with open(meta_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"version": version, "generated_at": generated_at,
                    "record_counts": counts}, f, ensure_ascii=False, indent=2)
         f.write("\n")
@@ -344,6 +394,7 @@ def build():
     print(f"  version      : {version}")
     print(f"  generated_at : {generated_at}")
     print(f"  records      : {counts}  total={sum(counts.values())}")
+    print(f"  programs     : {counts.get('programs', 0)}")
     print(f"  complex_redirects: {len(complex_redirects)} (computed={len(complex_redirects)-override_applied}, overrides_applied={override_applied}/{override_total})")
     if no_redirect:
         print(f"  superseded with no redirect ({len(no_redirect)}): {no_redirect}")

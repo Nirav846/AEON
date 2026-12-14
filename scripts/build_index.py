@@ -43,7 +43,11 @@ if conditioning_path.exists():
 
 index.sort(key=lambda x: (x["type"], x["id"]))
 out_path = ROOT / "build/index.jsonl"
-with open(out_path, "w") as f:
+# newline="\n" is load-bearing: text mode translates "\n" to "\r\n" on Windows,
+# which would make this generated file the only CRLF one in a repo whose data is
+# stored as LF. Every writer of repo data/build files pins the newline explicitly
+# so a checkout's platform cannot leak into the committed bytes.
+with open(out_path, "w", encoding="utf-8", newline="\n") as f:
     for r in index:
         f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
