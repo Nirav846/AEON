@@ -1,0 +1,203 @@
+using Aeon.App.Models;
+using Aeon.App.Services;
+using Aeon.Data;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Maui.Controls.Shapes;
+using static Aeon.App.Services.ThemeBindings;
+
+namespace Aeon.App.Pages;
+
+public partial class ProgramDetailPage : ContentPage
+{
+    private readonly BundleService _bundle;
+    private readonly Program _program;
+
+    public ProgramDetailPage(BundleService bundle, Program program)
+    {
+        InitializeComponent();
+        _bundle = bundle;
+        _program = program;
+        Title = program.Name;
+        Build();
+    }
+
+    private void Build()
+    {
+        Body.Clear();
+
+        Body.Add(new Label
+        {
+            Text = _program.Name,
+            FontSize = 22,
+            FontAttributes = FontAttributes.Bold,
+        });
+
+        var chips = new Label
+        {
+            Text = $"{_program.Sport} · {_program.Role}",
+            FontSize = 13,
+        };
+        BindThemeColor(chips, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+        Body.Add(chips);
+
+        AddSection("Goals", string.Join(" · ", _program.Goals ?? new List<string>()));
+        AddSection("Summary", _program.Summary);
+        if (!string.IsNullOrWhiteSpace(_program.Progression))
+        {
+            AddSection("Progression", _program.Progression!);
+        }
+
+        AddHeading("DAYS");
+        var sessions = _program.Sessions ?? new List<ProgramSession>();
+        for (var i = 0; i < sessions.Count; i++)
+        {
+            var index = i;
+            var session = sessions[i];
+            var stack = new VerticalStackLayout { Spacing = 3 };
+            stack.Add(new Label { Text = $"Day {index + 1} · {session.Name}", Style = (Style)Application.Current!.Resources["CardTitle"] });
+            if (!string.IsNullOrWhiteSpace(session.Focus))
+            {
+                stack.Add(new Label { Text = session.Focus, Style = (Style)Application.Current.Resources["CardSubtitle"] });
+            }
+            var count = session.Entries?.Count ?? 0;
+            stack.Add(new Label { Text = $"{count} exercise{(count == 1 ? "" : "s")}", Style = (Style)Application.Current.Resources["CardSubtitle"] });
+
+            var grid = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitionCollection
+                {
+                    new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto)
+                }
+            };
+            grid.Add(stack);
+            grid.Add(new Label { Text = "›", Style = (Style)Application.Current.Resources["CardChevron"] }, 1, 0);
+
+            var card = new Border
+            {
+                Style = (Style)Application.Current.Resources["CardBorder"],
+                Content = grid
+            };
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) => await Navigation.PushAsync(new ProgramDayPage(_bundle, _program, index));
+            card.GestureRecognizers.Add(tap);
+            Body.Add(card);
+        }
+
+        var footer = new Label
+        {
+            Text = SafetyText,
+            FontSize = 13,
+            LineBreakMode = LineBreakMode.WordWrap,
+            Margin = new Thickness(0, 10, 0, 8),
+        };
+        BindThemeColor(footer, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+        Body.Add(footer);
+    }
+
+    internal const string SafetyText = "Programs are templates for people who already train. Warm up first, use a spotter or safety arms on heavy sets, stop if you feel sharp pain, dizziness or chest discomfort, and check with your doctor first if you have a medical condition.";
+
+    private void AddHeading(string text)
+    {
+        var label = new Label
+        {
+            Text = text,
+            FontSize = 12,
+            FontAttributes = FontAttributes.Bold,
+            CharacterSpacing = 1.1,
+            Margin = new Thickness(0, 10, 0, 0),
+        };
+        BindThemeColor(label, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+        Body.Add(label);
+    }
+
+    private void AddSection(string title, string? content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            return;
+        }
+
+        var heading = new Label
+        {
+            Text = title.ToUpperInvariant(),
+            FontSize = 12,
+            FontAttributes = FontAttributes.Bold,
+            CharacterSpacing = 1.1,
+            Margin = new Thickness(0, 10, 0, 0),
+        };
+        BindThemeColor(heading, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+        Body.Add(heading);
+
+        Body.Add(new Label
+        {
+            Text = content,
+            FontSize = 15,
+            LineBreakMode = LineBreakMode.WordWrap,
+        });
+    }
+
+    private async void OnCopyProgram(object? sender, EventArgs e)
+    {
+        var store = ResolveStore();
+        var plan = ProgramCopyPlan.ForProgram(_program, _bundle.Data, store.Workouts.Select(w => w.Name));
+        var count = plan.Workouts.Count;
+        if (count == 0)
+        {
+            await DisplayAlertAsync("Nothing to copy", "No sessions found in this program.", "OK");
+            return;
+        }
+
+        var ok = await DisplayAlertAsync("Copy program", $"Copy {count} day{(count == 1 ? "" : "s")} to Workouts?", "Copy", "Cancel");
+        if (!ok)
+        {
+            return;
+        }
+
+        try
+        {
+            foreach (var workout in plan.Workouts)
+            {
+                await CreateWorkoutFromPlanAsync(store, workout);
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Not saved", ex.Message, "OK");
+            return;
+        }
+
+        var message = $"Copied {count} workout{(count == 1 ? "" : "s")} to Workouts.";
+        if (plan.SkippedCount > 0)
+        {
+            message += $" {plan.SkippedCount} entr{(plan.SkippedCount == 1 ? "y was" : "ies were")} skipped because they are not in the current bundle.";
+        }
+        var open = await DisplayAlertAsync("Copied", message, "Open Workouts", "Stay");
+        if (open)
+        {
+            await Shell.Current.GoToAsync("//workouts");
+        }
+    }
+
+    internal static async Task CreateWorkoutFromPlanAsync(WorkoutStore store, WorkoutPlan plan)
+    {
+        var workout = await store.CreateAsync(plan.Name, plan.Meta);
+        foreach (var entry in plan.Entries)
+        {
+            var kind = string.Equals(entry.Kind, "complex", StringComparison.Ordinal)
+                ? WorkoutEntry.RefComplex
+                : WorkoutEntry.RefConditioning;
+            await store.AddEntryAsync(workout, new WorkoutEntry
+            {
+                Kind = kind,
+                RefId = entry.RefId,
+                NameSnapshot = entry.NameSnapshot,
+                Prescription = entry.Rx
+            });
+        }
+    }
+
+    internal static WorkoutStore ResolveStore()
+        => Application.Current?.Handler?.MauiContext?.Services.GetService<WorkoutStore>()
+            ?? throw new InvalidOperationException("WorkoutStore is not registered");
+}

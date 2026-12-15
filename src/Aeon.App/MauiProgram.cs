@@ -23,6 +23,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<WorkoutStore>();
 		builder.Services.AddSingleton<SportsPage>();
 		builder.Services.AddSingleton<ConditioningPage>();
+		builder.Services.AddSingleton<ProgramsPage>();
 		builder.Services.AddSingleton<SearchPage>();
 		builder.Services.AddSingleton<WorkoutsPage>();
 

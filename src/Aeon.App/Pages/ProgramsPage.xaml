@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:data="clr-namespace:Aeon.Data;assembly=Aeon.Data"
+             x:Class="Aeon.App.Pages.ProgramsPage"
+             Title="Programs">
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <ActivityIndicator x:Name="Loading" Grid.Row="0"
+                           IsVisible="False" IsRunning="False"
+                           VerticalOptions="Center" HorizontalOptions="Center" />
+
+        <CollectionView x:Name="ProgramsList" Grid.Row="1"
+                        IsGrouped="True"
+                        SelectionMode="Single"
+                        SelectionChanged="OnProgramSelected">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="data:ProgramGroup">
+                    <Label Text="{Binding Header}"
+                           Style="{StaticResource SectionHint}" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:ProgramRow">
+                    <Border Style="{StaticResource CardBorder}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Program.Name}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding Subtitle}" Style="{StaticResource CardSubtitle}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="&#x203A;" Style="{StaticResource CardChevron}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Label x:Name="EmptyLabel" Grid.Row="1" IsVisible="False"
+               HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+               FontSize="14"
+               TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+               Padding="32,0"
+               Text="No programs yet" />
+
+        <Label x:Name="FooterLabel" Grid.Row="2"
+               HeightRequest="40" VerticalOptions="Center"
+               Style="{StaticResource StatusFooter}"
+               LineBreakMode="TailTruncation"
+               HorizontalTextAlignment="Center" />
+    </Grid>
+</ContentPage>
