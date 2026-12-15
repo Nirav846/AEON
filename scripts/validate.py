@@ -556,9 +556,8 @@ def check_bundle_freshness():
             f"python scripts/build_bundle.py && git add build/ && git commit && git push")
         return
 
-    # The version hash deliberately excludes programs (see build_bundle.compute_version),
-    # so a programs-only change leaves it identical. Comparing the counts shipping in
-    # bundle-meta.json is the only thing that notices the published bundle lagging there.
+    # Version now covers programs and complex_redirects too, but keep a count check as
+    # a belt-and-braces guard against any future mismatch.
     try:
         from build_bundle import current_counts
         live_counts = current_counts()
@@ -572,7 +571,7 @@ def check_bundle_freshness():
         detail = ", ".join(f"{k} {was}->{now}" for k, (was, now) in sorted(drift.items()))
         yield_warning(rel, 1,
             f"published bundle is STALE: record counts {detail} but the version is "
-            f"unchanged (programs are not hashed). The app will not re-download it. "
+            f"unchanged. The app may not re-download it. "
             f"Fix with: python scripts/build_bundle.py && git add build/ && git commit && git push")
 
 

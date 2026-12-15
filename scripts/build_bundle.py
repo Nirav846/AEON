@@ -43,10 +43,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
-# The arrays that go into the version hash. Programs (and complex_redirects) are
-# written to the bundle but deliberately NOT listed here: the released app hashes
-# exactly this key set, so adding a key would break its integrity check.
-KINDS = ("complexes", "circuits", "conditioning", "concepts")
+# The arrays that go into the version hash.
+#
+# V1 is the legacy key set the released app already hashes. V2 adds the redirect
+# table and programs so a change that touches only them also bumps the version.
+# compute_version() takes the key set as a parameter; the build output uses V2.
+# Keys that are not present in a bundle are ignored, so the same function works
+# for legacy-shaped bundles too.
+KEYS_V1 = ("complexes", "circuits", "conditioning", "concepts")
+KEYS_V2 = KEYS_V1 + ("complex_redirects", "programs")
+KINDS = KEYS_V2  # build output / backward-compat name
+VERSION_KEYS = KEYS_V2
 
 # The copy of the bundle that ships inside the APK, as a MAUI raw asset.
 #
@@ -285,43 +292,46 @@ def load_active():
     return bundle, counts, excluded, missing
 
 
-def compute_version(bundle):
+def compute_version(bundle, keys=KEYS_V2):
     """Content hash of the payload. Deliberately excludes generated_at, so the
     version tracks the DATA and not the clock - otherwise every rebuild would
     produce a new version and the app would re-download for no reason.
 
-    The key set is deliberately KINDS, not "every top-level key". Programs and
-    complex_redirects are written to the bundle but NOT hashed, because the released
-    app hashes exactly these four arrays (src/Aeon.Data/BundleHasher.cs, PayloadKeys).
-    Adding a fifth key here would make every installed app's integrity check fail:
-    its own hash of the served bytes would not equal the advertised version, and
-    BundleFetcher would fall back to its cached bundle - the app would stop receiving
-    data updates entirely while the served bundle was perfectly valid.
+    `keys` selects which top-level arrays count as content. The build uses KEYS_V2
+    (complexes, circuits, conditioning, concepts, complex_redirects, programs) so a
+    change to programs or redirects bumps the version. KEYS_V1 is the legacy
+    four-key set kept for verification of bundles produced before this change.
 
-    The cost of the exclusion is stated plainly: a change that touches ONLY programs
-    does not bump the version, so a device that already has this version will not
-    re-download. Any complex, circuit, conditioning or concept change does bump it.
+    Only keys PRESENT in the bundle are hashed. The canonical form matches the C#
+    verifier (BundleHasher): json.dumps with sort_keys=True at every level,
+    ensure_ascii=False (non-ASCII stays as raw UTF-8, never \\uXXXX), and
+    separators=(",", ":") with no whitespace. The digest is SHA-256 hex, lowercased,
+    truncated to the first 16 characters.
     """
     payload = json.dumps(
-        {k: bundle[k] for k in KINDS},
+        {k: bundle[k] for k in keys if k in bundle},
         sort_keys=True, ensure_ascii=False, separators=(",", ":"),
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
-def current_version():
+def current_version(keys=KEYS_V2):
     """The version the committed data/ would produce right now."""
     bundle, _, _, _ = load_active()
-    return compute_version(bundle)
+    if "complex_redirects" not in bundle:
+        bundle = dict(bundle)
+        active_complex_ids = {r.get("id") for r in bundle.get("complexes", [])
+                              if isinstance(r.get("id"), int)}
+        redirects, _, _, _ = build_redirect_table(load_all_complex_records(),
+                                                   active_complex_ids)
+        bundle["complex_redirects"] = redirects
+    return compute_version(bundle, keys)
 
 
 def current_counts():
     """The record counts the committed data/ would produce right now.
 
-    Used by validate.py's staleness check. The version alone cannot see a stale
-    programs bundle, because programs are deliberately not part of the hash (see
-    compute_version) - so the counts are the only signal that the published
-    bundle lags the data for that collection.
+    Used by validate.py's staleness check alongside the version hash.
     """
     _, counts, _, _ = load_active()
     return counts
@@ -356,17 +366,16 @@ def build():
     all_complexes = load_all_complex_records()
     complex_redirects, no_redirect, override_total, override_applied = build_redirect_table(
         all_complexes, active_complex_ids)
-    version = compute_version(bundle)
+    # The version covers V2 keys (including programs and complex_redirects).
+    version_bundle = dict(bundle)
+    version_bundle["complex_redirects"] = complex_redirects
+    version = compute_version(version_bundle, VERSION_KEYS)
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     for path in missing:
         print(f"  ! missing source, skipped: {path}")
 
-    ordered = {k: bundle[k] for k in KINDS}
-    # Programs sit next to the other record collections. They are not part of
-    # compute_version's payload - see the note there - so this key changes the file
-    # without changing the version.
-    ordered["programs"] = bundle["programs"]
+    ordered = {k: bundle[k] for k in KINDS if k in bundle}
     ordered["complex_redirects"] = complex_redirects
     ordered["version"] = version
     ordered["generated_at"] = generated_at

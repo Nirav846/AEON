@@ -152,7 +152,7 @@ public sealed class BundleFetcher
         }
 
         var computed = BundleHasher.ComputeVersion(bytes);
-        if (computed != remote!.Version)
+        if (!BundleHasher.MatchesServedVersion(bytes, remote!.Version))
         {
             // Integrity failure. Expected in practice during the 1-2 min CDN
             // propagation window: meta.json is a separate file from app-bundle.json
@@ -160,7 +160,7 @@ public sealed class BundleFetcher
             // next to a STALE bundle. The check exists precisely to catch that -
             // without it we would cache a mismatched pair and serve it indefinitely.
             return FallBack(cachedVersion, remote.Version,
-                $"integrity check failed: bundle hashes to {computed} but meta advertises " +
+                $"integrity check failed: bundle hashes to {computed} (v2) but meta advertises " +
                 $"{remote.Version} (likely CDN propagation lag - retry shortly)");
         }
 

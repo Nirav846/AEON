@@ -280,23 +280,18 @@ references have usually moved on, and semantic errors on it are not actionable.
 
 ### The bundle and the version hash
 
-`build_bundle.py` writes a top-level `programs` array (approved records, ordered
-by id) and a `programs` count in `bundle-meta.json`. **`programs` is deliberately
-not part of the version hash.** `compute_version()` hashes exactly the four
-arrays the released app hashes (`complexes`, `circuits`, `conditioning`,
-`concepts`, see `src/Aeon.Data/BundleHasher.cs`). Adding a fifth key would make
-every installed app's integrity check fail and fall back to its cached bundle.
+`build_bundle.py` writes `programs` and `complex_redirects` in the bundle and a
+`programs` count in `bundle-meta.json`. The version covers six content keys:
+`complexes`, `circuits`, `conditioning`, `concepts`, `complex_redirects`, and
+`programs` (only keys present in the bundle are hashed). Python
+(`build_bundle.compute_version`) and C# (`BundleHasher`) use the same canonical
+form (recursive sort_keys, no whitespace, ensure_ascii=False / raw UTF-8,
+SHA-256 first 16 lowercase hex chars), so their hashes match.
 
-The cost, stated plainly: a change that touches **only** programs does not bump
-`version`, so a device already holding that version will not re-download it. Any
-complex, circuit, conditioning or concept change still does. `validate.py` still
-catches the staleness, because `bundle-meta.json` carries a `programs` count and
-it compares counts as well as versions — but detecting it is not the same as
-making the device fetch it.
-
-If programs start changing on their own often enough for this to matter, the fix
-is to ship an app that hashes the new key set first, then add `programs` to both
-sides together — never one side alone.
+The app accepts both the six-key hash (V2) and the legacy four-key hash (V1), so
+it can verify old and new bundles. App builds older than the release that
+introduced this cannot verify new bundles and will keep serving their cached
+data until Nirav installs the new release through the in-app updater.
 
 ## Promotion pitfalls (learned)
 
