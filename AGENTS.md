@@ -293,6 +293,8 @@ it can verify old and new bundles. App builds older than the release that
 introduced this cannot verify new bundles and will keep serving their cached
 data until Nirav installs the new release through the in-app updater.
 
+The app has a read-only Programs tab (grouped list, program page, day page). "Copy program" and "Copy day" create editable local workouts via the normal WorkoutStore save path (Workouts remain the user's copies). Shared pure logic lives in Aeon.Data: ProgramBrowseQuery (grouping/labels/order), ProgramEntryResolver (complex redirect-aware + conditioning lookup), and ProgramCopyPlan (names, duplicate numbering, note/rx join, skip unresolved).
+
 ## Promotion pitfalls (learned)
 
 - Before staging, confirm equipment names against existing vocab in `data/complexes/` (`rg` over equipment arrays). Map draft names to existing tags (e.g. `Hex Bar` -> `Trap Bar`; "barbell" only if already used) and report the mapping; never invent a new tag silently. If no sensible mapping exists, skip.
