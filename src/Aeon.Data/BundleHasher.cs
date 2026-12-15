@@ -10,7 +10,7 @@ namespace Aeon.Data;
 /// client can verify what it downloaded instead of trusting it.
 ///
 /// build_bundle.py does:
-///     payload = json.dumps({k: bundle[k] for k in KINDS},
+///     payload = json.dumps({k: bundle[k] for k in keys if k in bundle},
 ///                         sort_keys=True, ensure_ascii=False,
 ///                         separators=(",", ":"))
 ///     version = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
@@ -25,22 +25,20 @@ namespace Aeon.Data;
 ///     live bundle contain U+2014. JavaScriptEncoder.UnsafeRelaxedJsonEscaping is
 ///     required, and is safe here because we are verifying a file we then parse,
 ///     never embedding this string into HTML.
-///  4. Hash the FOUR ARRAYS ONLY - "version" and "generated_at" are excluded, because
-///     they are metadata about the build, not part of its content. Including them
-///     would make the hash self-referential and unverifiable.
+///  4. Hash the selected CONTENT arrays only - "version" and "generated_at" are
+///     excluded, because they are metadata about the build, not part of its content.
+///     Including them would make the hash self-referential and unverifiable.
 ///
-/// Programs and complex_redirects are also deliberately excluded. They are written to
-/// the bundle but stay out of the hash, because the released app hashes exactly these
-/// four arrays: adding a fifth key would make every installed app's integrity check
-/// fail and silently fall back to its cache. The cost is that a change touching ONLY
-/// programs does not change the version, so a device already holding that version will
-/// not re-download. Any complex, circuit, conditioning or concept change still does.
+/// V2 hashes six keys (complexes, circuits, conditioning, concepts, complex_redirects,
+/// programs) so a change to redirects or programs bumps the version. V1 is the legacy
+/// four-key hash; MatchesServedVersion accepts either so an app built after this change
+/// can verify both old and new bundles.
 ///
 /// Note on key ordering: Python sorts strings by Unicode code point; .NET's ordinal
 /// comparer orders by UTF-16 code unit. These differ only above the BMP. Every key in
 /// this bundle is ASCII, so the two agree - but a future non-ASCII field name would
-/// break this silently, so RecomputeFromBundle asserts a match against the served
-/// version rather than trusting it.
+/// break this silently, so verification compares against the served version rather than
+/// trusting it.
 /// </summary>
 public static class BundleHasher
 {
@@ -115,50 +113,61 @@ public static class BundleHasher
     }
 
     /// <summary>
-    /// Canonicalise only the four data arrays, dropping version/generated_at.
+    /// Canonicalise only the selected content arrays, dropping version/generated_at.
     ///
     /// The top-level keys are emitted in ORDINAL SORT order, not in the order they
-    /// appear in the file and not in the KINDS declaration order. Python's
-    /// sort_keys=True sorts the outer object too, so the canonical form is
-    /// circuits, complexes, concepts, conditioning. Hardcoding any other order -
-    /// including "the natural reading order" - silently produces a different hash.
+    /// appear in the file and not in the declaration order. Python's sort_keys=True
+    /// sorts the outer object too. Hardcoding any other order - including "the
+    /// natural reading order" - silently produces a different hash.
+    ///
+    /// Only keys PRESENT in the bundle are emitted. This matches the Python side
+    /// ({k: bundle[k] for k in keys if k in bundle}) and allows the same function to
+    /// verify legacy-shaped bundles.
     /// </summary>
-    private static string CanonicalizePayloadOnly(ReadOnlySpan<byte> json)
+    private static string CanonicalizePayloadOnly(ReadOnlySpan<byte> json, IReadOnlyList<string> keys)
     {
         using var doc = JsonDocument.Parse(json.ToArray());
         var buffer = new MemoryStream();
         using (var writer = new Utf8JsonWriter(buffer, WriterOptions))
         {
             writer.WriteStartObject();
-            foreach (var name in PayloadKeys.OrderBy(n => n, StringComparer.Ordinal))
+            foreach (var name in keys.OrderBy(n => n, StringComparer.Ordinal))
             {
+                if (!doc.RootElement.TryGetProperty(name, out var arr))
+                {
+                    continue;
+                }
                 writer.WritePropertyName(name);
-                if (doc.RootElement.TryGetProperty(name, out var arr))
-                {
-                    WriteCanonical(writer, arr);
-                }
-                else
-                {
-                    writer.WriteStartArray();
-                    writer.WriteEndArray();
-                }
+                WriteCanonical(writer, arr);
             }
             writer.WriteEndObject();
         }
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
-    private static readonly string[] PayloadKeys = { "complexes", "circuits", "conditioning", "concepts" };
+    /// <summary>Legacy four-key payload set (released app builds).</summary>
+    public static readonly string[] PayloadKeysV1 = { "complexes", "circuits", "conditioning", "concepts" };
 
-    /// <summary>SHA-256 of the canonical payload, first 16 hex chars - matching Python.</summary>
-    public static string ComputeVersion(ReadOnlySpan<byte> bundleJson)
+    /// <summary>Current six-key payload set (adds redirects and programs).</summary>
+    public static readonly string[] PayloadKeysV2 = { "complexes", "circuits", "conditioning", "concepts", "complex_redirects", "programs" };
+
+    /// <summary>Backward-compat name: the current (V2) payload key set.</summary>
+    public static IReadOnlyList<string> PayloadKeys => PayloadKeysV2;
+
+    /// <summary>SHA-256 of the canonical payload for the given key set, first 16 hex chars - matching Python.</summary>
+    public static string ComputeVersion(ReadOnlySpan<byte> bundleJson, IReadOnlyList<string> keys)
     {
-        var canonical = CanonicalizePayloadOnly(bundleJson);
+        var canonical = CanonicalizePayloadOnly(bundleJson, keys);
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(canonical));
         return Convert.ToHexString(hash)[..16].ToLowerInvariant();
     }
 
+    /// <summary>SHA-256 of the canonical V2 payload, first 16 hex chars - matching Python.</summary>
+    public static string ComputeVersion(ReadOnlySpan<byte> bundleJson)
+        => ComputeVersion(bundleJson, PayloadKeysV2);
+
     /// <summary>Recompute a bundle's version and compare it to the served version.</summary>
     public static bool MatchesServedVersion(ReadOnlySpan<byte> bundleJson, string servedVersion)
-        => ComputeVersion(bundleJson) == servedVersion;
+        => ComputeVersion(bundleJson, PayloadKeysV2) == servedVersion
+           || ComputeVersion(bundleJson, PayloadKeysV1) == servedVersion;
 }
