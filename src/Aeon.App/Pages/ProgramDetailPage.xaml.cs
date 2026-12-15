@@ -189,7 +189,7 @@ public partial class ProgramDetailPage : ContentPage
                 : WorkoutEntry.RefConditioning;
             await store.AddEntryAsync(workout, new WorkoutEntry
             {
-                Kind = kind,
+                RefType = kind,
                 RefId = entry.RefId,
                 NameSnapshot = entry.NameSnapshot,
                 Prescription = entry.Rx
