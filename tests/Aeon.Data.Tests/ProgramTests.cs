@@ -212,23 +212,43 @@ public class ProgramTests
     }
 
     [Fact]
-    public void StarterProgram_IsBodybuildingThreeDayBeginner_WithEighteenEntries()
+    public void RealBundle_ContainsTwoAdvancedBodybuildingPrograms_AfterStarterRetired()
     {
-        var program = Assert.Single(LoadBundle().Programs);
+        var bundle = LoadBundle();
+        var programs = bundle.Programs.OrderBy(p => p.Id).ToList();
 
-        Assert.Equal(1, program.Id);
-        Assert.Equal("Bodybuilding", program.Sport);
-        Assert.Equal("All", program.Role);
-        Assert.Contains("Beginner", program.Name, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal(3, program.Sessions.Count);
-        Assert.Equal(18, program.Sessions.Sum(s => s.Entries.Count));
-        Assert.Equal(new[] { "Full Body A", "Full Body B", "Full Body C" },
-            program.Sessions.Select(s => s.Name).ToArray());
-        Assert.Equal(6, program.Sessions[0].Entries.Count);
-        Assert.Equal(6, program.Sessions[1].Entries.Count);
-        Assert.Equal(6, program.Sessions[2].Entries.Count);
-        Assert.Contains(program.Sessions.SelectMany(s => s.Entries),
-            e => e.Kind == "conditioning");
+        Assert.Equal(2, programs.Count);
+        Assert.All(programs, p => Assert.True(p.Id > 1, $"program id {p.Id} should be > 1 (starter retired)"));
+
+        var split = Assert.Single(programs, p => p.Name == "Bodybuilding 5-Day Muscle-Group Split");
+        var upperLower = Assert.Single(programs, p => p.Name == "Bodybuilding 4-Day Upper/Lower Hypertrophy");
+
+        Assert.Equal(5, split.Sessions.Count);
+        Assert.Equal(4, upperLower.Sessions.Count);
+
+        foreach (var session in split.Sessions.Concat(upperLower.Sessions))
+        {
+            Assert.InRange(session.Entries.Count, 6, 8);
+            var last = session.Entries[^1];
+            bool endsWithConditioningOrComplex = last.Kind == "conditioning" || last.Kind == "complex";
+            Assert.True(endsWithConditioningOrComplex,
+                $"session '{session.Name}' must end with a conditioning or complex entry");
+            // Task requires: every session ends its entry list with either a conditioning entry or a complex.
+            // All sessions in these programs do; assert the specific expected endings.
+            Assert.Contains(last.Kind, new[] { "conditioning", "complex" });
+        }
+
+        // Stronger: the specific intended endings (conditioning on most, complex on Legs/Lower A/Lower B).
+        Assert.Equal("conditioning", split.Sessions.Single(s => s.Name == "Chest: Ramp, Stretch and Pump").Entries[^1].Kind);
+        Assert.Equal("conditioning", split.Sessions.Single(s => s.Name == "Back: Width, Thickness and Stretch").Entries[^1].Kind);
+        Assert.Equal("complex", split.Sessions.Single(s => s.Name == "Legs: Quad Ramp and Hamstring Stretch").Entries[^1].Kind);
+        Assert.Equal("conditioning", split.Sessions.Single(s => s.Name == "Shoulders and Traps: Caps and Roundness").Entries[^1].Kind);
+        Assert.Equal("complex", split.Sessions.Single(s => s.Name == "Arms and Abs: Stretch and Squeeze").Entries[^1].Kind);
+
+        Assert.Equal("conditioning", upperLower.Sessions.Single(s => s.Name == "Upper A: Heavy").Entries[^1].Kind);
+        Assert.Equal("complex", upperLower.Sessions.Single(s => s.Name == "Lower A: Heavy").Entries[^1].Kind);
+        Assert.Equal("conditioning", upperLower.Sessions.Single(s => s.Name == "Upper B: Pump").Entries[^1].Kind);
+        Assert.Equal("complex", upperLower.Sessions.Single(s => s.Name == "Lower B: Pump").Entries[^1].Kind);
     }
 
     /// <summary>
