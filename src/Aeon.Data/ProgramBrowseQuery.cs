@@ -3,9 +3,52 @@ namespace Aeon.Data;
 /// <summary>Grouped browse rows for programs. Pure, no UI, no IO.</summary>
 public static class ProgramBrowseQuery
 {
+    public const string AllKey = "All";
+
+    public static IReadOnlyList<BrowseChip> Chips(IEnumerable<Program>? programs)
+    {
+        var all = Normalize(programs);
+        var counts = all
+            .GroupBy(p => p.Sessions?.Count ?? 0)
+            .OrderBy(g => g.Key)
+            .ToList();
+
+        var chips = new List<BrowseChip> { new(AllKey, AllKey, all.Count) };
+        foreach (var g in counts)
+        {
+            var days = g.Key;
+            var label = days == 1 ? "1 day" : $"{days} days";
+            chips.Add(new BrowseChip(days.ToString(), label, g.Count()));
+        }
+        return chips;
+    }
+
+    public static IReadOnlyList<ProgramGroup> GroupsForSelection(IEnumerable<Program>? programs, string? selectedKey, IReadOnlyList<PinEntry>? pins = null)
+    {
+        if (IsAll(selectedKey)) return Groups(programs, pins);
+
+        if (!int.TryParse(selectedKey?.Trim(), out var days)) return Groups(programs, pins);
+
+        var all = Normalize(programs).Where(p => (p.Sessions?.Count ?? 0) == days).ToList();
+        var pinned = all.Where(p => PinRules.IsProgramPinned(pins, p, all))
+            .OrderBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
+            .Select(p => ToRow(p, true))
+            .ToList();
+        var rest = all.Where(p => !PinRules.IsProgramPinned(pins, p, all))
+            .OrderBy(p => RoleSortKey(p.Role), StringComparer.Ordinal)
+            .ThenBy(p => p.Sessions?.Count ?? 0)
+            .ThenBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
+            .Select(p => ToRow(p, false))
+            .ToList();
+
+        var items = pinned.Concat(rest).ToList();
+        var label = days == 1 ? "1 day" : $"{days} days";
+        return items.Count == 0 ? Array.Empty<ProgramGroup>() : new[] { new ProgramGroup(label, items) };
+    }
+
     public static IReadOnlyList<ProgramGroup> Groups(IEnumerable<Program>? programs, IReadOnlyList<PinEntry>? pins = null)
     {
-        var all = (programs ?? Array.Empty<Program>()).Where(p => p is not null).Select(p=>p!).ToList();
+        var all = Normalize(programs);
         var pinned = all.Where(p => PinRules.IsProgramPinned(pins, p, all)).ToList();
         var rest = all.Where(p => !PinRules.IsProgramPinned(pins, p, all)).ToList();
 
@@ -15,12 +58,7 @@ public static class ProgramBrowseQuery
             .ThenBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => new ProgramGroup(
                 g.Key,
-                g.Select(p => new ProgramRow(
-                        p,
-                        DaysLabel(p.Sessions?.Count ?? 0),
-                        GoalsLabel(p.Goals),
-                        p.Sessions?.Sum(s => s?.Entries?.Count ?? 0) ?? 0,
-                        false))
+                g.Select(p => ToRow(p, false))
                     .OrderBy(r => RoleSortKey(r.Program?.Role), StringComparer.Ordinal)
                     .ThenBy(r => r.Program?.Sessions?.Count ?? 0)
                     .ThenBy(r => r.Program?.Name ?? string.Empty, StringComparer.Ordinal)
@@ -31,11 +69,14 @@ public static class ProgramBrowseQuery
         {
             groups.Insert(0, new ProgramGroup("Pinned", pinned
                 .OrderBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
-                .Select(p => new ProgramRow(p, DaysLabel(p.Sessions?.Count ?? 0), GoalsLabel(p.Goals), p.Sessions?.Sum(s => s?.Entries?.Count ?? 0) ?? 0, true))
+                .Select(p => ToRow(p, true))
                 .ToList()));
         }
         return groups;
     }
+
+    public static bool IsAll(string? key)
+        => string.IsNullOrWhiteSpace(key) || string.Equals(key.Trim(), AllKey, StringComparison.Ordinal);
 
     internal static string GroupHeader(string? sport, string? role)
     {
@@ -59,6 +100,12 @@ public static class ProgramBrowseQuery
         => string.Equals(role, "All", StringComparison.Ordinal) ? string.Empty : role ?? string.Empty;
 
     private static string SportOrdinal(string sport) => sport; // ordinal by sport name per spec
+
+    private static ProgramRow ToRow(Program p, bool pinned)
+        => new(p, DaysLabel(p.Sessions?.Count ?? 0), GoalsLabel(p.Goals), p.Sessions?.Sum(s => s?.Entries?.Count ?? 0) ?? 0, pinned);
+
+    private static List<Program> Normalize(IEnumerable<Program>? programs)
+        => (programs ?? Array.Empty<Program>()).Where(p => p is not null).Select(p => p!).ToList();
 }
 
 public sealed record ProgramGroup(string Header, IReadOnlyList<ProgramRow> Items) : IReadOnlyList<ProgramRow>
