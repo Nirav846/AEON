@@ -250,6 +250,15 @@
 {"type": "complex", "id": 345, "name": "Copenhagen to Skater Stick", "sport": "Universal", "role": "All", "cat": "Hip Dom", "equip": ["Bench"]}
 {"type": "complex", "id": 346, "name": "Elbow Guard Eccentrics", "sport": "Universal", "role": "All", "cat": "Pull", "equip": ["Dumbbell"]}
 {"type": "complex", "id": 347, "name": "Spanish Squat to Stick Jump", "sport": "Universal", "role": "All", "cat": "Knee Dom", "equip": ["Band"]}
+{"type": "complex", "id": 348, "name": "Court Ready Warm-Up", "sport": "Pickleball", "role": "All", "cat": "Primer", "equip": ["Band"]}
+{"type": "complex", "id": 349, "name": "Split Squat to Skater Stick", "sport": "Pickleball", "role": "All", "cat": "Knee Dom", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 350, "name": "Romanian Deadlift to Eccentric Calf", "sport": "Pickleball", "role": "All", "cat": "Hip Dom", "equip": ["Barbell", "Box"]}
+{"type": "complex", "id": 351, "name": "Landmine Press to Chest Row", "sport": "Pickleball", "role": "All", "cat": "Push", "equip": ["Landmine", "Barbell", "Dumbbell", "Bench"]}
+{"type": "complex", "id": 352, "name": "Pull-Up to Incline Press", "sport": "Pickleball", "role": "All", "cat": "Pull", "equip": ["Pull-Up Bar", "Dumbbell", "Bench"]}
+{"type": "complex", "id": 353, "name": "Squat to Jump Contrast", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Barbell"]}
+{"type": "complex", "id": 354, "name": "Bench to Plyo Push-Up", "sport": "Pickleball", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 355, "name": "Step-Up to Kettlebell Swing", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Box", "Kettlebell"]}
+{"type": "complex", "id": 356, "name": "Calf Raise to Ankle Turns", "sport": "Pickleball", "role": "All", "cat": "Knee Dom", "equip": ["Machine", "Band"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}
