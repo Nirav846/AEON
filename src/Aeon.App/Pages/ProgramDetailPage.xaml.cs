@@ -11,15 +11,39 @@ namespace Aeon.App.Pages;
 public partial class ProgramDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
+    private readonly PinStore? _pins;
     private readonly Program _program;
 
     public ProgramDetailPage(BundleService bundle, Program program)
     {
         InitializeComponent();
         _bundle = bundle;
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         _program = program;
         Title = program.Name;
         Build();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_pins is not null) await _pins.LoadAsync();
+        UpdatePinIcon();
+    }
+
+    private void UpdatePinIcon()
+    {
+        var all = _bundle.Data?.Programs;
+        var pinned = PinRules.IsProgramPinned(_pins?.Pins, _program, all);
+        PinItem.Text = pinned ? "Unpin" : "Pin";
+        ThemeBindings.BindPinImage(PinItem, pinned);
+    }
+
+    private async void OnTogglePin(object? sender, EventArgs e)
+    {
+        if (_pins is null) return;
+        await _pins.ToggleProgramAsync(_program, _bundle.Data?.Programs);
+        UpdatePinIcon();
     }
 
     private void Build()

@@ -16,7 +16,7 @@ public sealed record SearchRow(Complex Complex, string MatchedIn);
 // ConditioningSportRow/ModalityRow moved to Aeon.Data (ConditioningBrowseQuery.cs) for shared pure query/tests.
 
 
-public sealed record ProtocolRow(ConditioningProtocol Protocol, bool IsAlsoSuit = false, string? AlsoSuitsNote = null)
+public sealed record ProtocolRow(ConditioningProtocol Protocol, bool IsAlsoSuit = false, string? AlsoSuitsNote = null, bool IsPinned = false)
 {
     public bool ShowAlsoSuits => IsAlsoSuit && !string.IsNullOrWhiteSpace(AlsoSuitsNote);
 

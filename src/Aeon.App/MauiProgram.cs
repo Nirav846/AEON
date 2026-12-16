@@ -21,6 +21,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<BundleService>();
 		// First user-authored data in the app: loaded once, saved on every edit.
 		builder.Services.AddSingleton<WorkoutStore>();
+		builder.Services.AddSingleton(new PinStore(FileSystem.AppDataDirectory));
 		builder.Services.AddSingleton<SportsPage>();
 		builder.Services.AddSingleton<ConditioningPage>();
 		builder.Services.AddSingleton<ProgramsPage>();

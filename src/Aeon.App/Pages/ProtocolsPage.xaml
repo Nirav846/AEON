@@ -16,7 +16,15 @@
                     <Border Style="{StaticResource CardBorder}">
                         <Grid ColumnDefinitions="*,Auto">
                             <VerticalStackLayout Spacing="4">
-                                <Label Text="{Binding Protocol.Name}" Style="{StaticResource CardTitle}" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding Protocol.Name}" Style="{StaticResource CardTitle}" />
+                                    <Image Grid.Column="1" IsVisible="{Binding IsPinned}" HeightRequest="14" WidthRequest="14"
+                                           SemanticProperties.Description="Pinned">
+                                        <Image.Source>
+                                            <AppThemeBinding Light="pin_filled_light.png" Dark="pin_filled_dark.png" />
+                                        </Image.Source>
+                                    </Image>
+                                </Grid>
                                 <Label Text="{Binding Protocol.WorkToRest}" FontSize="14" />
                                 <Label Text="{Binding TargetSummary}" Style="{StaticResource CardSubtitle}" />
                                 <Label Text="{Binding AlsoSuitsNote}"
