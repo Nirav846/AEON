@@ -12,6 +12,7 @@ public partial class ConditioningPage : ContentPage
     {
         InitializeComponent();
         _bundle = bundle;
+        ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
     }
 
     protected override async void OnAppearing()
@@ -52,5 +53,10 @@ public partial class ConditioningPage : ContentPage
 
         SportsList.SelectedItem = null;
         await Navigation.PushAsync(new ModalitiesPage(_bundle, row.Name));
+    }
+
+    private async void OnSettingsClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SettingsPage());
     }
 }

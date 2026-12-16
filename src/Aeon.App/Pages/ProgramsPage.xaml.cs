@@ -11,6 +11,7 @@ public partial class ProgramsPage : ContentPage
     {
         InitializeComponent();
         _bundle = bundle;
+        ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
     }
 
     protected override async void OnAppearing()
@@ -54,5 +55,10 @@ public partial class ProgramsPage : ContentPage
 
         ProgramsList.SelectedItem = null;
         await Navigation.PushAsync(new ProgramDetailPage(_bundle, row.Program));
+    }
+
+    private async void OnSettingsClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SettingsPage());
     }
 }

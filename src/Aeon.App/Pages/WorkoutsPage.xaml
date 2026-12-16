@@ -6,6 +6,10 @@
              Title="Workouts">
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="New" Clicked="OnNewWorkout" />
+        <ToolbarItem x:Name="SettingsItem"
+                     Order="Primary"
+                     SemanticProperties.Description="Settings"
+                     Clicked="OnSettingsClicked" />
     </ContentPage.ToolbarItems>
     <Grid RowDefinitions="*,Auto">
 
