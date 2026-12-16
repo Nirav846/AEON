@@ -3,21 +3,45 @@ using Aeon.App.Services;
 using Aeon.Data;
 using Microsoft.Maui.Controls;
 using static Aeon.App.Services.ThemeBindings;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Aeon.App.Pages;
 
 public partial class ProtocolDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
+    private readonly PinStore? _pins;
     private readonly ConditioningProtocol _protocol;
 
     public ProtocolDetailPage(BundleService bundle, ConditioningProtocol protocol)
     {
         InitializeComponent();
         _bundle = bundle;
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         _protocol = protocol;
         Title = protocol.Name;
         Build();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_pins is not null) await _pins.LoadAsync();
+        UpdatePinIcon();
+    }
+
+    private void UpdatePinIcon()
+    {
+        var pinned = PinRules.IsConditioningPinned(_pins?.Pins, _protocol.Id);
+        PinItem.Text = pinned ? "Unpin" : "Pin";
+        ThemeBindings.BindPinImage(PinItem, pinned);
+    }
+
+    private async void OnTogglePin(object? sender, EventArgs e)
+    {
+        if (_pins is null) return;
+        await _pins.ToggleConditioningAsync(_protocol.Id, _protocol.Name);
+        UpdatePinIcon();
     }
 
     private void Build()

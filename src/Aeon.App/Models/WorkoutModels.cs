@@ -86,7 +86,7 @@ public static class WorkoutText
 }
 
 /// <summary>Display row for the Workouts tab list.</summary>
-public sealed record WorkoutRow(Workout Workout)
+public sealed record WorkoutRow(Workout Workout, bool IsPinned = false)
 {
     public string Name => Workout.Name;
 

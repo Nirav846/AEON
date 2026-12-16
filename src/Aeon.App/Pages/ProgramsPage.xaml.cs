@@ -1,23 +1,29 @@
 using Aeon.App.Services;
 using Aeon.Data;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Aeon.App.Pages;
 
 public partial class ProgramsPage : ContentPage
 {
     private readonly BundleService _bundle;
+    private readonly PinStore? _pins;
     private bool _showDayWorkouts = true;
 
     public ProgramsPage(BundleService bundle)
     {
         InitializeComponent();
         _bundle = bundle;
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
     }
+
+
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        if (_pins is not null) await _pins.LoadAsync();
         if (_bundle.Data is not null)
         {
             Populate();
@@ -39,11 +45,11 @@ public partial class ProgramsPage : ContentPage
 
     private void Populate()
     {
-        var dayGroups = DayWorkoutBrowseQuery.Groups(_bundle.Data!.DayWorkouts);
+        var dayGroups = DayWorkoutBrowseQuery.Groups(_bundle.Data!.DayWorkouts, _pins?.Pins);
         DayWorkoutsList.ItemsSource = dayGroups;
         var dayCount = dayGroups.Sum(g => g.Items.Count);
 
-        var groups = ProgramBrowseQuery.Groups(_bundle.Data!.Programs);
+        var groups = ProgramBrowseQuery.Groups(_bundle.Data!.Programs, _pins?.Pins);
         ProgramsList.ItemsSource = groups;
         var count = groups.Sum(g => g.Items.Count);
 

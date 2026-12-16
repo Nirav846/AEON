@@ -1,19 +1,43 @@
 using Aeon.Data;
 using Microsoft.Maui.ApplicationModel;
 using static Aeon.App.Services.ThemeBindings;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Aeon.App.Pages;
 
 public partial class DayWorkoutDetailPage : ContentPage
 {
+    private readonly PinStore? _pins;
     private readonly DayWorkout _workout;
 
     public DayWorkoutDetailPage(DayWorkout workout)
     {
         InitializeComponent();
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         _workout = workout;
         Title = workout.Name;
         Build();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_pins is not null) await _pins.LoadAsync();
+        UpdatePinIcon();
+    }
+
+    private void UpdatePinIcon()
+    {
+        var pinned = PinRules.IsDayWorkoutPinned(_pins?.Pins, _workout.Id);
+        PinItem.Text = pinned ? "Unpin" : "Pin";
+        BindPinImage(PinItem, pinned);
+    }
+
+    private async void OnTogglePin(object? sender, EventArgs e)
+    {
+        if (_pins is null) return;
+        await _pins.ToggleDayWorkoutAsync(_workout.Id, _workout.Name);
+        UpdatePinIcon();
     }
 
     private void Build()

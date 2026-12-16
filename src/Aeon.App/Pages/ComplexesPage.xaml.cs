@@ -1,11 +1,13 @@
 using Aeon.App.Services;
 using Aeon.Data;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Aeon.App.Pages;
 
 public partial class ComplexesPage : ContentPage
 {
     private readonly BundleService _bundle;
+    private readonly PinStore? _pins;
     private readonly string _sport;
     private readonly string _role;
     private readonly string _category;
@@ -14,21 +16,19 @@ public partial class ComplexesPage : ContentPage
     {
         InitializeComponent();
         _bundle = bundle;
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         _sport = sport;
         _role = role;
         _category = category;
         Title = category;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        if (IdeasList.ItemsSource is not null || _bundle.Data is null)
-        {
-            return;
-        }
-
-        IdeasList.ItemsSource = BrowseQuery.Ideas(_bundle.Data.Complexes, _sport, _role, _category).ToList();
+        if (_bundle.Data is null) return;
+        if (_pins is not null) await _pins.LoadAsync();
+        IdeasList.ItemsSource = BrowseQuery.Ideas(_bundle.Data.Complexes, _sport, _role, _category, _pins?.Pins, _bundle.Data.ComplexRedirects).ToList();
     }
 
     private async void OnIdeaSelected(object? sender, SelectionChangedEventArgs e)

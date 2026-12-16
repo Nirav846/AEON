@@ -3,21 +3,45 @@ using Aeon.App.Services;
 using Microsoft.Maui.Controls;
 using Aeon.Data;
 using static Aeon.App.Services.ThemeBindings;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Aeon.App.Pages;
 
 public partial class ComplexDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
+    private readonly PinStore? _pins;
     private readonly Complex _complex;
 
     public ComplexDetailPage(BundleService bundle, Complex complex)
     {
         InitializeComponent();
         _bundle = bundle;
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         _complex = complex;
         Title = complex.Name;
         Build();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_pins is not null) await _pins.LoadAsync();
+        UpdatePinIcon();
+    }
+
+    private void UpdatePinIcon()
+    {
+        var pinned = PinRules.IsComplexPinned(_pins?.Pins, _complex.Id, _bundle.Data?.ComplexRedirects);
+        PinItem.Text = pinned ? "Unpin" : "Pin";
+        ThemeBindings.BindPinImage(PinItem, pinned);
+    }
+
+    private async void OnTogglePin(object? sender, EventArgs e)
+    {
+        if (_pins is null) return;
+        await _pins.ToggleComplexAsync(_complex.Id, _complex.Name, _bundle.Data?.ComplexRedirects);
+        UpdatePinIcon();
     }
 
     private void Build()

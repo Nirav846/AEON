@@ -1,6 +1,9 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
 
+using Aeon.Data;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Aeon.App.Pages;
 
 /// <summary>Fourth tab: every workout Nirav has authored on this device, newest
@@ -10,12 +13,14 @@ public partial class WorkoutsPage : ContentPage
 {
     private readonly BundleService _bundle;
     private readonly WorkoutStore _store;
+    private readonly PinStore? _pins;
 
     public WorkoutsPage(BundleService bundle, WorkoutStore store)
     {
         InitializeComponent();
         _bundle = bundle;
         _store = store;
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
     }
 
@@ -38,9 +43,9 @@ public partial class WorkoutsPage : ContentPage
 
     private void Populate()
     {
-        var rows = _store.Workouts
-            .OrderByDescending(w => w.UpdatedUtc)
-            .Select(w => new WorkoutRow(w))
+        var ordered = _store.Workouts.OrderByDescending(w => w.UpdatedUtc).ToList();
+        var rows = PinRules.PinnedFirst(ordered, w => PinRules.IsWorkoutPinned(_pins?.Pins, w.Id))
+            .Select(w => new WorkoutRow(w, PinRules.IsWorkoutPinned(_pins?.Pins, w.Id)))
             .ToList();
         WorkoutsList.ItemsSource = rows;
         EmptyLabel.IsVisible = rows.Count == 0;

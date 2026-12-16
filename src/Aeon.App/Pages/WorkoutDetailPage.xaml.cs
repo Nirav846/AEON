@@ -1,8 +1,11 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
+
+using Aeon.Data;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
 using static Aeon.App.Services.ThemeBindings;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Aeon.App.Pages;
 
@@ -14,6 +17,7 @@ public partial class WorkoutDetailPage : ContentPage
 {
     private readonly WorkoutStore _store;
     private readonly BundleService _bundle;
+    private readonly PinStore? _pins;
     private readonly Workout _workout;
 
     public WorkoutDetailPage(WorkoutStore store, BundleService bundle, Workout workout)
@@ -21,9 +25,31 @@ public partial class WorkoutDetailPage : ContentPage
         InitializeComponent();
         _store = store;
         _bundle = bundle;
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         _workout = workout;
         Title = workout.Name;
         Build();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_pins is not null) await _pins.LoadAsync();
+        UpdatePinIcon();
+    }
+
+    private void UpdatePinIcon()
+    {
+        var pinned = PinRules.IsWorkoutPinned(_pins?.Pins, _workout.Id);
+        PinItem.Text = pinned ? "Unpin" : "Pin";
+        ThemeBindings.BindPinImage(PinItem, pinned);
+    }
+
+    private async void OnTogglePin(object? sender, EventArgs e)
+    {
+        if (_pins is null) return;
+        await _pins.ToggleWorkoutAsync(_workout.Id, _workout.Name);
+        UpdatePinIcon();
     }
 
     private void Build()

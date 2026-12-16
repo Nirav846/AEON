@@ -3,25 +3,38 @@ namespace Aeon.Data;
 /// <summary>Grouped browse rows for programs. Pure, no UI, no IO.</summary>
 public static class ProgramBrowseQuery
 {
-    public static IReadOnlyList<ProgramGroup> Groups(IEnumerable<Program>? programs)
+    public static IReadOnlyList<ProgramGroup> Groups(IEnumerable<Program>? programs, IReadOnlyList<PinEntry>? pins = null)
     {
-        var all = programs ?? Array.Empty<Program>();
-        return all
-            .GroupBy(p => GroupHeader(p?.Sport, p?.Role), StringComparer.Ordinal)
+        var all = (programs ?? Array.Empty<Program>()).Where(p => p is not null).Select(p=>p!).ToList();
+        var pinned = all.Where(p => PinRules.IsProgramPinned(pins, p, all)).ToList();
+        var rest = all.Where(p => !PinRules.IsProgramPinned(pins, p, all)).ToList();
+
+        var groups = rest
+            .GroupBy(p => GroupHeader(p.Sport, p.Role), StringComparer.Ordinal)
             .OrderBy(g => SportOrdinal(FirstSport(g)), StringComparer.Ordinal)
             .ThenBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => new ProgramGroup(
                 g.Key,
                 g.Select(p => new ProgramRow(
-                        p!,
-                        DaysLabel(p?.Sessions?.Count ?? 0),
-                        GoalsLabel(p?.Goals),
-                        p?.Sessions?.Sum(s => s?.Entries?.Count ?? 0) ?? 0))
+                        p,
+                        DaysLabel(p.Sessions?.Count ?? 0),
+                        GoalsLabel(p.Goals),
+                        p.Sessions?.Sum(s => s?.Entries?.Count ?? 0) ?? 0,
+                        false))
                     .OrderBy(r => RoleSortKey(r.Program?.Role), StringComparer.Ordinal)
                     .ThenBy(r => r.Program?.Sessions?.Count ?? 0)
                     .ThenBy(r => r.Program?.Name ?? string.Empty, StringComparer.Ordinal)
                     .ToList()))
             .ToList();
+
+        if (pinned.Count > 0)
+        {
+            groups.Insert(0, new ProgramGroup("Pinned", pinned
+                .OrderBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
+                .Select(p => new ProgramRow(p, DaysLabel(p.Sessions?.Count ?? 0), GoalsLabel(p.Goals), p.Sessions?.Sum(s => s?.Entries?.Count ?? 0) ?? 0, true))
+                .ToList()));
+        }
+        return groups;
     }
 
     internal static string GroupHeader(string? sport, string? role)
@@ -56,7 +69,7 @@ public sealed record ProgramGroup(string Header, IReadOnlyList<ProgramRow> Items
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
-public sealed record ProgramRow(Program Program, string DaysLabel, string GoalsLabel, int EntryCount)
+public sealed record ProgramRow(Program Program, string DaysLabel, string GoalsLabel, int EntryCount, bool IsPinned = false)
 {
     public string Subtitle => string.IsNullOrWhiteSpace(GoalsLabel) ? DaysLabel : $"{DaysLabel} · {GoalsLabel}";
 }

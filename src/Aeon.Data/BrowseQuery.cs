@@ -79,7 +79,7 @@ public static class BrowseQuery
             .ToList();
     }
 
-    public static IReadOnlyList<IdeaRow> Ideas(IEnumerable<Complex> complexes, string sport, string role, string category)
+    public static IReadOnlyList<IdeaRow> Ideas(IEnumerable<Complex> complexes, string sport, string role, string category, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, int>? redirects = null)
     {
         var all = complexes?.ToList() ?? new List<Complex>();
         var sportComplexes = all
@@ -89,29 +89,30 @@ public static class BrowseQuery
         var primary = sportComplexes
             .Where(c => string.Equals(c.Role, role, StringComparison.Ordinal)
                 && string.Equals(c.Category, category, StringComparison.Ordinal))
-            .Select(c => new IdeaRow(c));
+            .Select(c => new IdeaRow(c, IsPinned: PinRules.IsComplexPinned(pins, c.Id, redirects)));
 
         var alsoRoles = sportComplexes
             .Where(c => !string.Equals(c.Role, role, StringComparison.Ordinal)
                 && Contains(c.AlsoSuitsRoles, role)
                 && string.Equals(c.Category, category, StringComparison.Ordinal))
-            .Select(c => new IdeaRow(c, IsAlsoSuit: true, AlsoSuitsNote: $"Also suits - from {c.Role}"));
+            .Select(c => new IdeaRow(c, IsAlsoSuit: true, AlsoSuitsNote: $"Also suits - from {c.Role}", IsPinned: PinRules.IsComplexPinned(pins, c.Id, redirects)));
 
         // Cross-sport also_suits records have unknown role in this sport; include only in "All".
         var alsoCross = string.Equals(role, "All", StringComparison.Ordinal)
             ? all
                 .Where(c => AlsoSuitsRule.AppliesTo(c.Sport, c.AlsoSuits, sport)
                     && string.Equals(c.Category, category, StringComparison.Ordinal))
-                .Select(c => new IdeaRow(c, IsAlsoSuit: true, AlsoSuitsNote: AlsoSuitsRule.Note(c.Sport)))
+                .Select(c => new IdeaRow(c, IsAlsoSuit: true, AlsoSuitsNote: AlsoSuitsRule.Note(c.Sport), IsPinned: PinRules.IsComplexPinned(pins, c.Id, redirects)))
             : Enumerable.Empty<IdeaRow>();
 
-        return primary
+        var rows = primary
             .Concat(alsoRoles)
             .Concat(alsoCross)
             .GroupBy(r => r.Complex.Id)
             .Select(g => g.First())
             .OrderBy(r => r.Complex.Name, StringComparer.Ordinal)
             .ToList();
+        return PinRules.PinnedFirst(rows, r => r.IsPinned);
     }
 
     private static (List<Complex> Primary, List<Complex> Also) SplitForRole(IEnumerable<Complex> complexes, string sport, string role)

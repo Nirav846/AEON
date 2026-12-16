@@ -22,4 +22,9 @@ internal static class ThemeBindings
     /// named search_light.svg is referenced here as search_light.png.</summary>
     public static void BindThemeImage(BindableObject target, BindableProperty property, string lightFile, string darkFile)
         => target.SetAppTheme<ImageSource>(property, ImageSource.FromFile(lightFile), ImageSource.FromFile(darkFile));
+
+    public static void BindPinImage(ToolbarItem item, bool pinned)
+        => item.SetAppTheme<ImageSource>(ToolbarItem.IconImageSourceProperty,
+            ImageSource.FromFile(pinned ? "pin_filled_light.png" : "pin_outline_light.png"),
+            ImageSource.FromFile(pinned ? "pin_filled_dark.png" : "pin_outline_dark.png"));
 }
