@@ -1,17 +1,28 @@
-using Aeon.App.Services;
-using Aeon.Data;
-using Microsoft.Maui.Storage;
-
+using Aeon.App.Services;
+using Aeon.Data;
+using Microsoft.Maui.Storage;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Aeon.App.Pages;
 
 public partial class SettingsPage : ContentPage
 {
     private bool _syncing;
+    private readonly BackupService? _backup;
 
     public SettingsPage()
     {
         InitializeComponent();
+        _backup = Application.Current?.Handler?.MauiContext?.Services.GetService<BackupService>();
+        _backup?.EnsureSubscribed();
         SetCurrentChoice();
+        RefreshBackup();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        RefreshBackup();
     }
 
     private void SetCurrentChoice()
@@ -54,5 +65,77 @@ public partial class SettingsPage : ContentPage
     private async void OnCheckForUpdates(object? sender, EventArgs e)
     {
         await UpdateService.PromptIfAvailableAsync(this, force: true);
+    }
+
+    private void RefreshBackup()
+    {
+        if (_backup is null)
+        {
+            BackupStatusLabel.Text = "Backup is not available on this device.";
+            BackupLocationLabel.Text = "";
+            BackupLastLabel.Text = "";
+            AutoBackupButton.Text = "Choose backup file";
+            TurnOffBackupButton.IsEnabled = false;
+            return;
+        }
+
+        var hasTarget = _backup.HasTarget;
+        var lastError = _backup.LastError;
+        BackupStatusLabel.Text = hasTarget
+            ? (string.IsNullOrWhiteSpace(lastError) ? "Auto backup is on." : lastError)
+            : "Auto backup is off.";
+        BackupLocationLabel.Text = hasTarget ? $"File: {_backup.TargetName ?? "selected"}" : "No backup file selected.";
+        BackupLastLabel.Text = _backup.LastBackupUtc is DateTimeOffset dt
+            ? $"Last backup: {dt.ToLocalTime():yyyy-MM-dd HH:mm}"
+            : "Last backup: never";
+        AutoBackupButton.Text = hasTarget ? "Choose different file" : "Choose backup file";
+        TurnOffBackupButton.IsEnabled = hasTarget;
+    }
+
+    private async void OnChooseBackupFile(object? sender, EventArgs e)
+    {
+        if (_backup is null) return;
+        try
+        {
+            var result = await _backup.PickAutoBackupTargetAsync();
+            if (result.Ok)
+            {
+                var backup = await _backup.BackupNowAsync();
+                await DisplayAlertAsync("Auto backup", backup.Ok ? "Auto backup is on. " + backup.Message : backup.Message, "OK");
+            }
+            else if (!string.Equals(result.Error, "No file selected.", StringComparison.Ordinal))
+            {
+                await DisplayAlertAsync("Auto backup", result.Error ?? "Could not select file.", "OK");
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Auto backup", ex.Message, "OK");
+        }
+        finally
+        {
+            RefreshBackup();
+        }
+    }
+
+    private async void OnBackupNow(object? sender, EventArgs e)
+    {
+        if (_backup is null) return;
+        var result = await _backup.BackupNowAsync();
+        RefreshBackup();
+        await DisplayAlertAsync("Backup", result.Message, "OK");
+    }
+
+    private async void OnRestoreFromFile(object? sender, EventArgs e)
+    {
+        if (_backup is null) return;
+        await _backup.RestoreFromPickerAsync(this, isLaunchPrompt: false);
+        RefreshBackup();
+    }
+
+    private void OnTurnOffBackup(object? sender, EventArgs e)
+    {
+        _backup?.TurnOffAutoBackup();
+        RefreshBackup();
     }
 }

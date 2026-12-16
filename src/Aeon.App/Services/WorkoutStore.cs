@@ -58,6 +58,20 @@ public sealed class WorkoutStore
     /// Surfaced in the tab footer — the app does not silently swallow a data event.</summary>
     public string? Notice { get; private set; }
 
+    public event EventHandler? Changed;
+
+    public async Task<IReadOnlyList<Workout>> SnapshotAsync()
+    {
+        await _gate.WaitAsync();
+        try { return _workouts.Select(CloneWorkout).ToList(); }
+        finally { _gate.Release(); }
+    }
+
+    private void RaiseChanged()
+    {
+        try { Changed?.Invoke(this, EventArgs.Empty); } catch { /* listeners must not break store */ }
+    }
+
     public async Task LoadAsync()
     {
         await _gate.WaitAsync();
@@ -211,6 +225,52 @@ public sealed class WorkoutStore
         }
     }
 
+    public async Task ReplaceAllAsync(IEnumerable<Workout> workouts)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            var before = _workouts.Select(CloneWorkout).ToList();
+            _workouts.Clear();
+            foreach (var w in workouts ?? Array.Empty<Workout>())
+            {
+                _workouts.Add(CloneWorkout(w));
+            }
+            try
+            {
+                await PersistAsync();
+            }
+            catch
+            {
+                _workouts.Clear();
+                _workouts.AddRange(before);
+                throw;
+            }
+            _loaded = true;
+            RaiseChanged();
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private static Workout CloneWorkout(Workout w) => new()
+    {
+        Id = w.Id,
+        Name = w.Name ?? "",
+        Meta = w.Meta ?? "",
+        CreatedUtc = w.CreatedUtc,
+        UpdatedUtc = w.UpdatedUtc,
+        Entries = (w.Entries ?? new List<WorkoutEntry>()).Select(e => new WorkoutEntry
+        {
+            RefType = e.RefType ?? WorkoutEntry.RefComplex,
+            RefId = e.RefId,
+            NameSnapshot = e.NameSnapshot ?? "",
+            Prescription = e.Prescription ?? "",
+        }).ToList()
+    };
+
     /// <summary>Bump the touched workout's timestamp, persist, and undo everything if
     /// the save throws — in-memory state must never run ahead of what is on disk,
     /// because the user would otherwise see an edit a relaunch silently reverts.
@@ -235,6 +295,7 @@ public sealed class WorkoutStore
             undo();
             throw;
         }
+        RaiseChanged();
     }
 
     /// <summary>tmp -> verify -> backup -> atomic rename-over, as documented on the class.</summary>
