@@ -60,6 +60,7 @@ existing pattern that already fits — reuse it rather than duplicating.
   `data/inbox/rejected/programs.jsonl` — programs, one flat file each rather than
   one per sport, and `schema/program.schema.json` is their contract. See
   "Programs" below.
+- `data/day_workouts.jsonl` — single-day workout templates (approved). Each record is one day: name, muscle_group, blocks with exercises (name, rx, optional rest/note). Contract: `schema/day_workout.schema.json`. Validated by `scripts/validate.py` (unique ids/names). Included in `build/app-bundle.json` as `day_workouts` and in the version hash (V3 key set); see bundle/version section below.
 - `scripts/validate.py` — run this before showing the coach anything.
 - `scripts/annotate.py` — edits ONLY the `goals` array on an existing
   approved complex, in place. Preview by default, writes only with
@@ -280,18 +281,14 @@ references have usually moved on, and semantic errors on it are not actionable.
 
 ### The bundle and the version hash
 
-`build_bundle.py` writes `programs` and `complex_redirects` in the bundle and a
-`programs` count in `bundle-meta.json`. The version covers six content keys:
-`complexes`, `circuits`, `conditioning`, `concepts`, `complex_redirects`, and
-`programs` (only keys present in the bundle are hashed). Python
+`build_bundle.py` writes `programs`, `complex_redirects`, and `day_workouts` in the bundle and record counts in `bundle-meta.json`. The version covers seven content keys (V3):
+`complexes`, `circuits`, `conditioning`, `concepts`, `complex_redirects`,
+`programs`, and `day_workouts` (only keys present in the bundle are hashed). Python
 (`build_bundle.compute_version`) and C# (`BundleHasher`) use the same canonical
 form (recursive sort_keys, no whitespace, ensure_ascii=False / raw UTF-8,
 SHA-256 first 16 lowercase hex chars), so their hashes match.
 
-The app accepts both the six-key hash (V2) and the legacy four-key hash (V1), so
-it can verify old and new bundles. App builds older than the release that
-introduced this cannot verify new bundles and will keep serving their cached
-data until Nirav installs the new release through the in-app updater.
+The app accepts V3, V2 and legacy V1 hashes, so it can verify old and new bundles. App builds older than the V3-aware release cannot verify V3 bundles: they will fail the integrity check and keep serving their cached/embedded bundle (no crash, no local-data loss) and will receive day_workouts/data updates again after the in-app app update installs a V3-aware build. The in-app app updater (GitHub release APK check) is independent of the bundle version check.
 
 The app has a read-only Programs tab (grouped list, program page, day page). "Copy program" and "Copy day" create editable local workouts via the normal WorkoutStore save path (Workouts remain the user's copies). Shared pure logic lives in Aeon.Data: ProgramBrowseQuery (grouping/labels/order), ProgramEntryResolver (complex redirect-aware + conditioning lookup), and ProgramCopyPlan (names, duplicate numbering, note/rx join, skip unresolved).
 

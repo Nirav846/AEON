@@ -271,4 +271,24 @@ public sealed class BundleFetcher
 
     /// <summary>True when a cache file exists, for the CLI to show first-run behaviour.</summary>
     public bool HasCache => File.Exists(BundlePath);
+
+    /// <summary>
+    /// Seeds the cache from an embedded bundle when missing, or replaces it when the
+    /// embedded bundle is newer than the cached one. Never discards a cache that is
+    /// newer than (or same age as) the embedded bundle, so a downloaded data update is
+    /// not rolled back by an older app-embedded copy.
+    /// </summary>
+    public void SeedCacheIfMissingOrOlder(byte[] bundleBytes, string version, DateTimeOffset generatedAt)
+    {
+        Directory.CreateDirectory(_cacheDir);
+        if (File.Exists(BundlePath))
+        {
+            var cached = TryReadBundle(BundlePath);
+            if (cached is not null && cached.GeneratedAt >= generatedAt)
+            {
+                return;
+            }
+        }
+        WriteCache(bundleBytes, metaBytesOf(new BundleMeta { Version = version }));
+    }
 }

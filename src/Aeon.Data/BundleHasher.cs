@@ -148,11 +148,14 @@ public static class BundleHasher
     /// <summary>Legacy four-key payload set (released app builds).</summary>
     public static readonly string[] PayloadKeysV1 = { "complexes", "circuits", "conditioning", "concepts" };
 
-    /// <summary>Current six-key payload set (adds redirects and programs).</summary>
+    /// <summary>Six-key payload set (adds redirects and programs).</summary>
     public static readonly string[] PayloadKeysV2 = { "complexes", "circuits", "conditioning", "concepts", "complex_redirects", "programs" };
 
-    /// <summary>Backward-compat name: the current (V2) payload key set.</summary>
-    public static IReadOnlyList<string> PayloadKeys => PayloadKeysV2;
+    /// <summary>Seven-key payload set (adds day_workouts).</summary>
+    public static readonly string[] PayloadKeysV3 = { "complexes", "circuits", "conditioning", "concepts", "complex_redirects", "programs", "day_workouts" };
+
+    /// <summary>Backward-compat name: the current (V3) payload key set.</summary>
+    public static IReadOnlyList<string> PayloadKeys => PayloadKeysV3;
 
     /// <summary>SHA-256 of the canonical payload for the given key set, first 16 hex chars - matching Python.</summary>
     public static string ComputeVersion(ReadOnlySpan<byte> bundleJson, IReadOnlyList<string> keys)
@@ -162,12 +165,13 @@ public static class BundleHasher
         return Convert.ToHexString(hash)[..16].ToLowerInvariant();
     }
 
-    /// <summary>SHA-256 of the canonical V2 payload, first 16 hex chars - matching Python.</summary>
+    /// <summary>SHA-256 of the canonical V3 payload, first 16 hex chars - matching Python.</summary>
     public static string ComputeVersion(ReadOnlySpan<byte> bundleJson)
-        => ComputeVersion(bundleJson, PayloadKeysV2);
+        => ComputeVersion(bundleJson, PayloadKeysV3);
 
     /// <summary>Recompute a bundle's version and compare it to the served version.</summary>
     public static bool MatchesServedVersion(ReadOnlySpan<byte> bundleJson, string servedVersion)
-        => ComputeVersion(bundleJson, PayloadKeysV2) == servedVersion
+        => ComputeVersion(bundleJson, PayloadKeysV3) == servedVersion
+           || ComputeVersion(bundleJson, PayloadKeysV2) == servedVersion
            || ComputeVersion(bundleJson, PayloadKeysV1) == servedVersion;
 }

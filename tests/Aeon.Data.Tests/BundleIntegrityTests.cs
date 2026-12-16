@@ -20,33 +20,38 @@ public class BundleIntegrityTests
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     [Fact]
-    public void ServedVersion_EqualsV2HashOfServedPayload()
+    public void ServedVersion_EqualsV3HashOfServedPayload()
     {
         var bundleBytes = File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "app-bundle.json"));
         using var doc = JsonDocument.Parse(bundleBytes);
         var servedVersion = doc.RootElement.GetProperty("version").GetString();
 
         Assert.False(string.IsNullOrWhiteSpace(servedVersion));
-        var v2 = BundleHasher.ComputeVersion(bundleBytes, BundleHasher.PayloadKeysV2);
-        Assert.Equal(v2, servedVersion);
+        var v3 = BundleHasher.ComputeVersion(bundleBytes, BundleHasher.PayloadKeysV3);
+        Assert.Equal(v3, servedVersion);
     }
 
     [Fact]
-    public void LegacyV1Version_IsAccepted()
+    public void LegacyV1AndV2Versions_AreAccepted()
     {
         var node = JsonNode.Parse(File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "app-bundle.json")))!.AsObject();
         var v1 = BundleHasher.ComputeVersion(Serialize(node), BundleHasher.PayloadKeysV1);
         node["version"] = v1;
-        var bytes = Serialize(node);
+        var bytesV1 = Serialize(node);
+        Assert.True(BundleHasher.MatchesServedVersion(bytesV1, v1));
 
-        Assert.True(BundleHasher.MatchesServedVersion(bytes, v1));
+        var node2 = JsonNode.Parse(File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "app-bundle.json")))!.AsObject();
+        var v2 = BundleHasher.ComputeVersion(Serialize(node2), BundleHasher.PayloadKeysV2);
+        node2["version"] = v2;
+        var bytesV2 = Serialize(node2);
+        Assert.True(BundleHasher.MatchesServedVersion(bytesV2, v2));
     }
 
     [Fact]
     public void ChangedProgramRx_WithUnchangedVersion_FailsVerification()
     {
         var original = File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "app-bundle.json"));
-        var served = BundleHasher.ComputeVersion(original, BundleHasher.PayloadKeysV2);
+        var served = BundleHasher.ComputeVersion(original, BundleHasher.PayloadKeysV3);
         var node = JsonNode.Parse(original)!.AsObject();
         var rx = node["programs"]![0]!["sessions"]![0]!["entries"]![0]!["rx"]!.GetValue<string>();
         node["programs"]![0]!["sessions"]![0]!["entries"]![0]!["rx"] = rx + " (changed)";
@@ -59,7 +64,7 @@ public class BundleIntegrityTests
     public void ChangedComplexRedirect_WithUnchangedVersion_FailsVerification()
     {
         var original = File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "app-bundle.json"));
-        var served = BundleHasher.ComputeVersion(original, BundleHasher.PayloadKeysV2);
+        var served = BundleHasher.ComputeVersion(original, BundleHasher.PayloadKeysV3);
         var node = JsonNode.Parse(original)!.AsObject();
         var redirects = node["complex_redirects"]!.AsObject();
         var first = redirects.First();
@@ -130,6 +135,7 @@ public class BundleIntegrityTests
         Assert.NotEmpty(bundle.Conditioning);
         Assert.NotEmpty(bundle.Version);
         Assert.NotNull(bundle.Programs);   // absent key must still give an empty list, never null
+        Assert.NotNull(bundle.DayWorkouts);
     }
 
     private static byte[] Serialize(JsonNode node)

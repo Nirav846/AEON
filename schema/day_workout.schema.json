@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AEON Day Workout",
+  "description": "A single-day workout template: named, muscle-group tagged, composed of blocks of exercises with rx/rest/note. Distinct from multi-day programs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "muscle_group",
+    "blocks",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "muscle_group": {
+      "type": "string",
+      "enum": [
+        "Abs",
+        "Arms",
+        "Arms & Shoulders",
+        "Back",
+        "Chest",
+        "Chest & Back",
+        "Conditioning",
+        "Full Body",
+        "Legs",
+        "Shoulders",
+        "Upper Body"
+      ]
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "exercises"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "exercises": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "rx"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 120
+                },
+                "rx": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "rest": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "approved",
+        "proposed",
+        "rejected",
+        "superseded"
+      ]
+    }
+  }
+}
