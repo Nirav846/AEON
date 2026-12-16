@@ -2,20 +2,34 @@ namespace Aeon.Data;
 
 public static class DayWorkoutBrowseQuery
 {
-    public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts)
+    public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts, IReadOnlyList<PinEntry>? pins = null)
     {
-        var all = workouts ?? Array.Empty<DayWorkout>();
-        return all
-            .Where(w => w is not null)
-            .GroupBy(w => w!.MuscleGroup ?? string.Empty, StringComparer.Ordinal)
+        var all = (workouts ?? Array.Empty<DayWorkout>()).Where(w => w is not null).Select(w => w!).ToList();
+        var pinned = all.Where(w => PinRules.IsDayWorkoutPinned(pins, w.Id)).ToList();
+        var rest = all.Where(w => !PinRules.IsDayWorkoutPinned(pins, w.Id)).ToList();
+
+        var groups = rest
+            .GroupBy(w => w.MuscleGroup ?? string.Empty, StringComparer.Ordinal)
             .OrderBy(g => MuscleGroupOrder(g.Key))
             .ThenBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => new DayWorkoutGroup(
                 g.Key,
-                g.OrderBy(w => w!.Name ?? string.Empty, StringComparer.Ordinal)
-                 .Select(w => new DayWorkoutRow(w!))
+                g.OrderBy(w => w.Name ?? string.Empty, StringComparer.Ordinal)
+                 .Select(w => new DayWorkoutRow(w, false))
                  .ToList()))
             .ToList();
+
+        if (pinned.Count > 0)
+        {
+            var pinnedGroup = new DayWorkoutGroup(
+                "Pinned",
+                pinned.OrderBy(w => w.Name ?? string.Empty, StringComparer.Ordinal)
+                      .Select(w => new DayWorkoutRow(w, true))
+                      .ToList());
+            groups.Insert(0, pinnedGroup);
+        }
+
+        return groups;
     }
 
     private static int MuscleGroupOrder(string mg) => mg switch
@@ -43,7 +57,7 @@ public sealed record DayWorkoutGroup(string Header, IReadOnlyList<DayWorkoutRow>
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
-public sealed record DayWorkoutRow(DayWorkout Workout)
+public sealed record DayWorkoutRow(DayWorkout Workout, bool IsPinned = false)
 {
     public string Name => Workout.Name;
     public string Subtitle => BlockSummary(Workout);

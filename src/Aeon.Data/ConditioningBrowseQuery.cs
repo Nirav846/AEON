@@ -16,7 +16,7 @@ public sealed record ConditioningModalityRow(string Modality, int PrimaryCount, 
         : $"{PrimaryCount} protocols";
 }
 
-public sealed record ConditioningProtocolItem(ConditioningProtocol Protocol, bool IsAlsoSuit = false, string? AlsoSuitsNote = null)
+public sealed record ConditioningProtocolItem(ConditioningProtocol Protocol, bool IsAlsoSuit = false, string? AlsoSuitsNote = null, bool IsPinned = false)
 {
     public bool ShowAlsoSuits => IsAlsoSuit && !string.IsNullOrWhiteSpace(AlsoSuitsNote);
 }
@@ -60,7 +60,7 @@ public static class ConditioningBrowseQuery
             .ToList();
     }
 
-    public static IReadOnlyList<ConditioningProtocolItem> Protocols(IEnumerable<ConditioningProtocol> protocols, string sport, string modality)
+    public static IReadOnlyList<ConditioningProtocolItem> Protocols(IEnumerable<ConditioningProtocol> protocols, string sport, string modality, IReadOnlyList<PinEntry>? pins = null)
     {
         var all = protocols?.ToList() ?? new List<ConditioningProtocol>();
         var relevant = all
@@ -71,18 +71,16 @@ public static class ConditioningBrowseQuery
         var primary = relevant
             .Where(p => IsPrimaryForSport(p, sport))
             .OrderBy(p => p.Id)
-            .Select(p => new ConditioningProtocolItem(p));
+            .Select(p => new ConditioningProtocolItem(p, IsPinned: PinRules.IsConditioningPinned(pins, p.Id)));
 
         var also = relevant
             .Where(p => IsAlsoForSport(p, sport))
             .OrderBy(p => p.Id)
-            .Select(p => new ConditioningProtocolItem(p, IsAlsoSuit: true, AlsoSuitsNote: AlsoSuitsRule.Note(p.Sport)));
+            .Select(p => new ConditioningProtocolItem(p, IsAlsoSuit: true, AlsoSuitsNote: AlsoSuitsRule.Note(p.Sport), IsPinned: PinRules.IsConditioningPinned(pins, p.Id)));
 
-        return primary
-            .Concat(also)
-            .GroupBy(r => r.Protocol.Id)
-            .Select(g => g.First())
-            .ToList();
+        return PinRules.PinnedFirst(
+            primary.Concat(also).GroupBy(r => r.Protocol.Id).Select(g => g.First()).ToList(),
+            r => r.IsPinned);
     }
 
     private static bool IsPrimaryForSport(ConditioningProtocol p, string sport)
