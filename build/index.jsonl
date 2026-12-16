@@ -77,11 +77,9 @@
 {"type": "complex", "id": 165, "name": "Distal Foot/Ankle Stiffness", "sport": "Universal", "role": "All", "cat": "Primer", "equip": ["Bodyweight"]}
 {"type": "complex", "id": 168, "name": "Fatigued Glove Speed", "sport": "Cricket", "role": "WK", "cat": "Primer", "equip": ["Partner"]}
 {"type": "complex", "id": 169, "name": "Lateral Sled Contrast", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Sled"]}
-{"type": "complex", "id": 170, "name": "Cervical-Vestibular Integration", "sport": "Universal", "role": "All", "cat": "Primer", "equip": ["Band", "Tennis Ball", "Wall"]}
 {"type": "complex", "id": 171, "name": "Open-Stance Decel & Scoop", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Med Ball"]}
 {"type": "complex", "id": 172, "name": "X-Factor Coil & Fire", "sport": "Cricket", "role": "Batsman", "cat": "Multi", "equip": ["Band", "Med Ball"]}
 {"type": "complex", "id": 173, "name": "Rotational Decel Buffer", "sport": "Universal", "role": "All", "cat": "Core", "equip": ["Med Ball", "Wall"]}
-{"type": "complex", "id": 174, "name": "Lead-Arm Pull & Brace", "sport": "Cricket", "role": "Batsman", "cat": "Pull", "equip": ["Cable"]}
 {"type": "complex", "id": 175, "name": "Lumbar Shielding", "sport": "Cricket", "role": "Pacer", "cat": "Core", "equip": ["Dumbbell", "Cable"]}
 {"type": "complex", "id": 176, "name": "Overspeed Eccentric Snap-Down", "sport": "Universal", "role": "All", "cat": "Hip Dom", "equip": ["Band"]}
 {"type": "complex", "id": 177, "name": "Rapid CoM Drop & Block", "sport": "Cricket", "role": "Batsman", "cat": "Multi", "equip": ["Band"]}
@@ -134,6 +132,124 @@
 {"type": "complex", "id": 227, "name": "Face Pull & Prone Reach", "sport": "Tennis", "role": "All", "cat": "Pull", "equip": ["Cable"]}
 {"type": "complex", "id": 228, "name": "T-Spine Open & Overhead Reach", "sport": "Tennis", "role": "All", "cat": "Primer", "equip": ["Band"]}
 {"type": "complex", "id": 229, "name": "Calf Load & Pogo", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 230, "name": "Side Plank Reach-Through", "sport": "Tennis", "role": "All", "cat": "Core", "equip": ["Bodyweight"]}
+{"type": "complex", "id": 231, "name": "Thoracic Rotation Opener", "sport": "Tennis", "role": "All", "cat": "Primer", "equip": ["Bodyweight"]}
+{"type": "complex", "id": 232, "name": "Serve Decel Face Pull", "sport": "Tennis", "role": "All", "cat": "Pull", "equip": ["Cable"]}
+{"type": "complex", "id": 233, "name": "Hinge-to-Lateral Stick", "sport": "Tennis", "role": "All", "cat": "Hip Dom", "equip": ["Trap Bar"]}
+{"type": "complex", "id": 234, "name": "Kitchen Posture Row", "sport": "Pickleball", "role": "All", "cat": "Pull", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 235, "name": "Offset Carry-and-Stop", "sport": "Pickleball", "role": "All", "cat": "Core", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 236, "name": "Thrust-to-Lateral Band Walk", "sport": "Pickleball", "role": "All", "cat": "Hip Dom", "equip": ["Bench", "Dumbbell", "Band"]}
+{"type": "complex", "id": 237, "name": "Serve Lat Lower", "sport": "Tennis", "role": "All", "cat": "Pull", "equip": ["Pull-Up Bar"]}
+{"type": "complex", "id": 238, "name": "Overhead Defense Press", "sport": "Pickleball", "role": "All", "cat": "Push", "equip": ["Landmine"]}
+{"type": "complex", "id": 239, "name": "Push-Up Tap Brace", "sport": "Pickleball", "role": "All", "cat": "Push", "equip": ["Bodyweight"]}
+{"type": "complex", "id": 240, "name": "Backhand Recoil Row", "sport": "Pickleball", "role": "All", "cat": "Pull", "equip": ["Cable"]}
+{"type": "complex", "id": 241, "name": "Slider Hamstring Bridge", "sport": "Tennis", "role": "All", "cat": "Hip Dom", "equip": ["Slider"]}
+{"type": "complex", "id": 242, "name": "Overhead Anti-Extension Dead Bug", "sport": "Badminton", "role": "All", "cat": "Core", "equip": ["Band"]}
+{"type": "complex", "id": 243, "name": "Reach-Ready Push-Up Plus", "sport": "Badminton", "role": "All", "cat": "Push", "equip": ["Bodyweight", "Wall"]}
+{"type": "complex", "id": 244, "name": "Front-Leg Brace Chest Pass", "sport": "Cricket", "role": "Batsman", "cat": "Push", "equip": ["Bodyweight", "Med Ball", "Wall"]}
+{"type": "complex", "id": 245, "name": "Bat Grip Hang", "sport": "Cricket", "role": "Batsman", "cat": "Pull", "equip": ["Pull-Up Bar", "Towel"]}
+{"type": "complex", "id": 246, "name": "Lead-Arm Pull & Brace", "sport": "Cricket", "role": "Batsman", "cat": "Pull", "equip": ["Cable"]}
+{"type": "complex", "id": 247, "name": "Cervical-Vestibular Integration", "sport": "Universal", "role": "All", "cat": "Primer", "equip": ["Band", "Tennis Ball", "Wall"]}
+{"type": "complex", "id": 248, "name": "Pre-Exhaust Fly to Incline Press", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Cable", "Dumbbell", "Bench"]}
+{"type": "complex", "id": 249, "name": "Side-Delt Mechanical Drop", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Cable"]}
+{"type": "complex", "id": 250, "name": "Straight-Arm Pulldown to Chest-Supported Row", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Cable", "Dumbbell", "Bench"]}
+{"type": "complex", "id": 251, "name": "Biceps Stretch-to-Squeeze Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Dumbbell", "Bench", "Cable"]}
+{"type": "complex", "id": 252, "name": "Pre-Exhaust Extension to Leg Press", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 253, "name": "Standing-to-Seated Calf Pair", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 254, "name": "Curl-to-Romanian Deadlift Pair", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Machine", "Barbell"]}
+{"type": "complex", "id": 255, "name": "Hip Thrust to Pull-Through Pair", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Barbell", "Bench", "Cable"]}
+{"type": "complex", "id": 256, "name": "Cable Crunch to Hanging Knee Raise", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Cable", "Pull-Up Bar"]}
+{"type": "complex", "id": 257, "name": "Ball Rollout to Reverse Crunch", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Stability Ball", "Mat"]}
+{"type": "complex", "id": 258, "name": "Chest-Back Antagonist Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 259, "name": "Quad-Hamstring Antagonist Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Machine"]}
+{"type": "complex", "id": 260, "name": "Scap and Cuff Pressing Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Band"]}
+{"type": "complex", "id": 261, "name": "Glute and Squat Pattern Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Band"]}
+{"type": "complex", "id": 262, "name": "Overhead-to-Pushdown Triceps Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Cable"]}
+{"type": "complex", "id": 263, "name": "Press-to-Raise Delt Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 264, "name": "Reverse Fly to Face Pull Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Machine", "Cable"]}
+{"type": "complex", "id": 265, "name": "Shrug to Farmer Hold", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 266, "name": "Hammer-to-Reverse Curl Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 267, "name": "Hack Squat to Extension Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 268, "name": "Split Squat to Walking Lunge Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 269, "name": "Deficit Reverse Lunge to Bridge Hold", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Dumbbell", "Plate"]}
+{"type": "complex", "id": 270, "name": "Kickback to Abduction Pair", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Cable", "Band"]}
+{"type": "complex", "id": 271, "name": "Pallof Press to Dead Bug", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Cable", "Mat"]}
+{"type": "complex", "id": 272, "name": "Delt-Arm Giant Set", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Cable"]}
+{"type": "complex", "id": 273, "name": "Squat-Chin Upper-Lower Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Barbell", "Pull-Up Bar"]}
+{"type": "complex", "id": 274, "name": "Hinge and Hamstring Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Band"]}
+{"type": "complex", "id": 275, "name": "Decline Press to Crossover Finisher", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench", "Cable"]}
+{"type": "complex", "id": 276, "name": "Loaded Stretch Fly to Press", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 277, "name": "Serratus Push-Up Plus to Cable Punch", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Cable"]}
+{"type": "complex", "id": 278, "name": "Wide-to-Neutral Pulldown Drop", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Cable"]}
+{"type": "complex", "id": 279, "name": "Pullover to Neutral-Grip Row", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Dumbbell", "Bench", "Cable"]}
+{"type": "complex", "id": 280, "name": "Forearm Flexor-Extensor Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 281, "name": "Sissy Squat to Heel-Elevated Squat", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Wall", "Dumbbell", "Plate"]}
+{"type": "complex", "id": 282, "name": "Front Squat to Single-Leg Press", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Barbell", "Machine"]}
+{"type": "complex", "id": 283, "name": "Shin and Calf Balance Pair", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Wall", "Box"]}
+{"type": "complex", "id": 284, "name": "Two-Up One-Down Curl to Back Extension", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 285, "name": "Cable Abduction to Step-Up", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Cable", "Box", "Dumbbell"]}
+{"type": "complex", "id": 286, "name": "Vacuum to Plank Control Pair", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Mat"]}
+{"type": "complex", "id": 287, "name": "Suitcase Carry to Side Plank", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Dumbbell", "Mat"]}
+{"type": "complex", "id": 288, "name": "Arm Antagonist Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Barbell", "Cable"]}
+{"type": "complex", "id": 289, "name": "Machine Leg Finisher Tri-Set", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Machine"]}
+{"type": "complex", "id": 290, "name": "Press-Pull-Raise Tri-Set", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Bench", "Cable"]}
+{"type": "complex", "id": 291, "name": "Ankle and Hip Squat Prep", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Wall", "Dumbbell"]}
+{"type": "complex", "id": 292, "name": "Lat and Brace Pulling Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Band", "Mat"]}
+{"type": "complex", "id": 293, "name": "Incline Press Lengthened Partials", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 294, "name": "Close-Grip Press to Skull Crusher Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Barbell", "Bench", "Dumbbell"]}
+{"type": "complex", "id": 295, "name": "Eccentric Pull-Up to Rope Pullover", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Pull-Up Bar", "Cable"]}
+{"type": "complex", "id": 296, "name": "Preacher to Spider Curl", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Machine", "Dumbbell", "Bench"]}
+{"type": "complex", "id": 297, "name": "Spanish Squat Hold to Leg Extension", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Band", "Machine"]}
+{"type": "complex", "id": 298, "name": "Bulgarian Split Squat to Single-Leg Extension", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Dumbbell", "Bench", "Machine"]}
+{"type": "complex", "id": 299, "name": "Hip Thrust Pause to Frog Pump", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Barbell", "Bench", "Mat"]}
+{"type": "complex", "id": 300, "name": "Nordic Lowering to Lying Leg Curl", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Partner", "Machine"]}
+{"type": "complex", "id": 301, "name": "Adductor Machine to Cossack Squat", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Machine", "Dumbbell"]}
+{"type": "complex", "id": 302, "name": "Hanging Straight-Leg Raise to Hollow Hold", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Pull-Up Bar", "Mat"]}
+{"type": "complex", "id": 303, "name": "Back Extension to Superman Hold", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Machine", "Mat"]}
+{"type": "complex", "id": 304, "name": "Landmine Rollout to Body Saw", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Landmine", "Slider"]}
+{"type": "complex", "id": 305, "name": "Thoracic Extension to Light Pullover Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Bench", "Dumbbell"]}
+{"type": "complex", "id": 306, "name": "Hip Flexor Release to Lateral Walk Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Mat", "Band"]}
+{"type": "complex", "id": 307, "name": "Elbow Tendon Prep Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Band"]}
+{"type": "complex", "id": 308, "name": "Three-Head Delt Giant Set", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Cable"]}
+{"type": "complex", "id": 309, "name": "Chest Giant Set", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 310, "name": "Deadlift to Pull-Up Back Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Barbell", "Pull-Up Bar"]}
+{"type": "complex", "id": 311, "name": "Machine Press Drop Set to Cable Fly Finisher", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Machine", "Cable"]}
+{"type": "complex", "id": 312, "name": "Paused Bench Press to Dumbbell Fly Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Barbell", "Bench", "Dumbbell"]}
+{"type": "complex", "id": 313, "name": "Landmine Press to Y-Raise Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Landmine", "Dumbbell", "Bench"]}
+{"type": "complex", "id": 314, "name": "Single-Arm Row to Single-Arm Pulldown Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Cable"]}
+{"type": "complex", "id": 315, "name": "Landmine Row to Straight-Arm Pulldown Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Landmine", "Cable"]}
+{"type": "complex", "id": 316, "name": "Neck Flexion-Extension Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Band"]}
+{"type": "complex", "id": 317, "name": "Rest-Pause Leg Press to Extension Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 318, "name": "Goblet Squat to Reverse Lunge Pair", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 319, "name": "Dumbbell Romanian Deadlift to Back Extension Pair", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Dumbbell", "Mat"]}
+{"type": "complex", "id": 320, "name": "Cluster Romanian Deadlift to Lying Curl Pair", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Barbell", "Machine"]}
+{"type": "complex", "id": 321, "name": "Decline Sit-Up to Reverse Crunch Pair", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Bench", "Mat"]}
+{"type": "complex", "id": 322, "name": "Bird Dog to Dead Bug Pair", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Mat"]}
+{"type": "complex", "id": 323, "name": "Pec Opener and Serratus Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Wall"]}
+{"type": "complex", "id": 324, "name": "Knee Tracking Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Band", "Box"]}
+{"type": "complex", "id": 325, "name": "Wrist and Forearm Prep Primer", "sport": "Bodybuilding", "role": "All", "cat": "Primer", "equip": ["Band", "Pull-Up Bar"]}
+{"type": "complex", "id": 326, "name": "Myo-Rep Curl to Pushdown Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Cable"]}
+{"type": "complex", "id": 327, "name": "Cluster Bench Press to Row Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Barbell", "Bench", "Dumbbell"]}
+{"type": "complex", "id": 328, "name": "Machine Push-Pull Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Machine"]}
+{"type": "complex", "id": 329, "name": "Heavy Squat Ramp to Leg Press Back-Off Pair", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Barbell", "Machine"]}
+{"type": "complex", "id": 330, "name": "Standing Calf Rest-Pause to Seated Calf Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 331, "name": "Arnold Press to Cable Lateral Raise Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench", "Cable"]}
+{"type": "complex", "id": 332, "name": "Machine Shoulder Press Drop Set to Cable Lateral Raise Finisher", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Machine", "Cable"]}
+{"type": "complex", "id": 333, "name": "Cable Lateral Raise to Lengthened Partials Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Cable"]}
+{"type": "complex", "id": 334, "name": "Pushdown Drop Set to Kickback Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Cable", "Dumbbell"]}
+{"type": "complex", "id": 335, "name": "Assisted Dip to Push-Up Burnout Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Machine"]}
+{"type": "complex", "id": 336, "name": "Lying Side Lateral to Rear Delt Fly Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Dumbbell", "Bench", "Machine"]}
+{"type": "complex", "id": 337, "name": "Rack Pull to Barbell Shrug Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Barbell"]}
+{"type": "complex", "id": 338, "name": "Barbell Row to Chin-Up Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Barbell", "Pull-Up Bar"]}
+{"type": "complex", "id": 339, "name": "Machine Row Drop Set to Pullover Finisher", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Machine", "Dumbbell", "Bench"]}
+{"type": "complex", "id": 340, "name": "Barbell Curl Drop Set to Concentration Curl Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Barbell", "Dumbbell", "Bench"]}
+{"type": "complex", "id": 341, "name": "Bayesian Cable Curl to Lengthened Partials Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Cable"]}
+{"type": "complex", "id": 342, "name": "Read or Leave Throw", "sport": "Cricket", "role": "Batsman", "cat": "Multi", "equip": ["Med Ball", "Wall", "Partner"]}
+{"type": "complex", "id": 343, "name": "Kitchen Let It Go", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Tennis Ball", "Partner"]}
+{"type": "complex", "id": 344, "name": "Overhead Wall Dribble Cuff", "sport": "Tennis", "role": "All", "cat": "Push", "equip": ["Med Ball", "Wall", "Dumbbell"]}
+{"type": "complex", "id": 345, "name": "Copenhagen to Skater Stick", "sport": "Universal", "role": "All", "cat": "Hip Dom", "equip": ["Bench"]}
+{"type": "complex", "id": 346, "name": "Elbow Guard Eccentrics", "sport": "Universal", "role": "All", "cat": "Pull", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 347, "name": "Spanish Squat to Stick Jump", "sport": "Universal", "role": "All", "cat": "Knee Dom", "equip": ["Band"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}
@@ -171,3 +287,26 @@
 {"type": "conditioning", "id": 35, "name": "Kitchen Line Shuffle-Reset", "sport": "Pickleball", "role": "Court", "cat": "-", "equip": []}
 {"type": "conditioning", "id": 36, "name": "Kitchen Approach & Arrest", "sport": "Pickleball", "role": "Court", "cat": "-", "equip": []}
 {"type": "conditioning", "id": 37, "name": "Repeated Dink Recovery", "sport": "Pickleball", "role": "Court", "cat": "15s work / 20s rest x 8 rounds", "equip": []}
+{"type": "conditioning", "id": 38, "name": "Batsman Innings Repeat-Effort", "sport": "Cricket", "role": "Field", "cat": "10m Out-and-Back Shuttle (20m total) every 30s x 12", "equip": []}
+{"type": "conditioning", "id": 39, "name": "Point-Play Repeat Endurance", "sport": "Tennis", "role": "Court", "cat": "45s Ghosting Pattern / 30s Rest x 10", "equip": []}
+{"type": "conditioning", "id": 40, "name": "Continuous Rally Aerobic", "sport": "Pickleball", "role": "Court", "cat": "4 min Continuous Dinking / 60s Rest x 5", "equip": []}
+{"type": "conditioning", "id": 41, "name": "Treadmill Baseline Wave", "sport": "Tennis", "role": "Treadmill", "cat": "90s Speed Wave (8-14-8 km/h) + 8 Med Ball Rotational Throws / 60s Rest x 4", "equip": []}
+{"type": "conditioning", "id": 42, "name": "Kitchen Dink-to-Drive Treadmill", "sport": "Pickleball", "role": "Treadmill", "cat": "8s Quick-Step Sprint / 15s Rest x 12", "equip": []}
+{"type": "conditioning", "id": 43, "name": "Pacer Over-Spell Sprint Repeats", "sport": "Cricket", "role": "Field", "cat": "6 x 30m Sprint / 25s Rest", "equip": []}
+{"type": "conditioning", "id": 44, "name": "Spinner Long-Spell Aerobic", "sport": "Cricket", "role": "Field", "cat": "4 x 5 min Continuous Run / 90s Rest", "equip": []}
+{"type": "conditioning", "id": 45, "name": "Wicket-Keeper Crouch & Recover", "sport": "Cricket", "role": "Field", "cat": "10 x (5s Deep Squat Hold + 10m Sprint) / 20s Rest", "equip": []}
+{"type": "conditioning", "id": 46, "name": "Incline Lunge-Ladder Engine", "sport": "Badminton", "role": "Treadmill", "cat": "45s Incline Walk (12%) + 10 Scissor Jumps / 30s Rest x 6", "equip": []}
+{"type": "conditioning", "id": 47, "name": "Low-Stance Aerobic Hustle", "sport": "Pickleball", "role": "Treadmill", "cat": "60s Incline Walk (10%) + 30s Goblet-Hold Lateral Shuffle / Continuous x 8", "equip": []}
+{"type": "conditioning", "id": 48, "name": "Bowler Spell Repeats", "sport": "Cricket", "role": "Treadmill", "cat": "10 x (12s Run-Up Pace / 20s Walk), about 5 min total", "equip": []}
+{"type": "conditioning", "id": 49, "name": "Sled Pull Run Compromise", "sport": "Hyrox", "role": "Treadmill & Sled", "cat": "1km Run + 50m Heavy Sled Pull / 90s Rest x 4", "equip": []}
+{"type": "conditioning", "id": 50, "name": "Sandbag Lunge Run Compromise", "sport": "Hyrox", "role": "Treadmill", "cat": "1km Run + 100m Sandbag Walking Lunge / 90s Rest x 3", "equip": []}
+{"type": "conditioning", "id": 51, "name": "Multi-Rally Aerobic Base", "sport": "Badminton", "role": "Court", "cat": "3 min 6-Corner Shadow / 45s Rest x 6", "equip": []}
+{"type": "conditioning", "id": 52, "name": "Steady Incline Walk", "sport": "Bodybuilding", "role": "Treadmill", "cat": "30 min Continuous Incline Walk", "equip": []}
+{"type": "conditioning", "id": 53, "name": "Incline Ladder Walk", "sport": "Bodybuilding", "role": "Treadmill", "cat": "1 min at each of 4, 6, 8, 10, 12, 10, 8, 6, 4% (9 min) / 2 min Flat Walk x 2", "equip": []}
+{"type": "conditioning", "id": 54, "name": "Beginner Run-Walk Intervals", "sport": "Bodybuilding", "role": "Treadmill", "cat": "1 min Jog / 2 min Walk x 8", "equip": []}
+{"type": "conditioning", "id": 55, "name": "Post-Lift Easy Walk", "sport": "Bodybuilding", "role": "Treadmill", "cat": "15 min Continuous Easy Walk", "equip": []}
+{"type": "conditioning", "id": 56, "name": "Steady Zone 2 Ride", "sport": "Bodybuilding", "role": "S-Bike", "cat": "40 min Continuous Steady Ride", "equip": []}
+{"type": "conditioning", "id": 57, "name": "Bike Tempo Intervals", "sport": "Bodybuilding", "role": "S-Bike", "cat": "4 min Tempo / 2 min Easy x 5", "equip": []}
+{"type": "conditioning", "id": 58, "name": "Short Bike Sprints for Time", "sport": "Bodybuilding", "role": "S-Bike", "cat": "20s Hard / 100s Easy x 8", "equip": []}
+{"type": "conditioning", "id": 59, "name": "Low-Impact Steady Elliptical", "sport": "Bodybuilding", "role": "Elliptical", "cat": "30 min Continuous Steady", "equip": []}
+{"type": "conditioning", "id": 60, "name": "Row Pyramid", "sport": "Bodybuilding", "role": "SkiErg & Row", "cat": "250m / 500m / 750m / 500m / 250m Row, 60s Rest Between", "equip": []}
