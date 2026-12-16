@@ -1,0 +1,58 @@
+namespace Aeon.Data;
+
+public static class DayWorkoutBrowseQuery
+{
+    public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts)
+    {
+        var all = workouts ?? Array.Empty<DayWorkout>();
+        return all
+            .Where(w => w is not null)
+            .GroupBy(w => w!.MuscleGroup ?? string.Empty, StringComparer.Ordinal)
+            .OrderBy(g => MuscleGroupOrder(g.Key))
+            .ThenBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => new DayWorkoutGroup(
+                g.Key,
+                g.OrderBy(w => w!.Name ?? string.Empty, StringComparer.Ordinal)
+                 .Select(w => new DayWorkoutRow(w!))
+                 .ToList()))
+            .ToList();
+    }
+
+    private static int MuscleGroupOrder(string mg) => mg switch
+    {
+        "Full Body" => 0,
+        "Upper Body" => 1,
+        "Chest" => 2,
+        "Back" => 3,
+        "Chest & Back" => 4,
+        "Shoulders" => 5,
+        "Arms" => 6,
+        "Arms & Shoulders" => 7,
+        "Legs" => 8,
+        "Abs" => 9,
+        "Conditioning" => 10,
+        _ => 50
+    };
+}
+
+public sealed record DayWorkoutGroup(string Header, IReadOnlyList<DayWorkoutRow> Items) : IReadOnlyList<DayWorkoutRow>
+{
+    public DayWorkoutRow this[int index] => Items[index];
+    public int Count => Items.Count;
+    public IEnumerator<DayWorkoutRow> GetEnumerator() => Items.GetEnumerator();
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+}
+
+public sealed record DayWorkoutRow(DayWorkout Workout)
+{
+    public string Name => Workout.Name;
+    public string Subtitle => BlockSummary(Workout);
+    public static string BlockSummary(DayWorkout w)
+    {
+        var blocks = w.Blocks?.Count ?? 0;
+        var exercises = w.Blocks?.Sum(b => b.Exercises?.Count ?? 0) ?? 0;
+        var b = blocks == 1 ? "1 block" : $"{blocks} blocks";
+        var e = exercises == 1 ? "1 exercise" : $"{exercises} exercises";
+        return $"{b} - {e}";
+    }
+}

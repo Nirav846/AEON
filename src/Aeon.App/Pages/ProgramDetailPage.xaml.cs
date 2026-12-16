@@ -1,6 +1,7 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
 using Aeon.Data;
+using Microsoft.Maui.ApplicationModel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Controls.Shapes;
 using static Aeon.App.Services.ThemeBindings;
@@ -139,6 +140,19 @@ public partial class ProgramDetailPage : ContentPage
 
     private async void OnCopyProgram(object? sender, EventArgs e)
     {
+        var choice = await DisplayActionSheetAsync("Copy program", "Cancel", null, "Copy to Workouts", "Copy to clipboard");
+        if (string.Equals(choice, "Copy to clipboard", StringComparison.Ordinal))
+        {
+            var text = ClipboardTextFormatter.ForProgram(_program, _bundle.Data);
+            await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(text);
+            await DisplayAlertAsync("Copied", "Program copied to clipboard.", "OK");
+            return;
+        }
+        if (!string.Equals(choice, "Copy to Workouts", StringComparison.Ordinal))
+        {
+            return;
+        }
+
         var store = ResolveStore();
         var plan = ProgramCopyPlan.ForProgram(_program, _bundle.Data, store.Workouts.Select(w => w.Name));
         var count = plan.Workouts.Count;
