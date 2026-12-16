@@ -29,6 +29,25 @@
 
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
+                    <Label Text="Backup" Style="{StaticResource CardTitle}" />
+                    <Label Text="Auto backup saves workouts and pins to a file you choose."
+                           Style="{StaticResource CardSubtitle}" />
+                    <Label x:Name="BackupStatusLabel" Style="{StaticResource CardSubtitle}" />
+                    <Label x:Name="BackupLocationLabel" Style="{StaticResource CardSubtitle}" />
+                    <Label x:Name="BackupLastLabel" Style="{StaticResource CardSubtitle}" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Button x:Name="AutoBackupButton" Text="Choose backup file" Clicked="OnChooseBackupFile" />
+                        <Button Text="Back up now" Clicked="OnBackupNow" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="Restore from file" Clicked="OnRestoreFromFile" />
+                        <Button x:Name="TurnOffBackupButton" Text="Turn off" Clicked="OnTurnOffBackup" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="10">
                     <Label Text="Updates" Style="{StaticResource CardTitle}" />
                     <Label Text="Check GitHub for a newer AEON build."
                            Style="{StaticResource CardSubtitle}" />

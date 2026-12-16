@@ -6,18 +6,28 @@ namespace Aeon.App.Pages;
 public partial class SportsPage : ContentPage
 {
     private readonly BundleService _bundle;
+    private readonly BackupService? _backup;
+    private bool _restorePrompted;
 
-    public SportsPage(BundleService bundle)
+    public SportsPage(BundleService bundle, BackupService? backup = null)
     {
         InitializeComponent();
         _bundle = bundle;
+        _backup = backup;
         ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
+        _backup?.EnsureSubscribed();
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        if (!_restorePrompted && _backup is not null)
+        {
+            _restorePrompted = true;
+            await _backup.MaybePromptRestoreOnLaunchAsync(this);
+        }
 
         // Fire-and-forget: an update prompt must never hold up the browse list, and the
         // service swallows its own network failures.

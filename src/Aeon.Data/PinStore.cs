@@ -35,6 +35,22 @@ public sealed class PinStore
     public string? Notice { get; private set; }
     internal string MainPath => _main;
 
+    public event EventHandler? Changed;
+
+    public async Task<IReadOnlyList<PinEntry>> SnapshotAsync()
+    {
+        await _gate.WaitAsync();
+        try { return _pins.Select(Clone).ToList(); }
+        finally { _gate.Release(); }
+    }
+
+    private static PinEntry Clone(PinEntry p) => new() { Type = p.Type ?? "", Id = p.Id.Clone(), Name = p.Name ?? "" };
+
+    private void RaiseChanged()
+    {
+        try { Changed?.Invoke(this, EventArgs.Empty); } catch { /* listeners must not break store */ }
+    }
+
     public async Task LoadAsync()
     {
         await _gate.WaitAsync();
@@ -122,7 +138,39 @@ public sealed class PinStore
                 _pins.AddRange(before);
                 throw;
             }
+            RaiseChanged();
             return isPinned();
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public async Task ReplaceAllAsync(IEnumerable<PinEntry> pins)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            var before = _pins.ToList();
+            _pins.Clear();
+            foreach (var p in pins ?? Array.Empty<PinEntry>())
+            {
+                if (p is null || string.IsNullOrWhiteSpace(p.Type)) continue;
+                _pins.Add(p);
+            }
+            try
+            {
+                await PersistAsync();
+            }
+            catch
+            {
+                _pins.Clear();
+                _pins.AddRange(before);
+                throw;
+            }
+            _loaded = true;
+            RaiseChanged();
         }
         finally
         {
