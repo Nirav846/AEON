@@ -70,22 +70,25 @@ public sealed class BundleService
     }
 
     /// <summary>
-    /// Only seeds when there is no cache at all. The embedded asset is itself a bundle,
-    /// so it is verified the same way a download would be before it is trusted: parse,
-    /// then recompute its version and compare to the version it advertises. A corrupt
-    /// asset quietly no-ops and the fetcher falls through to the network path.
+    /// Seeds when there is no cache. Also replaces an OLDER cache when the embedded
+    /// bundle is newer (app update shipped a newer bundle) so new content appears on
+    /// first launch after update. Never discards a cache that is newer than the
+    /// embedded bundle (a downloaded data update must not be rolled back).
     /// </summary>
     private async Task SeedCacheFromEmbeddedIfMissingAsync()
     {
-        if (_fetcher.HasCache)
+        var embedded = await TryLoadEmbeddedAsync();
+        if (embedded is null)
         {
             return;
         }
-
-        var embedded = await TryLoadEmbeddedAsync();
-        if (embedded is not null)
+        try
         {
-            TryWriteCache(embedded.Value.Bytes, embedded.Value.Bundle.Version);
+            _fetcher.SeedCacheIfMissingOrOlder(embedded.Value.Bytes, embedded.Value.Bundle.Version, embedded.Value.Bundle.GeneratedAt);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The cache is an optimisation.
         }
     }
 

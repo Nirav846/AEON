@@ -47,13 +47,19 @@ BUILD = ROOT / "build"
 #
 # V1 is the legacy key set the released app already hashes. V2 adds the redirect
 # table and programs so a change that touches only them also bumps the version.
-# compute_version() takes the key set as a parameter; the build output uses V2.
-# Keys that are not present in a bundle are ignored, so the same function works
-# for legacy-shaped bundles too.
+# V3 adds day_workouts (single-day templates). compute_version() takes the key
+# set as a parameter; the build output uses V3. Keys that are not present in a
+# bundle are ignored, so the same function works for legacy-shaped bundles too.
+#
+# Old installed apps only accept V1/V2 hashes. A V3 bundle will therefore fail
+# their integrity check and they will fall back to their cached/embedded bundle
+# (keep working, but will not receive day_workouts updates until the app is
+# updated). They do not crash and do not lose local data.
 KEYS_V1 = ("complexes", "circuits", "conditioning", "concepts")
 KEYS_V2 = KEYS_V1 + ("complex_redirects", "programs")
-KINDS = KEYS_V2  # build output / backward-compat name
-VERSION_KEYS = KEYS_V2
+KEYS_V3 = KEYS_V2 + ("day_workouts",)
+KINDS = ("complexes", "circuits", "conditioning", "concepts", "programs", "day_workouts")  # build output
+VERSION_KEYS = KEYS_V3
 
 # The copy of the bundle that ships inside the APK, as a MAUI raw asset.
 #
@@ -85,6 +91,7 @@ def source_paths():
         ("conditioning", [ROOT / "data/conditioning.jsonl"]),
         ("concepts", [ROOT / "data/concepts.jsonl"]),
         ("programs", [ROOT / "data/programs.jsonl"]),
+        ("day_workouts", [ROOT / "data/day_workouts.jsonl"]),
     ]
 
 
@@ -292,15 +299,15 @@ def load_active():
     return bundle, counts, excluded, missing
 
 
-def compute_version(bundle, keys=KEYS_V2):
+def compute_version(bundle, keys=KEYS_V3):
     """Content hash of the payload. Deliberately excludes generated_at, so the
     version tracks the DATA and not the clock - otherwise every rebuild would
     produce a new version and the app would re-download for no reason.
 
-    `keys` selects which top-level arrays count as content. The build uses KEYS_V2
-    (complexes, circuits, conditioning, concepts, complex_redirects, programs) so a
-    change to programs or redirects bumps the version. KEYS_V1 is the legacy
-    four-key set kept for verification of bundles produced before this change.
+    `keys` selects which top-level arrays count as content. The build uses KEYS_V3
+    (complexes, circuits, conditioning, concepts, complex_redirects, programs,
+    day_workouts) so a content change bumps the version. KEYS_V1/KEYS_V2 are kept
+    for verification of bundles produced before those key sets.
 
     Only keys PRESENT in the bundle are hashed. The canonical form matches the C#
     verifier (BundleHasher): json.dumps with sort_keys=True at every level,
@@ -315,7 +322,7 @@ def compute_version(bundle, keys=KEYS_V2):
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
-def current_version(keys=KEYS_V2):
+def current_version(keys=KEYS_V3):
     """The version the committed data/ would produce right now."""
     bundle, _, _, _ = load_active()
     if "complex_redirects" not in bundle:

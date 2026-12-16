@@ -643,10 +643,15 @@ def check_embedded_freshness():
 # are none to check: the referenced complexes and protocols stay prescription-free.
 PROGRAMS_INBOX = "programs.jsonl"
 PROGRAMS_FILE = ROOT / "data" / "programs.jsonl"
+DAY_WORKOUTS_FILE = ROOT / "data" / "day_workouts.jsonl"
 
 
 def is_programs_path(p):
     return os.path.basename(str(p)) == PROGRAMS_INBOX
+
+
+def is_day_workouts_path(p):
+    return os.path.basename(str(p)) == "day_workouts.jsonl"
 
 
 def also_suits_applies(home_sport, also_suits, target_sport):
@@ -859,6 +864,63 @@ def check_program_duplicates(program_records):
         names[key] = f"{path}:{line_no}"
 
 
+def check_day_workout_record(path, line_no, r, schema):
+    check_schema_conformance(path, line_no, r, "day_workout", schema)
+    if r.get("status") not in VALID_STATUSES:
+        yield_error(path, line_no, f"status '{r.get('status')}' not in {sorted(VALID_STATUSES)}")
+    name = str(r.get("name", "")).strip()
+    if not name:
+        yield_error(path, line_no, "name must be a non-empty string")
+    blocks = r.get("blocks")
+    if not isinstance(blocks, list) or not blocks:
+        yield_error(path, line_no, f"[{r.get('name')}] blocks must be a non-empty array")
+        return
+    for bi, b in enumerate(blocks, 1):
+        if not isinstance(b, dict):
+            yield_error(path, line_no, f"[{r.get('name')}] block {bi} must be an object")
+            continue
+        exs = b.get("exercises")
+        if not isinstance(exs, list) or not exs:
+            yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercises must be a non-empty array")
+            continue
+        for ei, e in enumerate(exs, 1):
+            if not isinstance(e, dict):
+                yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} must be an object")
+                continue
+            for field in ("name", "rx"):
+                v = e.get(field)
+                if not isinstance(v, str) or not v.strip():
+                    yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} {field} must be non-empty")
+                elif v != v.strip():
+                    yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} {field} has leading or trailing spaces")
+            for field in ("rest", "note"):
+                v = e.get(field)
+                if v is None:
+                    continue
+                if not isinstance(v, str) or not v.strip():
+                    yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} {field} must be a non-empty string when present")
+                elif v != v.strip():
+                    yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} {field} has leading or trailing spaces")
+
+
+def check_day_workout_duplicates(records):
+    ids = {}
+    names = {}
+    for path, line_no, r in records:
+        rid = r.get("id")
+        if rid in ids:
+            yield_error(path, line_no, f"duplicate day_workout id {rid}, also at {ids[rid]}")
+        else:
+            ids[rid] = f"{path}:{line_no}"
+        if r.get("status") in ("rejected", "superseded"):
+            continue
+        key = str(r.get("name", "")).strip().lower()
+        if key in names:
+            yield_error(path, line_no, f"duplicate day_workout name '{r.get('name')}' also at {names[key]}")
+        else:
+            names[key] = f"{path}:{line_no}"
+
+
 def main():
     global _REQUIRE_JSONSCHEMA
     complex_paths = glob.glob(str(ROOT / "data/complexes/*.jsonl"))
@@ -882,16 +944,18 @@ def main():
 
     if argv:
         targets = [p for p in argv
-                   if not is_conditioning_path(p) and not is_programs_path(p)]
+                   if not is_conditioning_path(p) and not is_programs_path(p) and not is_day_workouts_path(p)]
         cond_only = [p for p in argv if is_conditioning_path(p)]
         programs_only = [p for p in argv if is_programs_path(p)]
-        if not targets and not cond_only and not programs_only:
+        day_only = [p for p in argv if is_day_workouts_path(p)]
+        if not targets and not cond_only and not programs_only and not day_only:
             targets = complex_paths + inbox_paths
     else:
         targets = [p for p in complex_paths + inbox_paths
                    if not is_conditioning_path(p) and not is_programs_path(p)]
         cond_only = []
         programs_only = []
+        day_only = []
 
     # A conditioning file named on the command line is checked instead of the default
     # inbox, so `validate.py data/inbox/proposed/conditioning.jsonl` inspects exactly
@@ -973,6 +1037,23 @@ def main():
                 program_records.append((str(path), line_no, r))
         check_program_duplicates(program_records)
 
+    # Day workouts: single-day templates (separate record type, own schema/file).
+    day_schema = load_schema("day_workout")
+    explicit_day = [Path(p).resolve() for p in day_only]
+    if explicit_day:
+        day_scan_paths = explicit_day
+    elif not argv:
+        day_scan_paths = [p for p in (DAY_WORKOUTS_FILE.resolve(),) if p.exists()]
+    else:
+        day_scan_paths = []
+    day_records = []
+    for path in day_scan_paths:
+        for line_no, r in load_jsonl(path):
+            check_day_workout_record(path, line_no, r, day_schema)
+            day_records.append((str(path), line_no, r))
+    if day_records:
+        check_day_workout_duplicates(day_records)
+
     if full_repo:
         conditioning_ids = {r["id"] for _, _, r in conditioning_records}
         check_circuit_refs(circuit_paths, complex_ids, conditioning_ids)
@@ -990,7 +1071,7 @@ def main():
         sys.exit(1)
     else:
         non_cond = [t for t in all_records if os.path.basename(t[0]) != CONDITIONING_INBOX]
-        total = len(non_cond) + len(conditioning_records) + len(program_records)
+        total = len(non_cond) + len(conditioning_records) + len(program_records) + len(day_records)
         print(f"OK - {total} record(s) validated, no issues.")
         if WARNINGS:
             print(f"\n{len(WARNINGS)} warning(s):\n")

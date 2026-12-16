@@ -10,14 +10,45 @@
                      SemanticProperties.Description="Settings"
                      Clicked="OnSettingsClicked" />
     </ContentPage.ToolbarItems>
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="0">
 
-        <ActivityIndicator x:Name="Loading" Grid.Row="0"
+        <Grid Grid.Row="0" ColumnDefinitions="*,*" Padding="12,8,12,0" ColumnSpacing="8">
+            <Button x:Name="DayWorkoutsTab" Text="Day workouts" Clicked="OnShowDayWorkouts" />
+            <Button x:Name="WeeklyProgramsTab" Grid.Column="1" Text="Weekly programs" Clicked="OnShowWeeklyPrograms" />
+        </Grid>
+
+        <ActivityIndicator x:Name="Loading" Grid.Row="1"
                            IsVisible="False" IsRunning="False"
                            VerticalOptions="Center" HorizontalOptions="Center" />
 
-        <CollectionView x:Name="ProgramsList" Grid.Row="1"
+        <CollectionView x:Name="DayWorkoutsList" Grid.Row="2"
                         IsGrouped="True"
+                        SelectionMode="Single"
+                        SelectionChanged="OnDayWorkoutSelected">
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="data:DayWorkoutGroup">
+                    <Label Text="{Binding Header}"
+                           Style="{StaticResource SectionHint}" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:DayWorkoutRow">
+                    <Border Style="{StaticResource CardBorder}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding Subtitle}" Style="{StaticResource CardSubtitle}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="&#x203A;" Style="{StaticResource CardChevron}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <CollectionView x:Name="ProgramsList" Grid.Row="2"
+                        IsGrouped="True"
+                        IsVisible="False"
                         SelectionMode="Single"
                         SelectionChanged="OnProgramSelected">
             <CollectionView.GroupHeaderTemplate>
@@ -41,14 +72,14 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Label x:Name="EmptyLabel" Grid.Row="1" IsVisible="False"
+        <Label x:Name="EmptyLabel" Grid.Row="2" IsVisible="False"
                HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
                FontSize="14"
                TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
                Padding="32,0"
                Text="No programs yet" />
 
-        <Label x:Name="FooterLabel" Grid.Row="2"
+        <Label x:Name="FooterLabel" Grid.Row="3"
                HeightRequest="40" VerticalOptions="Center"
                Style="{StaticResource StatusFooter}"
                LineBreakMode="TailTruncation"

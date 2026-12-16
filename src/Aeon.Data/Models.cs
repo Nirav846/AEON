@@ -131,6 +131,30 @@ public sealed record Concept
     [JsonPropertyName("cue")] public string Cue { get; init; } = "";
 }
 
+/// <summary>Single-day workout template. From schema/day_workout.schema.json.</summary>
+public sealed record DayWorkout
+{
+    [JsonPropertyName("id")] public int Id { get; init; }
+    [JsonPropertyName("name")] public string Name { get; init; } = "";
+    [JsonPropertyName("muscle_group")] public string MuscleGroup { get; init; } = "";
+    [JsonPropertyName("blocks")] public List<DayWorkoutBlock> Blocks { get; init; } = new();
+    [JsonPropertyName("status")] public string Status { get; init; } = "";
+}
+
+public sealed record DayWorkoutBlock
+{
+    [JsonPropertyName("type")] public string Type { get; init; } = "";
+    [JsonPropertyName("exercises")] public List<DayWorkoutExercise> Exercises { get; init; } = new();
+}
+
+public sealed record DayWorkoutExercise
+{
+    [JsonPropertyName("name")] public string Name { get; init; } = "";
+    [JsonPropertyName("rx")] public string Rx { get; init; } = "";
+    [JsonPropertyName("rest")] public string? Rest { get; init; }
+    [JsonPropertyName("note")] public string? Note { get; init; }
+}
+
 /// <summary>The data arrays plus the build metadata, as written to
 /// build/app-bundle.json by scripts/build_bundle.py.</summary>
 public sealed record Bundle
@@ -142,6 +166,8 @@ public sealed record Bundle
     // A bundle written before programs existed simply omits the key, and JsonSerializer
     // then leaves this default-empty list alone - so callers never see null.
     [JsonPropertyName("programs")] public List<Program> Programs { get; init; } = new();
+    // Single-day templates. Absent on older bundles => default empty list.
+    [JsonPropertyName("day_workouts")] public List<DayWorkout> DayWorkouts { get; init; } = new();
     [JsonPropertyName("complex_redirects")] public Dictionary<string, int>? ComplexRedirects { get; init; }
     [JsonPropertyName("version")] public string Version { get; init; } = "";
     [JsonPropertyName("generated_at")] public DateTimeOffset GeneratedAt { get; init; }
