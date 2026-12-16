@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Aeon.App.Pages.SettingsPage"
+             Title="Settings">
+    <ScrollView>
+        <VerticalStackLayout Padding="16,12" Spacing="16">
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Theme" Style="{StaticResource CardTitle}" />
+                    <Label Text="Choose how AEON looks. System follows your device setting."
+                           Style="{StaticResource CardSubtitle}" />
+                    <VerticalStackLayout Spacing="6">
+                        <RadioButton x:Name="SystemThemeRadio"
+                                     Content="System"
+                                     GroupName="ThemeChoice"
+                                     CheckedChanged="OnThemeChanged" />
+                        <RadioButton x:Name="LightThemeRadio"
+                                     Content="Light"
+                                     GroupName="ThemeChoice"
+                                     CheckedChanged="OnThemeChanged" />
+                        <RadioButton x:Name="DarkThemeRadio"
+                                     Content="Dark"
+                                     GroupName="ThemeChoice"
+                                     CheckedChanged="OnThemeChanged" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Updates" Style="{StaticResource CardTitle}" />
+                    <Label Text="Check GitHub for a newer AEON build."
+                           Style="{StaticResource CardSubtitle}" />
+                    <Button Text="Check for updates"
+                            Clicked="OnCheckForUpdates"
+                            HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

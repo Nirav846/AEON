@@ -16,6 +16,7 @@ public partial class WorkoutsPage : ContentPage
         InitializeComponent();
         _bundle = bundle;
         _store = store;
+        ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
     }
 
     protected override async void OnAppearing()
@@ -79,5 +80,10 @@ public partial class WorkoutsPage : ContentPage
         }
         WorkoutsList.SelectedItem = null;
         await Navigation.PushAsync(new WorkoutDetailPage(_store, _bundle, row.Workout));
+    }
+
+    private async void OnSettingsClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SettingsPage());
     }
 }

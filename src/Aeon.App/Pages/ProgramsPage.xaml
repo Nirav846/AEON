@@ -4,6 +4,12 @@
              xmlns:data="clr-namespace:Aeon.Data;assembly=Aeon.Data"
              x:Class="Aeon.App.Pages.ProgramsPage"
              Title="Programs">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem x:Name="SettingsItem"
+                     Order="Primary"
+                     SemanticProperties.Description="Settings"
+                     Clicked="OnSettingsClicked" />
+    </ContentPage.ToolbarItems>
     <Grid RowDefinitions="Auto,*,Auto">
 
         <ActivityIndicator x:Name="Loading" Grid.Row="0"

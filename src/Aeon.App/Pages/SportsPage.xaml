@@ -11,9 +11,10 @@
                      Order="Primary"
                      SemanticProperties.Description="Search"
                      Clicked="OnSearchClicked" />
-        <!-- Manual check. The automatic one runs once per launch, and a user sent to
-             Android's "install unknown apps" screen needs a way to retry afterwards. -->
-        <ToolbarItem Text="Update" Clicked="OnCheckForUpdates" />
+        <ToolbarItem x:Name="SettingsItem"
+                     Order="Primary"
+                     SemanticProperties.Description="Settings"
+                     Clicked="OnSettingsClicked" />
     </ContentPage.ToolbarItems>
     <Grid RowDefinitions="Auto,*,Auto">
 
