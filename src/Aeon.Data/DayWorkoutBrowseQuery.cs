@@ -2,9 +2,75 @@ namespace Aeon.Data;
 
 public static class DayWorkoutBrowseQuery
 {
+    public const string AllKey = "All";
+
+    private static readonly string[] ChipOrder =
+    {
+        "Chest",
+        "Back",
+        "Shoulders",
+        "Arms",
+        "Legs",
+        "Abs",
+        "Chest & Back",
+        "Arms & Shoulders",
+        "Upper Body",
+        "Full Body",
+        "Conditioning",
+    };
+
+    public static IReadOnlyList<BrowseChip> Chips(IEnumerable<DayWorkout>? workouts)
+    {
+        var all = Normalize(workouts);
+        var byGroup = all
+            .GroupBy(w => w.MuscleGroup ?? string.Empty, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+
+        var chips = new List<BrowseChip> { new(AllKey, AllKey, all.Count) };
+
+        foreach (var key in ChipOrder)
+        {
+            if (byGroup.TryGetValue(key, out var count))
+            {
+                chips.Add(new BrowseChip(key, key, count));
+                byGroup.Remove(key);
+            }
+        }
+
+        foreach (var extra in byGroup.Keys.OrderBy(k => k, StringComparer.Ordinal))
+        {
+            chips.Add(new BrowseChip(extra, extra, byGroup[extra]));
+        }
+
+        return chips;
+    }
+
+    public static IReadOnlyList<DayWorkoutGroup> GroupsForSelection(IEnumerable<DayWorkout>? workouts, string? selectedKey, IReadOnlyList<PinEntry>? pins = null)
+    {
+        if (IsAll(selectedKey))
+        {
+            return Groups(workouts, pins);
+        }
+
+        var key = selectedKey!.Trim();
+        var all = Normalize(workouts)
+            .Where(w => string.Equals(w.MuscleGroup ?? string.Empty, key, StringComparison.Ordinal))
+            .ToList();
+
+        var pinned = all.Where(w => PinRules.IsDayWorkoutPinned(pins, w.Id))
+            .OrderBy(w => w.Name ?? string.Empty, StringComparer.Ordinal)
+            .Select(w => new DayWorkoutRow(w, true));
+        var rest = all.Where(w => !PinRules.IsDayWorkoutPinned(pins, w.Id))
+            .OrderBy(w => w.Name ?? string.Empty, StringComparer.Ordinal)
+            .Select(w => new DayWorkoutRow(w, false));
+
+        var items = pinned.Concat(rest).ToList();
+        return items.Count == 0 ? Array.Empty<DayWorkoutGroup>() : new[] { new DayWorkoutGroup(key, items) };
+    }
+
     public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts, IReadOnlyList<PinEntry>? pins = null)
     {
-        var all = (workouts ?? Array.Empty<DayWorkout>()).Where(w => w is not null).Select(w => w!).ToList();
+        var all = Normalize(workouts);
         var pinned = all.Where(w => PinRules.IsDayWorkoutPinned(pins, w.Id)).ToList();
         var rest = all.Where(w => !PinRules.IsDayWorkoutPinned(pins, w.Id)).ToList();
 
@@ -31,6 +97,12 @@ public static class DayWorkoutBrowseQuery
 
         return groups;
     }
+
+    public static bool IsAll(string? key)
+        => string.IsNullOrWhiteSpace(key) || string.Equals(key.Trim(), AllKey, StringComparison.Ordinal);
+
+    private static List<DayWorkout> Normalize(IEnumerable<DayWorkout>? workouts)
+        => (workouts ?? Array.Empty<DayWorkout>()).Where(w => w is not null).Select(w => w!).ToList();
 
     private static int MuscleGroupOrder(string mg) => mg switch
     {

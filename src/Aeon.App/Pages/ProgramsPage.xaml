@@ -10,18 +10,22 @@
                      SemanticProperties.Description="Settings"
                      Clicked="OnSettingsClicked" />
     </ContentPage.ToolbarItems>
-    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="0">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="0">
 
         <Grid Grid.Row="0" ColumnDefinitions="*,*" Padding="12,8,12,0" ColumnSpacing="8">
             <Button x:Name="DayWorkoutsTab" Text="Day workouts" Clicked="OnShowDayWorkouts" />
             <Button x:Name="WeeklyProgramsTab" Grid.Column="1" Text="Weekly programs" Clicked="OnShowWeeklyPrograms" />
         </Grid>
 
-        <ActivityIndicator x:Name="Loading" Grid.Row="1"
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="12,8,12,0">
+            <HorizontalStackLayout x:Name="ChipRow" Spacing="8" />
+        </ScrollView>
+
+        <ActivityIndicator x:Name="Loading" Grid.Row="2"
                            IsVisible="False" IsRunning="False"
                            VerticalOptions="Center" HorizontalOptions="Center" />
 
-        <CollectionView x:Name="DayWorkoutsList" Grid.Row="2"
+        <CollectionView x:Name="DayWorkoutsList" Grid.Row="3"
                         IsGrouped="True"
                         SelectionMode="Single"
                         SelectionChanged="OnDayWorkoutSelected">
@@ -54,7 +58,7 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <CollectionView x:Name="ProgramsList" Grid.Row="2"
+        <CollectionView x:Name="ProgramsList" Grid.Row="3"
                         IsGrouped="True"
                         IsVisible="False"
                         SelectionMode="Single"
@@ -88,14 +92,14 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <Label x:Name="EmptyLabel" Grid.Row="2" IsVisible="False"
+        <Label x:Name="EmptyLabel" Grid.Row="3" IsVisible="False"
                HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
                FontSize="14"
                TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
                Padding="32,0"
                Text="No programs yet" />
 
-        <Label x:Name="FooterLabel" Grid.Row="3"
+        <Label x:Name="FooterLabel" Grid.Row="4"
                HeightRequest="40" VerticalOptions="Center"
                Style="{StaticResource StatusFooter}"
                LineBreakMode="TailTruncation"
