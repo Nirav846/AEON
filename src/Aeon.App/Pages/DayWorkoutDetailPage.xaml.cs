@@ -30,7 +30,7 @@ public partial class DayWorkoutDetailPage : ContentPage
     {
         var pinned = PinRules.IsDayWorkoutPinned(_pins?.Pins, _workout.Id);
         PinItem.Text = pinned ? "Unpin" : "Pin";
-        ThemeBindings.BindPinImage(PinItem, pinned);
+        BindPinImage(PinItem, pinned);
     }
 
     private async void OnTogglePin(object? sender, EventArgs e)
