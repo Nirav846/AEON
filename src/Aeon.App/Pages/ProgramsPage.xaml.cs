@@ -1,17 +1,23 @@
 using Aeon.App.Services;
 using Aeon.Data;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Maui.Storage;
 
 namespace Aeon.App.Pages;
 
 public partial class ProgramsPage : ContentPage
 {
+    private const string DayMusclePrefKey = "programs.day_workout_muscle_group";
+    private const string ProgramSportPrefKey = "programs.weekly_sport";
+    private const string ProgramDaysPrefKey = "programs.weekly_days";
+
     private readonly BundleService _bundle;
     private readonly PinStore? _pins;
     private bool _showDayWorkouts = true;
 
-    private static string _selectedDayChip = DayWorkoutBrowseQuery.AllKey;
-    private static string _selectedProgramChip = ProgramBrowseQuery.AllKey;
+    private string _selectedDayMuscle = Preferences.Default.Get(DayMusclePrefKey, DayWorkoutBrowseQuery.AllKey);
+    private string _selectedProgramSport = Preferences.Default.Get(ProgramSportPrefKey, ProgramBrowseQuery.AllKey);
+    private string _selectedProgramDays = Preferences.Default.Get(ProgramDaysPrefKey, ProgramBrowseQuery.AllKey);
 
     public ProgramsPage(BundleService bundle)
     {
@@ -19,6 +25,7 @@ public partial class ProgramsPage : ContentPage
         _bundle = bundle;
         _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
+        ApplyFilterTheme();
     }
 
     protected override async void OnAppearing()
@@ -49,13 +56,14 @@ public partial class ProgramsPage : ContentPage
         var dayWorkouts = _bundle.Data!.DayWorkouts ?? new List<DayWorkout>();
         var programs = _bundle.Data!.Programs ?? new List<Program>();
 
-        var dayChips = DayWorkoutBrowseQuery.Chips(dayWorkouts);
-        var programChips = ProgramBrowseQuery.Chips(programs);
+        var dayOptions = DayWorkoutBrowseQuery.DropdownOptions(dayWorkouts);
+        _selectedDayMuscle = DayWorkoutBrowseQuery.NormalizeSelection(_selectedDayMuscle, dayOptions);
 
-        _selectedDayChip = NormalizeSelection(_selectedDayChip, dayChips);
-        _selectedProgramChip = NormalizeSelection(_selectedProgramChip, programChips);
+        var sportOptions = ProgramBrowseQuery.SportOptions(programs);
+        _selectedProgramSport = ProgramBrowseQuery.NormalizeSelection(_selectedProgramSport, sportOptions);
+        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport);
+        _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayChipOptions);
 
-        RenderChips();
         ApplySection();
 
         var dayCount = dayWorkouts.Count;
@@ -68,32 +76,47 @@ public partial class ProgramsPage : ContentPage
         var dayWorkouts = _bundle.Data?.DayWorkouts ?? new List<DayWorkout>();
         var programs = _bundle.Data?.Programs ?? new List<Program>();
 
-        DayWorkoutsList.ItemsSource = DayWorkoutBrowseQuery.GroupsForSelection(dayWorkouts, _selectedDayChip, _pins?.Pins);
-        ProgramsList.ItemsSource = ProgramBrowseQuery.GroupsForSelection(programs, _selectedProgramChip, _pins?.Pins);
+        var dayOptions = DayWorkoutBrowseQuery.DropdownOptions(dayWorkouts);
+        _selectedDayMuscle = DayWorkoutBrowseQuery.NormalizeSelection(_selectedDayMuscle, dayOptions);
+
+        var sportOptions = ProgramBrowseQuery.SportOptions(programs);
+        _selectedProgramSport = ProgramBrowseQuery.NormalizeSelection(_selectedProgramSport, sportOptions);
+        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport);
+        _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayChipOptions);
+
+        DayWorkoutsList.ItemsSource = DayWorkoutBrowseQuery.GroupsForSelection(dayWorkouts, _selectedDayMuscle, _pins?.Pins);
+        ProgramsList.ItemsSource = ProgramBrowseQuery.GroupsForSelection(programs, _selectedProgramSport, _selectedProgramDays, _pins?.Pins);
 
         DayWorkoutsList.IsVisible = _showDayWorkouts;
         ProgramsList.IsVisible = !_showDayWorkouts;
-        var dayCount = dayWorkouts.Count;
-        var progCount = programs.Count;
-        EmptyLabel.IsVisible = _showDayWorkouts ? dayCount == 0 : progCount == 0;
+        EmptyLabel.IsVisible = _showDayWorkouts ? dayWorkouts.Count == 0 : programs.Count == 0;
         EmptyLabel.Text = _showDayWorkouts ? "No day workouts yet" : "No programs yet";
 
-        RenderChips();
+        RenderFilters(dayOptions, sportOptions, dayChipOptions);
+        SavePrefs();
     }
 
-    private void RenderChips()
+    private void RenderFilters(IReadOnlyList<BrowseChip> dayOptions, IReadOnlyList<BrowseChip> sportOptions, IReadOnlyList<BrowseChip> dayChipOptions)
     {
-        ChipRow.Children.Clear();
-        if (_bundle.Data is null) return;
-
-        var chips = _showDayWorkouts
-            ? DayWorkoutBrowseQuery.Chips(_bundle.Data.DayWorkouts ?? new List<DayWorkout>())
-            : ProgramBrowseQuery.Chips(_bundle.Data.Programs ?? new List<Program>());
-        var selected = _showDayWorkouts ? _selectedDayChip : _selectedProgramChip;
-
-        foreach (var chip in chips)
+        ApplyFilterTheme();
+        if (_showDayWorkouts)
         {
-            var isSelected = string.Equals(chip.Key, selected, StringComparison.Ordinal);
+            FilterDropdownButton.Text = DayWorkoutBrowseQuery.DropdownButtonLabel(_selectedDayMuscle, dayOptions);
+            DayChipScroll.IsVisible = false;
+            DayChipRow.Children.Clear();
+            return;
+        }
+
+        FilterDropdownButton.Text = ProgramBrowseQuery.SportDropdownLabel(_selectedProgramSport, sportOptions);
+        DayChipRow.Children.Clear();
+
+        var showDayChips = dayChipOptions.Count > 2; // All + 1 value = only one real value
+        DayChipScroll.IsVisible = showDayChips;
+        if (!showDayChips) return;
+
+        foreach (var chip in dayChipOptions)
+        {
+            var isSelected = string.Equals(chip.Key, _selectedProgramDays, StringComparison.Ordinal);
             var button = new Button
             {
                 Text = $"{chip.Label} ({chip.Count})",
@@ -105,26 +128,58 @@ public partial class ProgramsPage : ContentPage
                 BorderWidth = 0,
             };
             ApplyChipTheme(button, isSelected);
-
             var key = chip.Key;
-            button.Clicked += (_, _) => OnChipSelected(key);
-            ChipRow.Children.Add(button);
+            button.Clicked += (_, _) => OnDayChipSelected(key);
+            DayChipRow.Children.Add(button);
         }
     }
 
-    private void OnChipSelected(string key)
+    private async void OnFilterDropdownClicked(object? sender, EventArgs e)
     {
+        if (_bundle.Data is null) return;
+
         if (_showDayWorkouts)
-            _selectedDayChip = key;
-        else
-            _selectedProgramChip = key;
+        {
+            var options = DayWorkoutBrowseQuery.DropdownOptions(_bundle.Data.DayWorkouts ?? new List<DayWorkout>());
+            var labels = options.Select(o => $"{o.Label} ({o.Count})").ToArray();
+            var choice = await DisplayActionSheetAsync("Muscle group", "Cancel", null, labels);
+            if (string.IsNullOrWhiteSpace(choice) || choice == "Cancel") return;
+            var idx = Array.IndexOf(labels, choice);
+            if (idx < 0) return;
+            _selectedDayMuscle = options[idx].Key;
+            ApplySection();
+            return;
+        }
+
+        var sportOptions = ProgramBrowseQuery.SportOptions(_bundle.Data.Programs ?? new List<Program>());
+        var sportLabels = sportOptions.Select(o => $"{o.Label} ({o.Count})").ToArray();
+        var sportChoice = await DisplayActionSheetAsync("Sport", "Cancel", null, sportLabels);
+        if (string.IsNullOrWhiteSpace(sportChoice) || sportChoice == "Cancel") return;
+        var sidx = Array.IndexOf(sportLabels, sportChoice);
+        if (sidx < 0) return;
+        _selectedProgramSport = sportOptions[sidx].Key;
+        var dayOptions = ProgramBrowseQuery.DayChipsForSport(_bundle.Data.Programs ?? new List<Program>(), _selectedProgramSport);
+        _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayOptions);
         ApplySection();
     }
 
-    private static string NormalizeSelection(string selected, IReadOnlyList<BrowseChip> chips)
+    private void OnDayChipSelected(string key)
     {
-        if (chips.Any(c => string.Equals(c.Key, selected, StringComparison.Ordinal))) return selected;
-        return chips.Count > 0 ? chips[0].Key : DayWorkoutBrowseQuery.AllKey;
+        _selectedProgramDays = key;
+        ApplySection();
+    }
+
+    private void SavePrefs()
+    {
+        Preferences.Default.Set(DayMusclePrefKey, _selectedDayMuscle);
+        Preferences.Default.Set(ProgramSportPrefKey, _selectedProgramSport);
+        Preferences.Default.Set(ProgramDaysPrefKey, _selectedProgramDays);
+    }
+
+    private void ApplyFilterTheme()
+    {
+        FilterDropdownButton.SetAppThemeColor(Button.BackgroundColorProperty, ResColor("SurfaceAltLight"), ResColor("SurfaceAltDark"));
+        FilterDropdownButton.SetAppThemeColor(Button.TextColorProperty, ResColor("TextPrimaryLight"), ResColor("TextPrimaryDark"));
     }
 
     private static void ApplyChipTheme(Button button, bool selected)
