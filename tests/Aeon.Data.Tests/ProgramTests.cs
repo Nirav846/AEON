@@ -212,17 +212,19 @@ public class ProgramTests
     }
 
     [Fact]
-    public void RealBundle_ContainsSixteenApprovedPrograms_TwoBodybuildingFivePickleballSixTennisThreeCricket()
+    public void RealBundle_ContainsNineteenApprovedPrograms_TwoBodybuildingFivePickleballSixTennisSixCricket()
     {
         var bundle = LoadBundle();
         var programs = bundle.Programs.OrderBy(p => p.Id).ToList();
 
-        Assert.Equal(16, programs.Count);
+        Assert.Equal(19, programs.Count);
         Assert.All(programs, p => Assert.True(p.Id > 1, $"program id {p.Id} should be > 1 (starter retired)"));
         Assert.Equal(2, programs.Count(p => p.Sport == "Bodybuilding"));
         Assert.Equal(5, programs.Count(p => p.Sport == "Pickleball"));
         Assert.Equal(6, programs.Count(p => p.Sport == "Tennis"));
-        Assert.Equal(3, programs.Count(p => p.Sport == "Cricket"));
+        Assert.Equal(6, programs.Count(p => p.Sport == "Cricket"));
+        Assert.Equal(3, programs.Count(p => p.Sport == "Cricket" && p.Role == "Batsman"));
+        Assert.Equal(3, programs.Count(p => p.Sport == "Cricket" && p.Role == "Pacer"));
 
         var split = Assert.Single(programs, p => p.Name == "Bodybuilding 5-Day Muscle-Group Split");
         var upperLower = Assert.Single(programs, p => p.Name == "Bodybuilding 4-Day Upper/Lower Hypertrophy");
