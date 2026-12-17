@@ -271,6 +271,8 @@
 {"type": "complex", "id": 366, "name": "Bird-Dog Row Lock", "sport": "Cricket", "role": "Pacer", "cat": "Core", "equip": ["Dumbbell", "Bench"]}
 {"type": "complex", "id": 367, "name": "Stir the Pot to Dead Bug", "sport": "Cricket", "role": "Pacer", "cat": "Core", "equip": ["Swiss Ball", "Band"]}
 {"type": "complex", "id": 368, "name": "Batting Ready Warm-Up", "sport": "Cricket", "role": "Batsman", "cat": "Primer", "equip": ["Band"]}
+{"type": "complex", "id": 369, "name": "Run-Up Ready Warm-Up", "sport": "Cricket", "role": "Pacer", "cat": "Primer", "equip": ["Band"]}
+{"type": "complex", "id": 370, "name": "Front-Leg Iso Push to Stick", "sport": "Cricket", "role": "Pacer", "cat": "Knee Dom", "equip": ["Barbell", "Box"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}
