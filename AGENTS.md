@@ -551,3 +551,7 @@ to exercise directly.
 - When asked to review "the batsman complexes" or similar, grep/filter the
   index first to get IDs, then open only the one sport file those IDs live
   in.
+
+## PR / CI rule
+
+- After opening a PR, run `gh pr checks --watch` (or poll `gh pr checks` until complete), report the real result, and never merge the PR.
