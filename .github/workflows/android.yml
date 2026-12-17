@@ -53,14 +53,97 @@ jobs:
       - name: Run tests
         run: dotnet test tests/Aeon.Data.Tests
 
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      reason: ${{ steps.decide.outputs.reason }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether to build APK
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          decide() {
+            echo "build=$1" >> "$GITHUB_OUTPUT"
+            echo "reason=$2" >> "$GITHUB_OUTPUT"
+            echo "build=$1 reason=$2"
+          }
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            decide true "manual workflow_dispatch"
+            exit 0
+          fi
+
+          base_sha=""
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base_sha="$BASE_SHA"
+            if [ -z "$base_sha" ]; then
+              decide true "PR base SHA unavailable"
+              exit 0
+            fi
+          elif [ "$EVENT_NAME" = "push" ]; then
+            tag=$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName' 2>/dev/null || true)
+            if [ -n "$tag" ]; then
+              base_sha=$(git rev-list -n 1 "$tag" 2>/dev/null || true)
+            fi
+            if [ -z "$base_sha" ]; then
+              decide true "latest release tag/commit unavailable"
+              exit 0
+            fi
+          else
+            decide true "unsupported event $EVENT_NAME"
+            exit 0
+          fi
+
+          if ! git cat-file -e "${base_sha}^{commit}" 2>/dev/null; then
+            decide true "base commit $base_sha unavailable"
+            exit 0
+          fi
+
+          changed=$(git diff --name-only "$base_sha" HEAD)
+          if [ -z "$changed" ]; then
+            decide false "no file changes since $base_sha"
+            exit 0
+          fi
+
+          echo "Changed files since $base_sha:"
+          echo "$changed"
+
+          build=false
+          reason="no app/workflow changes"
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            if [ "$file" = ".github/workflows/android.yml" ]; then
+              build=true
+              reason="workflow changed ($file)"
+              break
+            fi
+            if [[ "$file" == src/* && "$file" != "src/Aeon.App/Resources/Raw/app-bundle.json" ]]; then
+              build=true
+              reason="app source changed ($file)"
+              break
+            fi
+          done <<< "$changed"
+
+          decide "$build" "$reason"
+
   build-android:
-    needs: verify
+    needs: [verify, changes]
+    if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        format: [apk, aab]
     env:
       # Empty on fork PRs / if secrets are not set -> the build falls back to unsigned
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -98,21 +181,22 @@ jobs:
         # ApplicationVersion (versionCode) must rise on every release or Android refuses
         # the sideloaded update; ApplicationDisplayVersion is what UpdateService compares
         # against the v1.0.<run_number> release tag.
-        run: dotnet publish src/Aeon.App/Aeon.App.csproj -c Release -f net10.0-android -r android-arm64 -p:AndroidPackageFormat=${{ matrix.format }} -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=1.0.${{ github.run_number }} -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/keystore.jks" -p:AndroidSigningKeyAlias="$KEY_ALIAS" -p:AndroidSigningKeyPass="$KEY_PASS" -p:AndroidSigningStorePass="$STORE_PASS" -o ./artifacts
+        run: dotnet publish src/Aeon.App/Aeon.App.csproj -c Release -f net10.0-android -r android-arm64 -p:AndroidPackageFormat=apk -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=1.0.${{ github.run_number }} -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/keystore.jks" -p:AndroidSigningKeyAlias="$KEY_ALIAS" -p:AndroidSigningKeyPass="$KEY_PASS" -p:AndroidSigningStorePass="$STORE_PASS" -o ./artifacts
 
       - name: Publish unsigned / Debug
         if: env.CONFIG == 'Debug' || env.KEYSTORE_B64 == ''
-        run: dotnet publish src/Aeon.App/Aeon.App.csproj -c ${{ env.CONFIG }} -f net10.0-android -r android-arm64 -p:AndroidPackageFormat=${{ matrix.format }} -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=1.0.${{ github.run_number }} -o ./artifacts
+        run: dotnet publish src/Aeon.App/Aeon.App.csproj -c ${{ env.CONFIG }} -f net10.0-android -r android-arm64 -p:AndroidPackageFormat=apk -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=1.0.${{ github.run_number }} -o ./artifacts
 
       - name: Keep only signed files when both exist
-        run: if ls artifacts/*-Signed.${{ matrix.format }} >/dev/null 2>&1; then find artifacts -name '*.${{ matrix.format }}' ! -name '*-Signed.${{ matrix.format }}' -delete; fi
+        run: if ls artifacts/*-Signed.apk >/dev/null 2>&1; then find artifacts -name '*.apk' ! -name '*-Signed.apk' -delete; fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: aeon-app-${{ matrix.format }}
-          path: artifacts/**/*.${{ matrix.format }}
+          name: aeon-app-apk
+          path: artifacts/**/*.apk
           if-no-files-found: error
+          retention-days: 1
 
   release:
     needs: build-android
@@ -133,10 +217,26 @@ jobs:
           body: |
             AEON Android release (.NET MAUI, android-arm64)
             APK: package for sideloading
-            AAB: Android App Bundle for Google Play
           files: |
             artifacts/**/*.apk
-            artifacts/**/*.aab
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Delete old releases and tags (keep newest 5)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t old_tags < <(gh release list --repo "$REPO" --limit 200 --json tagName,isLatest --jq '.[5:][] | select(.isLatest==false) | .tagName')
+          if [ "${#old_tags[@]}" -eq 0 ]; then
+            echo "No old releases to delete."
+            exit 0
+          fi
+          for tag in "${old_tags[@]}"; do
+            [ -z "$tag" ] && continue
+            echo "Deleting release and tag: $tag"
+            gh release delete "$tag" --repo "$REPO" --yes --cleanup-tag
+          done
