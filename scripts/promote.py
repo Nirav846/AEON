@@ -343,8 +343,15 @@ def promote_programs_main(argv):
 def load_inbox(sport=None):
     """Return [(source_path, record), ...] from the sport-scoped inbox.
 
-    sport=None reads every file in the inbox directory."""
-    paths = [INBOX_DIR / f"{sport.lower()}.jsonl"] if sport else sorted(INBOX_DIR.glob("*.jsonl"))
+    sport=None reads every sport complex inbox file. conditioning.jsonl and
+    programs.jsonl are separate record types with their own promotion paths."""
+    if sport:
+        paths = [INBOX_DIR / f"{sport.lower()}.jsonl"]
+    else:
+        paths = sorted(
+            p for p in INBOX_DIR.glob("*.jsonl")
+            if p.name not in ("conditioning.jsonl", "programs.jsonl")
+        )
     out = []
     for path in paths:
         if not path.exists():
