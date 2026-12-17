@@ -259,6 +259,9 @@
 {"type": "complex", "id": 354, "name": "Bench to Plyo Push-Up", "sport": "Pickleball", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench"]}
 {"type": "complex", "id": 355, "name": "Step-Up to Kettlebell Swing", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Box", "Kettlebell"]}
 {"type": "complex", "id": 356, "name": "Calf Raise to Ankle Turns", "sport": "Pickleball", "role": "All", "cat": "Knee Dom", "equip": ["Machine", "Band"]}
+{"type": "complex", "id": 357, "name": "Single-Arm Press to Rotation Row", "sport": "Tennis", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench", "Cable"]}
+{"type": "complex", "id": 358, "name": "Front Squat to Hop Stick", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Barbell"]}
+{"type": "complex", "id": 359, "name": "Cossack to Split-Stance Hold", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Kettlebell"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}
@@ -319,3 +322,8 @@
 {"type": "conditioning", "id": 58, "name": "Short Bike Sprints for Time", "sport": "Bodybuilding", "role": "S-Bike", "cat": "20s Hard / 100s Easy x 8", "equip": []}
 {"type": "conditioning", "id": 59, "name": "Low-Impact Steady Elliptical", "sport": "Bodybuilding", "role": "Elliptical", "cat": "30 min Continuous Steady", "equip": []}
 {"type": "conditioning", "id": 60, "name": "Row Pyramid", "sport": "Bodybuilding", "role": "SkiErg & Row", "cat": "250m / 500m / 750m / 500m / 250m Row, 60s Rest Between", "equip": []}
+{"type": "conditioning", "id": 61, "name": "Off-Feet Aerobic Base", "sport": "Tennis", "role": "Elliptical", "cat": "Continuous 20-35 min, easy", "equip": []}
+{"type": "conditioning", "id": 62, "name": "Full-Rest Alactic Bursts", "sport": "Tennis", "role": "S-Bike", "cat": "8s all-out / 52s easy", "equip": []}
+{"type": "conditioning", "id": 63, "name": "Clay Rally Repeats", "sport": "Tennis", "role": "S-Bike", "cat": "20s hard / 25s easy, blocks of 6", "equip": []}
+{"type": "conditioning", "id": 64, "name": "Hard-Court Point Bursts", "sport": "Tennis", "role": "S-Bike", "cat": "10s max / 25s easy, blocks of 8", "equip": []}
+{"type": "conditioning", "id": 65, "name": "Aerobic Power Intervals", "sport": "Tennis", "role": "Elliptical", "cat": "90s hard / 90s easy", "equip": []}
