@@ -48,6 +48,22 @@ public static class DayWorkoutBrowseQuery
         return chips;
     }
 
+    public static IReadOnlyList<BrowseChip> DropdownOptions(IEnumerable<DayWorkout>? workouts) => Chips(workouts);
+
+    public static string DropdownButtonLabel(string? selectedKey, IReadOnlyList<BrowseChip> options)
+    {
+        var key = NormalizeSelection(selectedKey, options);
+        var match = options.FirstOrDefault(o => string.Equals(o.Key, key, StringComparison.Ordinal)) ?? options.First();
+        return $"Muscle group: {match.Label} ({match.Count})";
+    }
+
+    public static string NormalizeSelection(string? selectedKey, IReadOnlyList<BrowseChip> options)
+    {
+        if (options.Count == 0) return AllKey;
+        if (options.Any(c => string.Equals(c.Key, selectedKey?.Trim(), StringComparison.Ordinal))) return selectedKey!.Trim();
+        return options[0].Key;
+    }
+
     public static IReadOnlyList<DayWorkoutGroup> GroupsForSelection(IEnumerable<DayWorkout>? workouts, string? selectedKey, IReadOnlyList<PinEntry>? pins = null)
     {
         if (IsAll(selectedKey))

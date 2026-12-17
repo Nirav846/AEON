@@ -17,9 +17,17 @@
             <Button x:Name="WeeklyProgramsTab" Grid.Column="1" Text="Weekly programs" Clicked="OnShowWeeklyPrograms" />
         </Grid>
 
-        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="12,8,12,0">
-            <HorizontalStackLayout x:Name="ChipRow" Spacing="8" />
-        </ScrollView>
+        <VerticalStackLayout Grid.Row="1" Padding="12,8,12,0" Spacing="8">
+            <Button x:Name="FilterDropdownButton"
+                    Clicked="OnFilterDropdownClicked"
+                    HorizontalOptions="Start"
+                    Padding="12,8"
+                    CornerRadius="10"
+                    FontSize="13" />
+            <ScrollView x:Name="DayChipScroll" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="False">
+                <HorizontalStackLayout x:Name="DayChipRow" Spacing="8" />
+            </ScrollView>
+        </VerticalStackLayout>
 
         <ActivityIndicator x:Name="Loading" Grid.Row="2"
                            IsVisible="False" IsRunning="False"

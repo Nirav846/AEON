@@ -121,12 +121,86 @@ public class BrowseChipTests
         Blocks = new List<DayWorkoutBlock> { new() { Type = "Main", Exercises = new List<DayWorkoutExercise> { new() { Name = "X", Rx = "3x10" } } } }
     };
 
-    private static Program Prog(int id, string name, int days, string sport = "Bodybuilding") => new()
+    [Fact]
+    public void DayWorkoutDropdownOptions_AndLabel_UseSelectionAndCount()
+    {
+        var items = new List<DayWorkout>
+        {
+            DW(1, "A", "Legs"),
+            DW(2, "B", "Chest"),
+            DW(3, "C", "Legs"),
+        };
+
+        var options = DayWorkoutBrowseQuery.DropdownOptions(items);
+
+        Assert.Equal(new[] { "All", "Chest", "Legs" }, options.Select(o => o.Key).ToArray());
+        Assert.Equal("Muscle group: Chest (1)", DayWorkoutBrowseQuery.DropdownButtonLabel("Chest", options));
+        Assert.Equal("Muscle group: All (3)", DayWorkoutBrowseQuery.DropdownButtonLabel("missing", options));
+    }
+
+    [Fact]
+    public void ProgramSportOptions_BuiltFromData_WithAllAndRoleLabels()
+    {
+        var programs = new List<Program>
+        {
+            Prog(1, "A", 4, sport: "Tennis"),
+            Prog(2, "B", 4, sport: "Tennis"),
+            Prog(3, "C", 3, sport: "Pickleball"),
+            Prog(4, "D", 3, sport: "Cricket", role: "Batsman"),
+        };
+
+        var options = ProgramBrowseQuery.SportOptions(programs);
+
+        Assert.Equal(new[] { "All", "Cricket · Batsman", "Pickleball", "Tennis" }, options.Select(o => o.Label).ToArray());
+        Assert.Equal(new[] { "All", "Cricket · Batsman", "Pickleball", "Tennis" }, options.Select(o => o.Key).ToArray());
+        Assert.Equal(new[] { 4, 1, 1, 2 }, options.Select(o => o.Count).ToArray());
+        Assert.Equal("Sport: Tennis (2)", ProgramBrowseQuery.SportDropdownLabel("Tennis", options));
+        Assert.Equal("Sport: All (4)", ProgramBrowseQuery.SportDropdownLabel("Nope", options));
+    }
+
+    [Fact]
+    public void ProgramDayChips_ScopedToSelectedSport_AndUnknownFallsBack()
+    {
+        var programs = new List<Program>
+        {
+            Prog(1, "A", 4, sport: "Tennis"),
+            Prog(2, "B", 5, sport: "Tennis"),
+            Prog(3, "C", 3, sport: "Pickleball"),
+        };
+
+        var tennis = ProgramBrowseQuery.DayChipsForSport(programs, "Tennis");
+        Assert.Equal(new[] { "All", "4 days", "5 days" }, tennis.Select(c => c.Label).ToArray());
+        Assert.Equal(new[] { 2, 1, 1 }, tennis.Select(c => c.Count).ToArray());
+
+        var all = ProgramBrowseQuery.DayChipsForSport(programs, "Unknown");
+        Assert.Equal(new[] { "All", "3 days", "4 days", "5 days" }, all.Select(c => c.Label).ToArray());
+    }
+
+    [Fact]
+    public void ProgramGroupsForSelection_SportAndDays_FilterPins_ResetHandledByNormalize()
+    {
+        var p1 = Prog(1, "A Plan", 4, sport: "Tennis");
+        var p2 = Prog(2, "B Plan", 4, sport: "Tennis");
+        var p3 = Prog(3, "C Plan", 3, sport: "Pickleball");
+        var pins = new List<PinEntry> { PinEntry.ForInt(PinType.Program, 2, "B Plan") };
+
+        var groups = ProgramBrowseQuery.GroupsForSelection(new[] { p1, p2, p3 }, "Tennis", "4", pins);
+
+        var group = Assert.Single(groups);
+        Assert.Equal("4 days", group.Header);
+        Assert.Equal(new[] { "B Plan", "A Plan" }, group.Items.Select(x => x.Program.Name).ToArray());
+        Assert.True(group.Items[0].IsPinned);
+
+        var normalized = ProgramBrowseQuery.NormalizeSelection("5", ProgramBrowseQuery.DayChipsForSport(new[] { p3 }, "Pickleball"));
+        Assert.Equal("All", normalized);
+    }
+
+    private static Program Prog(int id, string name, int days, string sport = "Bodybuilding", string role = "All") => new()
     {
         Id = id,
         Name = name,
         Sport = sport,
-        Role = "All",
+        Role = role,
         Status = "approved",
         Goals = new List<string> { "muscle gain" },
         Sessions = Enumerable.Range(1, days).Select(i => new ProgramSession { Name = $"Day {i}", Entries = new List<ProgramEntry>() }).ToList()

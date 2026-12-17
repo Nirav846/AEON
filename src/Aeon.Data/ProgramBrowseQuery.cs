@@ -23,6 +23,86 @@ public static class ProgramBrowseQuery
         return chips;
     }
 
+    public static IReadOnlyList<BrowseChip> SportOptions(IEnumerable<Program>? programs)
+    {
+        var all = Normalize(programs);
+        var groups = all
+            .GroupBy(p => SportRoleKey(p.Sport, p.Role), StringComparer.Ordinal)
+            .Select(g => new { Key = g.Key, Label = g.Key, Count = g.Count(), Sport = g.First().Sport ?? string.Empty, Role = g.First().Role ?? string.Empty })
+            .OrderBy(x => x.Sport, StringComparer.Ordinal)
+            .ThenBy(x => RoleSortKey(x.Role), StringComparer.Ordinal)
+            .ThenBy(x => x.Label, StringComparer.Ordinal)
+            .ToList();
+
+        var options = new List<BrowseChip> { new(AllKey, AllKey, all.Count) };
+        foreach (var g in groups)
+        {
+            options.Add(new BrowseChip(g.Key, g.Label, g.Count));
+        }
+        return options;
+    }
+
+    public static string SportDropdownLabel(string? selectedKey, IReadOnlyList<BrowseChip> options)
+    {
+        var key = NormalizeSelection(selectedKey, options);
+        var match = options.FirstOrDefault(o => string.Equals(o.Key, key, StringComparison.Ordinal)) ?? options.First();
+        return $"Sport: {match.Label} ({match.Count})";
+    }
+
+    public static IReadOnlyList<BrowseChip> DayChipsForSport(IEnumerable<Program>? programs, string? selectedSportKey)
+    {
+        var all = Normalize(programs);
+        var sportKey = NormalizeSelection(selectedSportKey, SportOptions(all));
+        var scoped = IsAll(sportKey)
+            ? all
+            : all.Where(p => string.Equals(SportRoleKey(p.Sport, p.Role), sportKey, StringComparison.Ordinal)).ToList();
+        return Chips(scoped);
+    }
+
+    public static IReadOnlyList<ProgramGroup> GroupsForSelection(IEnumerable<Program>? programs, string? selectedSportKey, string? selectedDayKey, IReadOnlyList<PinEntry>? pins = null)
+    {
+        var all = Normalize(programs);
+        var sportOptions = SportOptions(all);
+        var sportKey = NormalizeSelection(selectedSportKey, sportOptions);
+        var scoped = IsAll(sportKey)
+            ? all
+            : all.Where(p => string.Equals(SportRoleKey(p.Sport, p.Role), sportKey, StringComparison.Ordinal)).ToList();
+
+        var dayOptions = Chips(scoped);
+        var dayKey = NormalizeSelection(selectedDayKey, dayOptions);
+        if (IsAll(dayKey))
+        {
+            return Groups(scoped, pins);
+        }
+
+        if (!int.TryParse(dayKey.Trim(), out var days)) return Groups(scoped, pins);
+
+        var filtered = scoped.Where(p => (p.Sessions?.Count ?? 0) == days).ToList();
+        var pinned = filtered.Where(p => PinRules.IsProgramPinned(pins, p, filtered))
+            .OrderBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
+            .Select(p => ToRow(p, true))
+            .ToList();
+        var rest = filtered.Where(p => !PinRules.IsProgramPinned(pins, p, filtered))
+            .OrderBy(p => RoleSortKey(p.Role), StringComparer.Ordinal)
+            .ThenBy(p => p.Sessions?.Count ?? 0)
+            .ThenBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
+            .Select(p => ToRow(p, false))
+            .ToList();
+
+        var items = pinned.Concat(rest).ToList();
+        var label = days == 1 ? "1 day" : $"{days} days";
+        return items.Count == 0 ? Array.Empty<ProgramGroup>() : new[] { new ProgramGroup(label, items) };
+    }
+
+    public static string NormalizeSelection(string? selectedKey, IReadOnlyList<BrowseChip> options)
+    {
+        if (options.Count == 0) return AllKey;
+        if (options.Any(c => string.Equals(c.Key, selectedKey?.Trim(), StringComparison.Ordinal))) return selectedKey!.Trim();
+        return options[0].Key;
+    }
+
+        internal static string SportRoleKey(string? sport, string? role) => GroupHeader(sport, role);
+
     public static IReadOnlyList<ProgramGroup> GroupsForSelection(IEnumerable<Program>? programs, string? selectedKey, IReadOnlyList<PinEntry>? pins = null)
     {
         if (IsAll(selectedKey)) return Groups(programs, pins);
