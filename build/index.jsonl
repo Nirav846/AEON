@@ -262,6 +262,15 @@
 {"type": "complex", "id": 357, "name": "Single-Arm Press to Rotation Row", "sport": "Tennis", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench", "Cable"]}
 {"type": "complex", "id": 358, "name": "Front Squat to Hop Stick", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Barbell"]}
 {"type": "complex", "id": 359, "name": "Cossack to Split-Stance Hold", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Kettlebell"]}
+{"type": "complex", "id": 360, "name": "Machine Crunch Drop Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Machine"]}
+{"type": "complex", "id": 361, "name": "Ball Crunch Stretch Partials Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Swiss Ball"]}
+{"type": "complex", "id": 362, "name": "Lying Leg Raise to Flutter Kick Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Bench"]}
+{"type": "complex", "id": 363, "name": "Weighted Plank Drop Hold", "sport": "Bodybuilding", "role": "All", "cat": "Core", "equip": ["Plate"]}
+{"type": "complex", "id": 364, "name": "Slam and Freeze Brace", "sport": "Cricket", "role": "Pacer", "cat": "Core", "equip": ["Med Ball"]}
+{"type": "complex", "id": 365, "name": "Delivery Chop and Stop", "sport": "Cricket", "role": "Pacer", "cat": "Core", "equip": ["Cable"]}
+{"type": "complex", "id": 366, "name": "Bird-Dog Row Lock", "sport": "Cricket", "role": "Pacer", "cat": "Core", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 367, "name": "Stir the Pot to Dead Bug", "sport": "Cricket", "role": "Pacer", "cat": "Core", "equip": ["Swiss Ball", "Band"]}
+{"type": "complex", "id": 368, "name": "Batting Ready Warm-Up", "sport": "Cricket", "role": "Batsman", "cat": "Primer", "equip": ["Band"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}
