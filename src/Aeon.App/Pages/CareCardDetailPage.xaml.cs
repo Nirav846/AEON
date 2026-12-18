@@ -1,0 +1,228 @@
+using Aeon.App.Services;
+using Aeon.Data;
+using Microsoft.Maui.ApplicationModel.DataTransfer;
+using Microsoft.Maui.Controls;
+
+namespace Aeon.App.Pages;
+
+/// <summary>
+/// One Care card. "Back off or refer" starts collapsed; everything below is a
+/// fast lookup. A no-equipment toggle filters stability/strength to no_equip
+/// rows, while mobility rows always show.
+/// </summary>
+public partial class CareCardDetailPage : ContentPage
+{
+    private readonly BundleService _bundle;
+    private readonly CareCard _card;
+    private bool _noEquipOnly;
+
+    public CareCardDetailPage(BundleService bundle, CareCard card)
+    {
+        InitializeComponent();
+        _bundle = bundle;
+        _card = card;
+        Title = card.Title;
+        Build();
+    }
+
+    private void Build()
+    {
+        Body.Clear();
+        Body.Add(new Label
+        {
+            Text = _card.Title,
+            FontSize = 22,
+            FontAttributes = FontAttributes.Bold,
+        });
+        Body.Add(new Label
+        {
+            Text = _card.Summary,
+            Style = (Style)Application.Current!.Resources["CardSubtitle"],
+            LineBreakMode = LineBreakMode.WordWrap,
+        });
+
+        var backOff = new Expander
+        {
+            Header = new Label
+            {
+                Text = "Back off or refer",
+                Style = (Style)Application.Current.Resources["CardTitle"],
+            },
+            IsExpanded = false,
+        };
+        var refer = new VerticalStackLayout { Spacing = 4 };
+        foreach (var line in _card.BackOff?.ReferIf ?? new List<string>())
+        {
+            refer.Add(new Label { Text = "• " + line, LineBreakMode = LineBreakMode.WordWrap });
+        }
+        if (!string.IsNullOrWhiteSpace(_card.BackOff?.Note))
+        {
+            var note = new Label
+            {
+                Text = _card.BackOff!.Note,
+                Style = (Style)Application.Current.Resources["CardSubtitle"],
+                LineBreakMode = LineBreakMode.WordWrap,
+            };
+            refer.Add(note);
+        }
+        backOff.Content = refer;
+        Body.Add(backOff);
+
+        AddList("Swaps", (_card.Swaps ?? new List<CareSwap>()).Select(s => $"{s.When}: {s.SwapTo}"));
+        AddList("Checks", _card.Checks ?? new List<string>());
+
+        var toggle = new Switch { IsToggled = _noEquipOnly };
+        toggle.Toggled += (_, e) =>
+        {
+            _noEquipOnly = e.Value;
+            RebuildLists(_noEquipOnly);
+        };
+        Body.Add(new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitionCollection
+            {
+                new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Auto)
+            },
+            Children =
+            {
+                new Label { Text = "No equipment", VerticalTextAlignment = TextAlignment.Center },
+                toggle,
+            }
+        });
+
+        AddSection("MOBILITY", CareResolver.FilterItems(_card.Mobility, _noEquipOnly, isMobility: true));
+        AddSection("STABILITY", CareResolver.FilterItems(_card.Stability, _noEquipOnly));
+        AddSection("STRENGTH", CareResolver.FilterItems(_card.Strength, _noEquipOnly));
+    }
+
+    private void RebuildLists(bool noEquipOnly)
+    {
+        // Only the three item sections are rebuilt; the card header, collapsed
+        // back-off panel, checks, swaps and the toggle stay in place.
+        for (var i = Body.Count - 1; i >= 0; i--)
+        {
+            if (Body[i] is Label { ClassId: "care_section_heading" })
+            {
+                Body.RemoveAt(i);
+                continue;
+            }
+            if (Body[i] is Border { } border && border.ClassId.StartsWith("care_section_", StringComparison.Ordinal))
+            {
+                Body.RemoveAt(i);
+            }
+        }
+        AddSection("MOBILITY", CareResolver.FilterItems(_card.Mobility, noEquipOnly, isMobility: true));
+        AddSection("STABILITY", CareResolver.FilterItems(_card.Stability, noEquipOnly));
+        AddSection("STRENGTH", CareResolver.FilterItems(_card.Strength, noEquipOnly));
+    }
+
+    private void AddList(string title, IEnumerable<string> lines)
+    {
+        var items = lines.Where(l => !string.IsNullOrWhiteSpace(l)).ToList();
+        if (items.Count == 0) return;
+        AddHeading(title.ToUpperInvariant());
+        foreach (var line in items)
+        {
+            Body.Add(new Label { Text = "• " + line, LineBreakMode = LineBreakMode.WordWrap });
+        }
+    }
+
+    private void AddHeading(string text)
+    {
+        var label = new Label
+        {
+            Text = text,
+            FontSize = 12,
+            FontAttributes = FontAttributes.Bold,
+            CharacterSpacing = 1.1,
+            Margin = new Thickness(0, 10, 0, 0),
+        };
+        ThemeBindings.BindThemeColor(label, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+        label.ClassId = "care_section_heading";
+        Body.Add(label);
+    }
+
+    private void AddSection(string title, IReadOnlyList<CareItem> items)
+    {
+        if (items.Count == 0) return;
+        AddHeading(title);
+        var stack = new VerticalStackLayout { Spacing = 6 };
+        for (var i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            var row = new VerticalStackLayout { Spacing = 2 };
+            var name = new Label
+            {
+                Text = $"{i + 1}. {item.Name} — {item.Dose}",
+                Style = (Style)Application.Current!.Resources["CardTitle"],
+            };
+            if (item.ComplexId.HasValue)
+            {
+                var lookup = CareResolver.LookupComplex(_bundle.Data, item.ComplexId.Value);
+                name.Text = $"{i + 1}. {lookup.Name} — {item.Dose}";
+                if (lookup.Found)
+                {
+                    var captured = item.ComplexId.Value;
+                    name.GestureRecognizers.Add(new TapGestureRecognizer
+                    {
+                        Command = new Command(async () => await OpenComplexAsync(captured))
+                    });
+                }
+            }
+            row.Add(name);
+            if (!string.IsNullOrWhiteSpace(item.Cue))
+            {
+                row.Add(new Label
+                {
+                    Text = item.Cue,
+                    Style = (Style)Application.Current.Resources["CardSubtitle"],
+                    LineBreakMode = LineBreakMode.WordWrap,
+                });
+            }
+            var tags = new List<string>();
+            if (!string.IsNullOrWhiteSpace(item.Tag)) tags.Add(item.Tag!.Trim());
+            if (!string.IsNullOrWhiteSpace(item.Equipment)) tags.Add(item.Equipment!.Trim());
+            if (tags.Count > 0)
+            {
+                var tagLabel = new Label
+                {
+                    Text = string.Join(" · ", tags),
+                    Style = (Style)Application.Current.Resources["CardSubtitle"],
+                };
+                ThemeBindings.BindThemeColor(tagLabel, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+                row.Add(tagLabel);
+            }
+            stack.Add(row);
+        }
+        var border = new Border
+        {
+            Style = (Style)Application.Current.Resources["CardBorder"],
+            Content = stack,
+            ClassId = "care_section_" + title.ToLowerInvariant(),
+        };
+        Body.Add(border);
+    }
+
+    private async Task OpenComplexAsync(int id)
+    {
+        var lookup = CareResolver.LookupComplex(_bundle.Data, id);
+        if (!lookup.Found)
+        {
+            await DisplayAlertAsync("No longer available", "This linked complex is no longer in the bundle.", "OK");
+            return;
+        }
+        var complexes = _bundle.Data!.Complexes ?? new List<Complex>();
+        var complex = ComplexResolver.Resolve(complexes, _bundle.Data.ComplexRedirects, id).Complex;
+        if (complex is not null)
+        {
+            await Navigation.PushAsync(new ComplexDetailPage(_bundle, complex));
+        }
+    }
+
+    private async void OnCopyCard(object? sender, EventArgs e)
+    {
+        var text = ClipboardTextFormatter.ForCareCard(_card, _bundle.Data);
+        await Clipboard.Default.SetTextAsync(text);
+        await DisplayAlertAsync("Copied", "Card copied to clipboard.", "OK");
+    }
+}

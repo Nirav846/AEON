@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:data="clr-namespace:Aeon.Data;assembly=Aeon.Data"
+             x:Class="Aeon.App.Pages.CareAreaPage">
+    <Grid RowDefinitions="*,Auto">
+        <CollectionView x:Name="Cards" Grid.Row="0"
+                        SelectionMode="Single" SelectionChanged="OnCardSelected">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:CareCard">
+                    <Border Style="{StaticResource CardBorder}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding Summary}" Style="{StaticResource CardSubtitle}"
+                                       LineBreakMode="WordWrap" MaxLines="3" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="&#x203A;" Style="{StaticResource CardChevron}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Label x:Name="ComingSoon" Grid.Row="0" IsVisible="False"
+               HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+               Style="{StaticResource CardTitle}" Text="Coming soon" />
+        <Label x:Name="FooterLabel" Grid.Row="1"
+               HeightRequest="40" VerticalOptions="Center"
+               Style="{StaticResource StatusFooter}"
+               LineBreakMode="TailTruncation" HorizontalTextAlignment="Center" />
+    </Grid>
+</ContentPage>
