@@ -1,0 +1,247 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Care card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "card_id",
+    "area_id",
+    "display_order",
+    "title",
+    "summary",
+    "keywords",
+    "back_off",
+    "checks",
+    "swaps",
+    "mobility",
+    "stability",
+    "strength"
+  ],
+  "properties": {
+    "card_id": {
+      "type": "string",
+      "pattern": "^care_[a-z0-9_]+$"
+    },
+    "area_id": {
+      "type": "string",
+      "pattern": "^area_[a-z0-9_]+$"
+    },
+    "display_order": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 60
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200
+    },
+    "keywords": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 30
+      }
+    },
+    "back_off": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refer_if",
+        "note"
+      ],
+      "properties": {
+        "refer_if": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "maxLength": 90
+          }
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "maxLength": 110
+      }
+    },
+    "swaps": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "when",
+          "swap_to"
+        ],
+        "properties": {
+          "when": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "swap_to": {
+            "type": "string",
+            "maxLength": 110
+          }
+        }
+      }
+    },
+    "mobility": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "dose",
+          "tag"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "dose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "cue": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "equipment": {
+            "enum": [
+              "gym",
+              "no_equip"
+            ]
+          },
+          "tag": {
+            "enum": [
+              "dynamic",
+              "static"
+            ]
+          },
+          "complex_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "stability": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "dose",
+          "equipment"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "dose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "cue": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "equipment": {
+            "enum": [
+              "gym",
+              "no_equip"
+            ]
+          },
+          "tag": {
+            "enum": [
+              "early",
+              "build",
+              "full"
+            ]
+          },
+          "complex_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "strength": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "dose",
+          "equipment"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "dose": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "cue": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "equipment": {
+            "enum": [
+              "gym",
+              "no_equip"
+            ]
+          },
+          "tag": {
+            "enum": [
+              "early",
+              "build",
+              "full"
+            ]
+          },
+          "complex_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "card_id": "care_elbow_outer_ache",
+    "area_id": "area_elbow_wrist",
+    "display_order": 1,
+    "title": "Elbow (Outer Elbow Ache)",
+    "summary": "Ache on the outside of the elbow with gripping, racket or paddle play, or heavy pulls. Load the forearm gently, then rebuild grip.",
+    "keywords": [
+      "elbow",
+      "outer elbow",
+      "tennis elbow",
+      "grip",
+      "forearm",
+      "wrist",
+      "racket"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Elbow locked or cannot straighten",
+        "Swelling after an impact",
+        "Deformity",
+        "Numbness or tingling in the fingers",
+        "Red, hot or feverish joint"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Grip with the elbow straight and bent: note where it hurts",
+      "Resisted wrist extension: note pain",
+      "Firm handshake: note which side hurts"
+    ],
+    "swaps": [
+      {
+        "when": "Heavy pull-ups and rows",
+        "swap_to": "Use straps"
+      },
+      {
+        "when": "Straight-bar curls",
+        "swap_to": "Neutral-grip hammer curls"
+      },
+      {
+        "when": "Racket or paddle volume",
+        "swap_to": "Loosen the grip; cut hitting time"
+      },
+      {
+        "when": "Heavy farmer's carries",
+        "swap_to": "Shorter distance"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Wrist circles",
+        "dose": "2 x 10 each way",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Thoracic rotation",
+        "dose": "2 x 6 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Wrist extensor stretch",
+        "dose": "2 x 30s",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Light band external rotation",
+        "dose": "3 x 12",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Wall-press ER isometric (0 deg)",
+        "dose": "3 x 20-30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Scapular wall slides",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Isometric wrist extension",
+        "dose": "5 x 30s",
+        "cue": "Band or light dumbbell, forearm supported",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Isometric wrist extension against the other palm",
+        "dose": "5 x 30s",
+        "cue": "Back of the hand into the other palm",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Towel wrist extensions / gentle wring (palm down)",
+        "dose": "3 x 12",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Elbow Guard Eccentrics",
+        "dose": "2-3 x 10 each arm",
+        "cue": "Lower for 4 seconds, help up with the other hand",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 346
+      },
+      {
+        "name": "Bat Grip Hang",
+        "dose": "3 x 10s",
+        "cue": "Stop if the outer elbow flares",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 245
+      },
+      {
+        "name": "Offset Carry-and-Stop",
+        "dose": "3 rounds",
+        "cue": "Short carries first",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 235
+      }
+    ]
+  }
+]

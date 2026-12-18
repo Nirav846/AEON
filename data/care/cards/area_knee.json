@@ -1,0 +1,139 @@
+[
+  {
+    "card_id": "care_knee_front_pain",
+    "area_id": "area_knee",
+    "display_order": 1,
+    "title": "Front Knee Pain (Squats / Jumping)",
+    "summary": "Ache at the front of the knee with squats, stairs, lunges or jumping. Load gently, then rebuild.",
+    "keywords": [
+      "knee",
+      "front knee",
+      "squat",
+      "jumper's knee",
+      "patellar",
+      "stairs",
+      "landing"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Knee locks or gives way",
+        "Large or fast swelling",
+        "Cannot take weight",
+        "Numbness",
+        "Fever, or a hot red joint",
+        "Calf pain or swelling"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Single-leg squat to a chair: note the depth where it starts",
+      "10 low step-downs: note the wobblier side",
+      "Knee-to-wall ankle distance: compare sides"
+    ],
+    "swaps": [
+      {
+        "when": "Deep squat aches",
+        "swap_to": "Box squat or leg press to 90 degrees"
+      },
+      {
+        "when": "Lunges aggravate",
+        "swap_to": "Low step-ups"
+      },
+      {
+        "when": "Jumping flares it up",
+        "swap_to": "Bike intervals"
+      },
+      {
+        "when": "Running hurts",
+        "swap_to": "Incline walk"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Ankle rocks",
+        "dose": "2 x 10 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Half-kneeling hip flexor stretch",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Single-leg balance reach",
+        "dose": "3 x 6 each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Slow step-down",
+        "dose": "3 x 8 each side",
+        "cue": "3 seconds down",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Spanish squat hold",
+        "dose": "5 x 45s",
+        "cue": "Band behind the knees, shins upright",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Wall sit",
+        "dose": "5 x 30-45s",
+        "cue": "Hips about knee height",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Leg press to 90 degrees",
+        "dose": "3 x 8-10",
+        "cue": "3 seconds lowering",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Box squat to a chair",
+        "dose": "3 x 8-10",
+        "cue": "3 seconds lowering, light touch",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Split Squat to Skater Stick",
+        "dose": "3 x 6 each side",
+        "cue": "Do the split squat only, skip the bounds",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 349
+      },
+      {
+        "name": "Copenhagen to Skater Stick",
+        "dose": "3 x 15-20s each side",
+        "cue": "Plank only",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 345
+      },
+      {
+        "name": "Squat to Jump Contrast",
+        "dose": "as written",
+        "cue": "Once box squats feel easy",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 353
+      }
+    ]
+  }
+]

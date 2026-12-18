@@ -1,0 +1,155 @@
+[
+  {
+    "card_id": "care_shoulder_pinch_overhead",
+    "area_id": "area_shoulder",
+    "display_order": 1,
+    "title": "Shoulder (Pinching Overhead)",
+    "summary": "Pinch or catch when pressing, serving or reaching overhead. Swap the painful angles, then rebuild.",
+    "keywords": [
+      "shoulder",
+      "pinch",
+      "overhead",
+      "bench",
+      "serve",
+      "press",
+      "impingement"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Sudden weakness or cannot lift the arm",
+        "Pain at rest or at night",
+        "Shoulder feels like it slipped out",
+        "Numbness or pins and needles down the arm",
+        "Deformity after a fall",
+        "Arm pain with chest pain"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Overhead reach: note the angle where the pinch starts",
+      "Wall slide: note the side that catches",
+      "Push-up: note any shoulder blade winging"
+    ],
+    "swaps": [
+      {
+        "when": "Bench press pinches",
+        "swap_to": "Floor press or neutral-grip dumbbell press"
+      },
+      {
+        "when": "Overhead press pinches",
+        "swap_to": "Landmine press"
+      },
+      {
+        "when": "Pull-ups pinch",
+        "swap_to": "Neutral-grip pulldown"
+      },
+      {
+        "when": "Dips",
+        "swap_to": "Skip (swap to cable pressdown or close-grip floor press)"
+      },
+      {
+        "when": "Serving or throwing",
+        "swap_to": "Drop volume; chest-level med ball throws"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Thread-the-needle",
+        "dose": "2 x 6 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Open-book thoracic rotation",
+        "dose": "2 x 6 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Doorway chest stretch",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      },
+      {
+        "name": "Cross-body shoulder stretch",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Wall slides",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Wall-press ER isometric (0 deg, towel under elbow)",
+        "dose": "3 x 20-30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band pull-apart",
+        "dose": "3 x 15",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Side-lying external rotation",
+        "dose": "3 x 12, light",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Incline prone Y-raise",
+        "dose": "3 x 8",
+        "equipment": "gym",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Incline dumbbell row",
+        "dose": "3 x 10",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Push-up plus",
+        "dose": "3 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Face Pull & Prone Reach",
+        "dose": "3 x 12 + 8",
+        "cue": "Light, stop below the pinch",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 227
+      },
+      {
+        "name": "Overhead Wall Dribble Cuff",
+        "dose": "2-3 rounds each arm",
+        "cue": "Dribble only to start",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 344
+      },
+      {
+        "name": "Landmine Press to Chest Row",
+        "dose": "3 x 8 each side",
+        "cue": "Press only to the point before the pinch",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 351
+      },
+      {
+        "name": "Single-Arm Press to Rotation Row",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 357
+      }
+    ]
+  }
+]

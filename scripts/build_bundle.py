@@ -47,19 +47,22 @@ BUILD = ROOT / "build"
 #
 # V1 is the legacy key set the released app already hashes. V2 adds the redirect
 # table and programs so a change that touches only them also bumps the version.
-# V3 adds day_workouts (single-day templates). compute_version() takes the key
-# set as a parameter; the build output uses V3. Keys that are not present in a
-# bundle are ignored, so the same function works for legacy-shaped bundles too.
+# V3 adds day_workouts (single-day templates). V4 adds care: a single top-level
+# object containing the body areas and their cards, whose array order is authored
+# coaching order and must never be sorted. compute_version() takes the key set as
+# a parameter; the build output uses V4. Keys that are not present in a bundle are
+# ignored, so the same function works for legacy-shaped bundles too.
 #
-# Old installed apps only accept V1/V2 hashes. A V3 bundle will therefore fail
+# Old installed apps only accept V1/V2/V3 hashes. A V4 bundle will therefore fail
 # their integrity check and they will fall back to their cached/embedded bundle
-# (keep working, but will not receive day_workouts updates until the app is
-# updated). They do not crash and do not lose local data.
+# (keep working, but will not receive care updates until the app is updated). They
+# do not crash and do not lose local data.
 KEYS_V1 = ("complexes", "circuits", "conditioning", "concepts")
 KEYS_V2 = KEYS_V1 + ("complex_redirects", "programs")
 KEYS_V3 = KEYS_V2 + ("day_workouts",)
+KEYS_V4 = KEYS_V3 + ("care",)
 KINDS = ("complexes", "circuits", "conditioning", "concepts", "programs", "day_workouts")  # build output
-VERSION_KEYS = KEYS_V3
+VERSION_KEYS = KEYS_V4
 
 # The copy of the bundle that ships inside the APK, as a MAUI raw asset.
 #
@@ -93,6 +96,37 @@ def source_paths():
         ("programs", [ROOT / "data/programs.jsonl"]),
         ("day_workouts", [ROOT / "data/day_workouts.jsonl"]),
     ]
+
+
+def load_care():
+    """Load Care body areas and their cards, preserving authored array order.
+
+    Areas are ordered by display_order; cards are grouped by area in that same
+    area order and then by their own display_order. Arrays inside a card are
+    copied untouched - their order is the coaching sequence.
+    """
+    areas_path = ROOT / "data/care/body_areas.jsonl"
+    cards_dir = ROOT / "data/care/cards"
+    if not areas_path.exists() or not cards_dir.is_dir():
+        return {"body_areas": [], "cards": []}
+
+    areas = []
+    for line in open(areas_path, encoding="utf-8"):
+        if line.strip():
+            areas.append(json.loads(line))
+    # Sorting here is only over the top-level lists; nested card arrays stay
+    # exactly as authored.
+    areas.sort(key=lambda a: a.get("display_order", 0))
+
+    cards = []
+    for area in areas:
+        path = cards_dir / f"{area['area_id']}.json"
+        if not path.exists():
+            continue
+        area_cards = json.loads(path.read_text(encoding="utf-8"))
+        area_cards.sort(key=lambda c: c.get("display_order", 0))
+        cards.extend(area_cards)
+    return {"body_areas": areas, "cards": cards}
 
 
 def is_active(rec):
@@ -296,17 +330,21 @@ def load_active():
         rows.sort(key=lambda r: r.get("id", 0))
         bundle[kind] = rows
         counts[kind] = len(rows)
+    care = load_care()
+    bundle["care"] = care
+    counts["care_body_areas"] = len(care["body_areas"])
+    counts["care_cards"] = len(care["cards"])
     return bundle, counts, excluded, missing
 
 
-def compute_version(bundle, keys=KEYS_V3):
+def compute_version(bundle, keys=KEYS_V4):
     """Content hash of the payload. Deliberately excludes generated_at, so the
     version tracks the DATA and not the clock - otherwise every rebuild would
     produce a new version and the app would re-download for no reason.
 
-    `keys` selects which top-level arrays count as content. The build uses KEYS_V3
+    `keys` selects which top-level values count as content. The build uses KEYS_V4
     (complexes, circuits, conditioning, concepts, complex_redirects, programs,
-    day_workouts) so a content change bumps the version. KEYS_V1/KEYS_V2 are kept
+    day_workouts, care) so a content change bumps the version. KEYS_V1-V3 are kept
     for verification of bundles produced before those key sets.
 
     Only keys PRESENT in the bundle are hashed. The canonical form matches the C#
@@ -322,7 +360,7 @@ def compute_version(bundle, keys=KEYS_V3):
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
-def current_version(keys=KEYS_V3):
+def current_version(keys=KEYS_V4):
     """The version the committed data/ would produce right now."""
     bundle, _, _, _ = load_active()
     if "complex_redirects" not in bundle:
@@ -383,6 +421,7 @@ def build():
         print(f"  ! missing source, skipped: {path}")
 
     ordered = {k: bundle[k] for k in KINDS if k in bundle}
+    ordered["care"] = bundle["care"]
     ordered["complex_redirects"] = complex_redirects
     ordered["version"] = version
     ordered["generated_at"] = generated_at
