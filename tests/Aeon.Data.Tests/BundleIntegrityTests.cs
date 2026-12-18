@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -20,19 +21,43 @@ public class BundleIntegrityTests
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     [Fact]
-    public void ServedVersion_EqualsV3HashOfServedPayload()
+    public void ServedVersion_EqualsV4HashOfServedPayload()
     {
         var bundleBytes = File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "app-bundle.json"));
         using var doc = JsonDocument.Parse(bundleBytes);
         var servedVersion = doc.RootElement.GetProperty("version").GetString();
 
         Assert.False(string.IsNullOrWhiteSpace(servedVersion));
-        var v3 = BundleHasher.ComputeVersion(bundleBytes, BundleHasher.PayloadKeysV3);
-        Assert.Equal(v3, servedVersion);
+        var v4 = BundleHasher.ComputeVersion(bundleBytes, BundleHasher.PayloadKeysV4);
+        Assert.Equal(v4, servedVersion);
+
+        // The same V4 hash is what build/bundle-meta.json publishes to clients.
+        var meta = JsonSerializer.Deserialize<BundleMeta>(
+            File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "bundle-meta.json")), JsonOptions);
+        Assert.NotNull(meta);
+        Assert.Equal(v4, meta!.Version);
     }
 
     [Fact]
-    public void LegacyV1AndV2Versions_AreAccepted()
+    public void PythonAndCSharp_CanonicalizeFixtureIdentically()
+    {
+        // Fixture computed with scripts/build_bundle.py's canonical form:
+        // json.dumps(sort_keys=True, ensure_ascii=False, separators=(",", ":")).
+        // Keys are out of order, arrays are in authored order, empty arrays and
+        // objects, null, non-ASCII (en dash U+2013, degree U+00B0) and integers.
+        const string fixture = "{\"zeta\":1,\"alpha\":{\"b\":true,\"a\":\"en dash – degree °\"},\"care\":{\"cards\":[{\"tag\":\"full\",\"tag2\":\"early\"},{\"tag\":\"early\",\"tag2\":\"full\"}],\"empty_array\":[],\"empty_object\":{},\"nothing\":null,\"n\":42}}";
+        const string expectedCanonical = "{\"alpha\":{\"a\":\"en dash – degree °\",\"b\":true},\"care\":{\"cards\":[{\"tag\":\"full\",\"tag2\":\"early\"},{\"tag\":\"early\",\"tag2\":\"full\"}],\"empty_array\":[],\"empty_object\":{},\"n\":42,\"nothing\":null},\"zeta\":1}";
+        const string expectedHash = "16026352de7cbc15";
+
+        var canonical = BundleHasher.Canonicalize(Encoding.UTF8.GetBytes(fixture));
+        Assert.Equal(expectedCanonical, canonical);
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)))[..16].ToLowerInvariant();
+        Assert.Equal(expectedHash, hash);
+        Assert.Equal(expectedHash, BundleHasher.ComputeVersion(Encoding.UTF8.GetBytes(fixture), new[] { "alpha", "care", "zeta" }));
+    }
+
+    [Fact]
+    public void LegacyV1V2AndV3Versions_AreAccepted()
     {
         var node = JsonNode.Parse(File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "app-bundle.json")))!.AsObject();
         var v1 = BundleHasher.ComputeVersion(Serialize(node), BundleHasher.PayloadKeysV1);
@@ -45,6 +70,12 @@ public class BundleIntegrityTests
         node2["version"] = v2;
         var bytesV2 = Serialize(node2);
         Assert.True(BundleHasher.MatchesServedVersion(bytesV2, v2));
+
+        var node3 = JsonNode.Parse(File.ReadAllBytes(Path.Combine(RepoRoot(), "build", "app-bundle.json")))!.AsObject();
+        var v3 = BundleHasher.ComputeVersion(Serialize(node3), BundleHasher.PayloadKeysV3);
+        node3["version"] = v3;
+        var bytesV3 = Serialize(node3);
+        Assert.True(BundleHasher.MatchesServedVersion(bytesV3, v3));
     }
 
     [Fact]

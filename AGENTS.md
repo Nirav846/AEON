@@ -61,6 +61,7 @@ existing pattern that already fits — reuse it rather than duplicating.
   one per sport, and `schema/program.schema.json` is their contract. See
   "Programs" below.
 - `data/day_workouts.jsonl` — single-day workout templates (approved). Each record is one day: name, muscle_group, blocks with exercises (name, rx, optional rest/note). Contract: `schema/day_workout.schema.json`. Validated by `scripts/validate.py` (unique ids/names). Included in `build/app-bundle.json` as `day_workouts` and in the version hash (V3 key set); see bundle/version section below.
+- `data/care/body_areas.jsonl` — the Care body areas. `data/care/cards/<area_id>.json` — the cards for each area, one file per area (`[]` when empty). Contracts: `schema/care/body_area.schema.json` and `schema/care/care_card.schema.json`. Included in the bundle as top-level `care` (`body_areas`, `cards`) and in the version hash (V4 key set).
 - `scripts/validate.py` — run this before showing the coach anything.
 - `scripts/annotate.py` — edits ONLY the `goals` array on an existing
   approved complex, in place. Preview by default, writes only with
@@ -308,6 +309,22 @@ The app has a read-only Programs tab (grouped list, program page, day page). "Co
 - When a swap is bodyweight, the swap text says `Bodyweight ...`.
 - Equipment details that are not equipment tags go in `how_to_perform`.
 - Conditioning for Bodybuilding is general-population cardio (modalities Treadmill, S-Bike, Elliptical, SkiErg & Row); targets use a heart-rate zone, RPE, grade and speed, or pace; equipment and setup details go in `how_to`.
+
+## Care — gym-floor lookup, not a clinical protocol
+
+Care is a fast gym-floor exercise lookup. It is not diagnosis, rehab protocols,
+or a pass/fail assessment: no pain scores, thresholds or timelines belong in a
+card. The `early` / `build` / `full` tags describe list order only, not a phase
+or a clearance decision.
+
+Array order inside a care card is meaningful — it is the coaching sequence.
+Never sort those arrays in the data, the bundle, or the app.
+
+Validation (`scripts/validate.py --require-jsonschema`) checks both care
+schemas, one cards file per area with no orphans, matching `area_id`, unique
+ids/display orders within each area, a gym and a no-equip item in every
+non-empty stability/strength list, and complex links that are approved (or
+superseded with a current redirect). See `data/care/` for the live cards.
 
 ## The three design filters (apply to every new complex)
 

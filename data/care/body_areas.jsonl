@@ -1,0 +1,8 @@
+{"area_id": "area_neck", "name": "Neck", "display_order": 1}
+{"area_id": "area_shoulder", "name": "Shoulder", "display_order": 2}
+{"area_id": "area_elbow_wrist", "name": "Elbow & Wrist", "display_order": 3}
+{"area_id": "area_low_back", "name": "Low Back", "display_order": 4}
+{"area_id": "area_hip_groin", "name": "Hip & Groin", "display_order": 5}
+{"area_id": "area_thigh", "name": "Hamstring & Thigh", "display_order": 6}
+{"area_id": "area_knee", "name": "Knee", "display_order": 7}
+{"area_id": "area_ankle_foot", "name": "Ankle & Foot", "display_order": 8}

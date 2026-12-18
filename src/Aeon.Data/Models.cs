@@ -155,6 +155,65 @@ public sealed record DayWorkoutExercise
     [JsonPropertyName("note")] public string? Note { get; init; }
 }
 
+/// <summary>One Care body area. Areas are shown in display_order; the app never
+/// reorders the cards or the arrays within them.</summary>
+public sealed record CareBodyArea
+{
+    [JsonPropertyName("area_id")] public string AreaId { get; init; } = "";
+    [JsonPropertyName("name")] public string Name { get; init; } = "";
+    [JsonPropertyName("display_order")] public int DisplayOrder { get; init; }
+}
+
+/// <summary>One exercise row inside a Care card. Optional fields are nullable
+/// because the care_card schema makes cue, equipment, tag and complex_id optional.</summary>
+public sealed record CareItem
+{
+    [JsonPropertyName("name")] public string Name { get; init; } = "";
+    [JsonPropertyName("dose")] public string Dose { get; init; } = "";
+    [JsonPropertyName("cue")] public string? Cue { get; init; }
+    [JsonPropertyName("equipment")] public string? Equipment { get; init; }
+    [JsonPropertyName("tag")] public string? Tag { get; init; }
+    [JsonPropertyName("complex_id")] public int? ComplexId { get; init; }
+}
+
+/// <summary>A "when X, do Y" fallback on a Care card.</summary>
+public sealed record CareSwap
+{
+    [JsonPropertyName("when")] public string When { get; init; } = "";
+    [JsonPropertyName("swap_to")] public string SwapTo { get; init; } = "";
+}
+
+/// <summary>A gym-floor lookup card. Arrays are authored coaching order and are
+/// never sorted; tags early/build/full describe list order only.</summary>
+public sealed record CareCard
+{
+    [JsonPropertyName("card_id")] public string CardId { get; init; } = "";
+    [JsonPropertyName("area_id")] public string AreaId { get; init; } = "";
+    [JsonPropertyName("display_order")] public int DisplayOrder { get; init; }
+    [JsonPropertyName("title")] public string Title { get; init; } = "";
+    [JsonPropertyName("summary")] public string Summary { get; init; } = "";
+    [JsonPropertyName("keywords")] public List<string> Keywords { get; init; } = new();
+    [JsonPropertyName("back_off")] public CareBackOff? BackOff { get; init; }
+    [JsonPropertyName("checks")] public List<string> Checks { get; init; } = new();
+    [JsonPropertyName("swaps")] public List<CareSwap> Swaps { get; init; } = new();
+    [JsonPropertyName("mobility")] public List<CareItem> Mobility { get; init; } = new();
+    [JsonPropertyName("stability")] public List<CareItem> Stability { get; init; } = new();
+    [JsonPropertyName("strength")] public List<CareItem> Strength { get; init; } = new();
+}
+
+public sealed record CareBackOff
+{
+    [JsonPropertyName("refer_if")] public List<string> ReferIf { get; init; } = new();
+    [JsonPropertyName("note")] public string Note { get; init; } = "";
+}
+
+/// <summary>The top-level "care" object in the V4 bundle.</summary>
+public sealed record CareBundle
+{
+    [JsonPropertyName("body_areas")] public List<CareBodyArea> BodyAreas { get; init; } = new();
+    [JsonPropertyName("cards")] public List<CareCard> Cards { get; init; } = new();
+}
+
 /// <summary>The data arrays plus the build metadata, as written to
 /// build/app-bundle.json by scripts/build_bundle.py.</summary>
 public sealed record Bundle
@@ -168,13 +227,15 @@ public sealed record Bundle
     [JsonPropertyName("programs")] public List<Program> Programs { get; init; } = new();
     // Single-day templates. Absent on older bundles => default empty list.
     [JsonPropertyName("day_workouts")] public List<DayWorkout> DayWorkouts { get; init; } = new();
+    // Absent on pre-V4 bundles; default empty so callers never see null.
+    [JsonPropertyName("care")] public CareBundle Care { get; init; } = new();
     [JsonPropertyName("complex_redirects")] public Dictionary<string, int>? ComplexRedirects { get; init; }
     [JsonPropertyName("version")] public string Version { get; init; } = "";
     [JsonPropertyName("generated_at")] public DateTimeOffset GeneratedAt { get; init; }
 
     [JsonIgnore]
     public int TotalRecords =>
-        Complexes.Count + Circuits.Count + Conditioning.Count + Concepts.Count;
+        Complexes.Count + Circuits.Count + Conditioning.Count + Concepts.Count + Care.Cards.Count;
 }
 
 /// <summary>build/bundle-meta.json - the tiny manifest the app polls first.</summary>

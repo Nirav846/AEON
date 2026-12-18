@@ -411,12 +411,12 @@ public sealed class ThemeLintTests
         Assert.NotEmpty(csFiles);
 
         // Images have no theme-aware Color/Brush equivalent, so BindThemeImage is
-        // allow-listed for the one property that needs it: the toolbar search icon.
-        // Anything else (a non-image property, or an image property on a different
-        // control) is a mistake, not an extension point.
+        // allow-listed only for image-source properties on toolbar items and shell tabs.
+        // Anything else is a mistake, not an extension point.
         var allowedProperties = new HashSet<string>(StringComparer.Ordinal)
         {
             "ToolbarItem.IconImageSourceProperty",
+            "ShellContent.IconProperty",
         };
 
         var violations = new List<string>();
@@ -444,6 +444,49 @@ public sealed class ThemeLintTests
         }
 
         Assert.True(violations.Count == 0, "Theme image binding property violations:\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ShellTabIcons_HaveLightDarkPairAndAreThemeBound()
+    {
+        var root = FindRepoRoot();
+        var shellPath = Path.Combine(root, "src", "Aeon.App", "AppShell.xaml");
+        var codePath = Path.Combine(root, "src", "Aeon.App", "AppShell.xaml.cs");
+        var imagesDir = Path.Combine(root, "src", "Aeon.App", "Resources", "Images");
+        var shell = File.ReadAllText(shellPath);
+        var code = File.ReadAllText(codePath);
+
+        var tabIconRegex = new Regex(@"\bIcon\s*=\s*""(?<file>[^""]+)""", RegexOptions.Compiled);
+        var icons = tabIconRegex.Matches(shell).Select(m => m.Groups["file"].Value).ToList();
+        Assert.NotEmpty(icons);
+
+        var violations = new List<string>();
+        foreach (var light in icons)
+        {
+            if (!light.EndsWith("_light.png", StringComparison.Ordinal))
+            {
+                violations.Add("tab icon '" + light + "' must be a *_light.png resource");
+                continue;
+            }
+            var dark = light.Replace("_light.png", "_dark.png", StringComparison.Ordinal);
+            // MAUI stores SVG sources in Resources/Images and serves them by .png name.
+            var darkSource = Path.ChangeExtension(dark, ".svg");
+            if (!File.Exists(Path.Combine(imagesDir, darkSource)))
+            {
+                violations.Add("missing dark tab icon source '" + darkSource + "'");
+            }
+            if (!code.Contains("\"" + light + "\"", StringComparison.Ordinal) ||
+                !code.Contains("\"" + dark + "\"", StringComparison.Ordinal))
+            {
+                violations.Add("tab icon pair '" + light + "' / '" + dark + "' is not theme-bound in AppShell.xaml.cs");
+            }
+        }
+        if (icons.Count > 0 && !code.Contains("ShellContent.IconProperty", StringComparison.Ordinal))
+        {
+            violations.Add("AppShell.xaml.cs must bind ShellContent.IconProperty");
+        }
+
+        Assert.True(violations.Count == 0, "Shell tab icon theme violations:\n" + string.Join("\n", violations));
     }
 
     private static HashSet<string> LoadGlobalResourceKeys(string appRoot)

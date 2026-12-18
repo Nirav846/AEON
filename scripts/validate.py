@@ -644,6 +644,9 @@ def check_embedded_freshness():
 PROGRAMS_INBOX = "programs.jsonl"
 PROGRAMS_FILE = ROOT / "data" / "programs.jsonl"
 DAY_WORKOUTS_FILE = ROOT / "data" / "day_workouts.jsonl"
+CARE_DIR = ROOT / "data" / "care"
+CARE_CARDS_DIR = CARE_DIR / "cards"
+CARE_AREAS_FILE = CARE_DIR / "body_areas.jsonl"
 
 
 def is_programs_path(p):
@@ -719,7 +722,9 @@ def program_context():
 
     return {
         "complexes": approved_complexes,
-        "other_complexes": all_complexes,
+        "approved_complexes": approved_complexes,
+        "all_complexes": all_complexes,
+        "all_complexes": all_complexes,
         "conditioning": approved_conditioning,
         "roles": roles,
         "redirects": redirects,
@@ -903,6 +908,135 @@ def check_day_workout_record(path, line_no, r, schema):
                     yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} {field} has leading or trailing spaces")
 
 
+def check_care_card(path, line_no, card, card_schema, area_ids, approved_complexes, redirects, all_complexes):
+    """Validate one Care card, including its links into the complex database.
+
+    Array order is coaching order and is deliberately never checked for sorting.
+    Complex links are allowed when the id is approved, or when it is superseded
+    with a redirect; the redirect is reported as a warning with the current id.
+    """
+    check_schema_conformance(path, line_no, card, "care_card", card_schema)
+
+    area_id = card.get("area_id")
+    if area_id not in area_ids:
+        yield_error(path, line_no, f"[{card.get('card_id')}] area_id '{area_id}' has no body area record")
+
+    for section in ("stability", "strength"):
+        items = card.get(section)
+        if not isinstance(items, list) or not items:
+            continue
+        equipment = {i.get("equipment") for i in items if isinstance(i, dict)}
+        # Mobility items may be bodyweight-only; stability and strength lists
+        # must offer a route on the gym floor and one with no equipment.
+        if not {"gym", "no_equip"} <= equipment:
+            yield_error(path, line_no,
+                        f"[{card.get('card_id')}] {section} needs at least one gym and one no_equip item")
+
+    for section in ("mobility", "stability", "strength"):
+        items = card.get(section)
+        if not isinstance(items, list):
+            continue
+        for pos, item in enumerate(items, 1):
+            if not isinstance(item, dict) or "complex_id" not in item:
+                continue
+            cid = item["complex_id"]
+            label = f"[{card.get('card_id')}] {section}[{pos}] '{item.get('name')}'"
+            where = f"{label} complex_id {cid}"
+            if cid in approved_complexes:
+                current = approved_complexes[cid]
+            elif str(cid) in redirects:
+                target = redirects[str(cid)]
+                yield_warning(path, line_no,
+                              f"{where} is superseded; current id is {target}")
+                current = approved_complexes.get(target)
+            else:
+                old = all_complexes.get(cid)
+                detail = f" (status '{old.get('status')}')" if old else ""
+                yield_error(path, line_no, f"{where} is not an approved complex{detail}")
+                continue
+            if current is not None and item.get("name") != current.get("name"):
+                yield_warning(path, line_no,
+                              f"{label} name differs from complex '{current.get('name')}'")
+
+
+def check_care(area_schema, card_schema, ctx):
+    """Validate the Care data directory: both schemas, file/record identity,
+    uniqueness within each area, and complex links. Order is never sorted."""
+    if not CARE_AREAS_FILE.exists() or not CARE_CARDS_DIR.is_dir():
+        return
+
+    areas = []
+    for line_no, r in load_jsonl(CARE_AREAS_FILE):
+        check_schema_conformance(CARE_AREAS_FILE, line_no, r, "body_area", area_schema)
+        areas.append((line_no, r))
+
+    area_ids = {}
+    display_orders = {}
+    area_names = {}
+    for line_no, area in areas:
+        aid = area.get("area_id")
+        if aid in area_ids:
+            yield_error(CARE_AREAS_FILE, line_no, f"duplicate care area_id '{aid}', also at {area_ids[aid]}")
+        area_ids[aid] = line_no
+        order = area.get("display_order")
+        if order in display_orders:
+            yield_error(CARE_AREAS_FILE, line_no,
+                        f"duplicate care display_order {order}, also at {display_orders[order]}")
+        display_orders[order] = line_no
+        key = str(area.get("name", "")).strip().lower()
+        if key in area_names:
+            yield_error(CARE_AREAS_FILE, line_no,
+                        f"duplicate care area name '{area.get('name')}', also at {area_names[key]}")
+        area_names[key] = line_no
+
+    card_paths = sorted(CARE_CARDS_DIR.glob("*.json"))
+    file_by_area = {}
+    for path in card_paths:
+        stem = path.stem
+        if stem not in area_ids:
+            yield_error(str(path), 1, f"orphan care cards file '{path.name}' - no body area '{stem}'")
+            continue
+        if stem in file_by_area:
+            yield_error(str(path), 1, f"duplicate care cards file for area '{stem}'")
+            continue
+        file_by_area[stem] = path
+
+    for aid in area_ids:
+        if aid not in file_by_area:
+            yield_error(str(CARE_CARDS_DIR / f"{aid}.json"), 1,
+                        f"missing care cards file for area '{aid}'")
+
+    seen_card_ids = set()
+    for aid, path in file_by_area.items():
+        try:
+            cards = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            yield_error(str(path), 1, f"could not read care cards ({exc})")
+            continue
+        if not isinstance(cards, list):
+            yield_error(str(path), 1, "care cards file must be an array")
+            continue
+        orders = {}
+        for pos, card in enumerate(cards, 1):
+            if not isinstance(card, dict):
+                yield_error(str(path), pos, "care card must be an object")
+                continue
+            check_care_card(path, pos, card, card_schema, area_ids,
+                            ctx["approved_complexes"], ctx["redirects"], ctx["all_complexes"])
+            if card.get("area_id") != aid:
+                yield_error(str(path), pos,
+                            f"[{card.get('card_id')}] area_id '{card.get('area_id')}' does not match file '{aid}'")
+            cid = card.get("card_id")
+            if cid in seen_card_ids:
+                yield_error(str(path), pos, f"duplicate care card_id '{cid}'")
+            seen_card_ids.add(cid)
+            order = card.get("display_order")
+            if order in orders:
+                yield_error(str(path), pos,
+                            f"[{cid}] duplicate display_order {order}, also at card {orders[order]}")
+            orders[order] = pos
+
+
 def check_day_workout_duplicates(records):
     ids = {}
     names = {}
@@ -1038,6 +1172,9 @@ def main():
         check_program_duplicates(program_records)
 
     # Day workouts: single-day templates (separate record type, own schema/file).
+    care_area_schema = load_schema("care/body_area")
+    care_card_schema = load_schema("care/care_card")
+
     day_schema = load_schema("day_workout")
     explicit_day = [Path(p).resolve() for p in day_only]
     if explicit_day:
@@ -1053,6 +1190,11 @@ def main():
             day_records.append((str(path), line_no, r))
     if day_records:
         check_day_workout_duplicates(day_records)
+
+    if not argv:
+        care_ctx = program_context()
+        care_ctx["approved_complexes"] = care_ctx["complexes"]
+        check_care(care_area_schema, care_card_schema, care_ctx)
 
     if full_repo:
         conditioning_ids = {r["id"] for _, _, r in conditioning_records}

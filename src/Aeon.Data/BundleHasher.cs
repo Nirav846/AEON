@@ -30,9 +30,10 @@ namespace Aeon.Data;
 ///     Including them would make the hash self-referential and unverifiable.
 ///
 /// V2 hashes six keys (complexes, circuits, conditioning, concepts, complex_redirects,
-/// programs) so a change to redirects or programs bumps the version. V1 is the legacy
-/// four-key hash; MatchesServedVersion accepts either so an app built after this change
-/// can verify both old and new bundles.
+/// programs) so a change to redirects or programs bumps the version. V3 adds day_workouts;
+/// V4 adds care (a nested object whose authored array order is preserved). V1 is the
+/// legacy four-key hash; MatchesServedVersion accepts V1-V4 so an app built after this
+/// change can verify both old and new bundles.
 ///
 /// Note on key ordering: Python sorts strings by Unicode code point; .NET's ordinal
 /// comparer orders by UTF-16 code unit. These differ only above the BMP. Every key in
@@ -154,8 +155,11 @@ public static class BundleHasher
     /// <summary>Seven-key payload set (adds day_workouts).</summary>
     public static readonly string[] PayloadKeysV3 = { "complexes", "circuits", "conditioning", "concepts", "complex_redirects", "programs", "day_workouts" };
 
-    /// <summary>Backward-compat name: the current (V3) payload key set.</summary>
-    public static IReadOnlyList<string> PayloadKeys => PayloadKeysV3;
+    /// <summary>Eight-key payload set (adds care). Arrays inside care keep their authored order.</summary>
+    public static readonly string[] PayloadKeysV4 = { "complexes", "circuits", "conditioning", "concepts", "complex_redirects", "programs", "day_workouts", "care" };
+
+    /// <summary>Backward-compat name: the current (V4) payload key set.</summary>
+    public static IReadOnlyList<string> PayloadKeys => PayloadKeysV4;
 
     /// <summary>SHA-256 of the canonical payload for the given key set, first 16 hex chars - matching Python.</summary>
     public static string ComputeVersion(ReadOnlySpan<byte> bundleJson, IReadOnlyList<string> keys)
@@ -165,13 +169,15 @@ public static class BundleHasher
         return Convert.ToHexString(hash)[..16].ToLowerInvariant();
     }
 
-    /// <summary>SHA-256 of the canonical V3 payload, first 16 hex chars - matching Python.</summary>
+    /// <summary>SHA-256 of the canonical V4 payload, first 16 hex chars - matching Python.</summary>
     public static string ComputeVersion(ReadOnlySpan<byte> bundleJson)
-        => ComputeVersion(bundleJson, PayloadKeysV3);
+        => ComputeVersion(bundleJson, PayloadKeysV4);
 
-    /// <summary>Recompute a bundle's version and compare it to the served version.</summary>
+    /// <summary>Recompute a bundle's version and compare it to the served version.
+    /// V1-V3 are accepted for old bundles; V4 is the current care-aware hash.</summary>
     public static bool MatchesServedVersion(ReadOnlySpan<byte> bundleJson, string servedVersion)
-        => ComputeVersion(bundleJson, PayloadKeysV3) == servedVersion
+        => ComputeVersion(bundleJson, PayloadKeysV4) == servedVersion
+           || ComputeVersion(bundleJson, PayloadKeysV3) == servedVersion
            || ComputeVersion(bundleJson, PayloadKeysV2) == servedVersion
            || ComputeVersion(bundleJson, PayloadKeysV1) == servedVersion;
 }

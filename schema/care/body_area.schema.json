@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Care body area",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "area_id",
+    "name",
+    "display_order"
+  ],
+  "properties": {
+    "area_id": {
+      "type": "string",
+      "pattern": "^area_[a-z0-9_]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 30
+    },
+    "display_order": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}
