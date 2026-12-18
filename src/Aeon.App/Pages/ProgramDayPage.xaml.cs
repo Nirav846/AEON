@@ -415,7 +415,7 @@ public partial class ProgramDayPage : ContentPage
 
         {
 
-            await Shell.Current.GoToAsync("//workouts");
+            await WorkoutsPage.OpenAsync(Navigation);
 
         }
 

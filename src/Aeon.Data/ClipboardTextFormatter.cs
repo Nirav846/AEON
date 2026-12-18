@@ -133,20 +133,46 @@ public static class ClipboardTextFormatter
                 var lookup = CareResolver.LookupComplex(bundle, item.ComplexId.Value);
                 name = lookup.Found ? lookup.Name : "no longer available";
             }
-            sb.AppendLine($"{i + 1}. {name} - {item.Dose.Trim()}");
+            var dose = item.Dose.Trim();
+            // "as written" means the complex itself carries the prescription;
+            // repeating it on the copy adds noise, so leave the dose off.
+            sb.AppendLine(string.Equals(dose, "as written", StringComparison.OrdinalIgnoreCase)
+                ? $"{i + 1}. {name}"
+                : $"{i + 1}. {name} - {dose}");
             if (!string.IsNullOrWhiteSpace(item.Cue))
             {
                 sb.AppendLine("   " + item.Cue!.Trim());
             }
             var parts = new List<string>();
-            if (!string.IsNullOrWhiteSpace(item.Tag)) parts.Add(item.Tag!.Trim());
-            if (!string.IsNullOrWhiteSpace(item.Equipment)) parts.Add(item.Equipment!.Trim());
+            var tag = CareTagText(item.Tag);
+            if (tag.Length > 0) parts.Add(tag);
+            var equipment = CareEquipmentText(item.Equipment);
+            if (equipment.Length > 0) parts.Add(equipment);
             if (parts.Count > 0)
             {
-                sb.AppendLine("   [" + string.Join(" · ", parts) + "]");
+                sb.AppendLine("   " + string.Join(", ", parts));
             }
         }
     }
+
+    private static string CareTagText(string? tag)
+        => tag?.Trim().ToLowerInvariant() switch
+        {
+            "dynamic" => "Dynamic",
+            "static" => "Static",
+            "early" => "Early",
+            "build" => "Build",
+            "full" => "Full",
+            _ => tag?.Trim() ?? string.Empty,
+        };
+
+    private static string CareEquipmentText(string? equipment)
+        => equipment?.Trim().ToLowerInvariant() switch
+        {
+            "no_equip" => "no equipment",
+            "gym" => "gym",
+            _ => equipment?.Trim() ?? string.Empty,
+        };
 
     internal static string FormatLine(int number, string? name, string? rx, string? rest, string? note)
     {

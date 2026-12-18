@@ -6,9 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Aeon.App.Pages;
 
-/// <summary>Fourth tab: every workout Nirav has authored on this device, newest
-/// edited first. Nothing here reads the bundle — workouts are local-first; the
-/// bundle only comes in when an entry is resolved for display or export.</summary>
+/// <summary>Every workout Nirav has authored on this device, newest edited
+/// first. Reached from Settings and from the program copy actions, not a tab.
+/// Nothing here reads the bundle — workouts are local-first; the bundle only
+/// comes in when an entry is resolved for display or export.</summary>
 public partial class WorkoutsPage : ContentPage
 {
     private readonly BundleService _bundle;
@@ -22,6 +23,18 @@ public partial class WorkoutsPage : ContentPage
         _store = store;
         _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
+    }
+
+    /// <summary>Push a fresh list onto the caller's navigation stack. Workouts
+    /// no longer have a Shell route, so every entry point uses this path.</summary>
+    internal static async Task OpenAsync(INavigation navigation)
+    {
+        var services = Application.Current?.Handler?.MauiContext?.Services
+            ?? throw new InvalidOperationException("MAUI services are not available");
+        var page = new WorkoutsPage(
+            services.GetRequiredService<BundleService>(),
+            services.GetRequiredService<WorkoutStore>());
+        await navigation.PushAsync(page);
     }
 
     protected override async void OnAppearing()
