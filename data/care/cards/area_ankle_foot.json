@@ -1,1 +1,279 @@
-[]
+[
+  {
+    "card_id": "care_ankle_sprain_return",
+    "area_id": "area_ankle_foot",
+    "display_order": 1,
+    "title": "Ankle Sprain (Stiff or Unsteady After Rehab)",
+    "summary": "Stiff, weak or unsteady ankle after a sprain, once cleared to load it. Rebuild balance, calf strength and control.",
+    "keywords": [
+      "ankle",
+      "sprain",
+      "rolled ankle",
+      "unsteady",
+      "balance",
+      "after physio"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Cannot take weight",
+        "Sharp tenderness over the bone",
+        "Ankle gives way repeatedly",
+        "Numbness or tingling",
+        "Swelling that keeps increasing",
+        "Calf pain or swelling"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Single-leg balance, 30s: compare sides",
+      "Knee-to-wall ankle distance: compare sides",
+      "10 single-leg heel raises: compare sides"
+    ],
+    "swaps": [
+      {
+        "when": "Running hurts",
+        "swap_to": "Bike or incline walk"
+      },
+      {
+        "when": "Cutting or jumping flares it",
+        "swap_to": "Straight-line work first"
+      },
+      {
+        "when": "Lateral drills flare it",
+        "swap_to": "Forward and backward drills first"
+      },
+      {
+        "when": "Uneven ground",
+        "swap_to": "Flat ground until steady"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Ankle circles",
+        "dose": "2 x 10 each way",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Calf stretch, knee straight",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      },
+      {
+        "name": "Calf stretch, knee bent",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Single-leg balance",
+        "dose": "3 x 30s each side",
+        "cue": "Soft knee, eyes forward",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg balance reach",
+        "dose": "3 x 6 each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band ankle turns in and out",
+        "dose": "2 x 12 each way",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Ankle Roll Armor",
+        "dose": "as written",
+        "cue": "Slow and controlled",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 71
+      },
+      {
+        "name": "Distal Foot/Ankle Stiffness",
+        "dose": "as written",
+        "cue": "Low and quiet",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 165
+      }
+    ],
+    "strength": [
+      {
+        "name": "Double-leg heel raise",
+        "dose": "3 x 12",
+        "cue": "3 seconds up, 3 seconds down",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Seated calf raise",
+        "dose": "3 x 10-12",
+        "cue": "Pause at the bottom",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Calf-Achilles Reach Armor",
+        "dose": "as written",
+        "cue": "Start low",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 126
+      },
+      {
+        "name": "Calf Raise to Ankle Turns",
+        "dose": "as written",
+        "cue": "Light load first",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 356
+      },
+      {
+        "name": "Calf Load & Pogo",
+        "dose": "as written",
+        "cue": "Once single-leg hops feel easy",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 229
+      }
+    ]
+  },
+  {
+    "card_id": "care_achilles_calf_ache",
+    "area_id": "area_ankle_foot",
+    "display_order": 2,
+    "title": "Achilles or Calf Ache (Running, Jumping)",
+    "summary": "Tight or achy calf or Achilles with running, jumping or the first steps in the morning. Load slowly, then add spring.",
+    "keywords": [
+      "achilles",
+      "calf",
+      "tight calf",
+      "heel",
+      "running",
+      "jumping",
+      "tendon"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Sudden pop or sharp pain in the calf or heel",
+        "Cannot rise on the toes",
+        "Calf swelling, redness or heat",
+        "Pain at rest or at night",
+        "Lump or gap in the tendon"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "10 single-leg heel raises: compare sides",
+      "Knee-to-wall ankle distance: compare sides",
+      "20 small hops in place: note the side that aches"
+    ],
+    "swaps": [
+      {
+        "when": "Running flares it",
+        "swap_to": "Bike or incline walk"
+      },
+      {
+        "when": "Jumping flares it",
+        "swap_to": "Bike or sled push"
+      },
+      {
+        "when": "Hills and stairs flare it",
+        "swap_to": "Flat walking"
+      },
+      {
+        "when": "Sprints",
+        "swap_to": "Tempo runs at 70%"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Ankle rocks",
+        "dose": "2 x 10 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Calf stretch, knee straight",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      },
+      {
+        "name": "Calf stretch, knee bent",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Single-leg balance",
+        "dose": "3 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band ankle turns in and out",
+        "dose": "2 x 12 each way",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Distal Foot/Ankle Stiffness",
+        "dose": "as written",
+        "cue": "Low and quiet",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 165
+      }
+    ],
+    "strength": [
+      {
+        "name": "Isometric heel raise hold",
+        "dose": "5 x 30s",
+        "cue": "Hold at the top, even weight",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Seated calf raise",
+        "dose": "3 x 10-12",
+        "cue": "Slow, 3 seconds down",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Slow heel raise",
+        "dose": "3 x 10",
+        "cue": "3 seconds up, 3 seconds down",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Romanian Deadlift to Eccentric Calf",
+        "dose": "as written",
+        "cue": "Slow lowering on the calf part",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 350
+      },
+      {
+        "name": "Calf-Achilles Reach Armor",
+        "dose": "as written",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 126
+      },
+      {
+        "name": "Calf Load & Pogo",
+        "dose": "as written",
+        "cue": "Only when slow raises feel easy",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 229
+      }
+    ]
+  }
+]

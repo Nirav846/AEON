@@ -1,1 +1,170 @@
-[]
+[
+  {
+    "card_id": "care_low_back_stiff",
+    "area_id": "area_low_back",
+    "display_order": 1,
+    "title": "Low Back Stiffness / Tightness (Lifting, Sitting)",
+    "summary": "Stiff or tight lower back from lifting, long sitting or training load. Keep moving, shift the load, build trunk control.",
+    "keywords": [
+      "low back",
+      "lower back",
+      "stiff",
+      "tight",
+      "lifting",
+      "sitting",
+      "back pain",
+      "lumbar"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Numbness or weakness in a leg",
+        "Loss of bladder or bowel control",
+        "Constant pain at rest or at night",
+        "After a fall or impact",
+        "Fever",
+        "Pain spreading steadily down the leg"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Hip hinge to a wall: note where the back takes over",
+      "30s side plank: compare sides",
+      "Standing forward reach: note the stiffest range"
+    ],
+    "swaps": [
+      {
+        "when": "Deadlifts flare it",
+        "swap_to": "Trap-bar from blocks or hip thrust"
+      },
+      {
+        "when": "Heavy squats flare it",
+        "swap_to": "Goblet squat or leg press"
+      },
+      {
+        "when": "Sit-ups and crunches flare it",
+        "swap_to": "Dead bug or plank"
+      },
+      {
+        "when": "Running flares it",
+        "swap_to": "Bike or walk"
+      },
+      {
+        "when": "Rotation power flares it",
+        "swap_to": "Anti-rotation work"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Cat-cow",
+        "dose": "2 x 10",
+        "tag": "dynamic"
+      },
+      {
+        "name": "90/90 hip rotations",
+        "dose": "2 x 6 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Half-kneeling hip flexor stretch",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      },
+      {
+        "name": "Child's pose",
+        "dose": "2 x 30s",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Bird dog",
+        "dose": "3 x 6 each side",
+        "cue": "Back still, move slowly",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Dead bug",
+        "dose": "3 x 8 each side",
+        "cue": "Back flat to the floor",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Side Plank Reach-Through",
+        "dose": "as written",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 230
+      },
+      {
+        "name": "Pallof Press to Dead Bug",
+        "dose": "as written",
+        "cue": "Light cable",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 271
+      },
+      {
+        "name": "Bird Dog to Dead Bug Pair",
+        "dose": "as written",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 322
+      }
+    ],
+    "strength": [
+      {
+        "name": "Glute bridge",
+        "dose": "3 x 12",
+        "cue": "Ribs down",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Hip hinge to a dowel or wall",
+        "dose": "3 x 10",
+        "cue": "Back flat",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Cable pull-through",
+        "dose": "3 x 12",
+        "cue": "Light, hips back",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Dumbbell Romanian Deadlift to Back Extension Pair",
+        "dose": "as written",
+        "cue": "Small range first",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 319
+      },
+      {
+        "name": "Back Extension to Superman Hold",
+        "dose": "as written",
+        "cue": "Gentle range",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 303
+      },
+      {
+        "name": "Suitcase Carry to Side Plank",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 287
+      },
+      {
+        "name": "Single-Leg Axial Brace & Carry",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 207
+      }
+    ]
+  }
+]

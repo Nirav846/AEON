@@ -1,1 +1,135 @@
-[]
+[
+  {
+    "card_id": "care_groin_adductor",
+    "area_id": "area_hip_groin",
+    "display_order": 1,
+    "title": "Groin / Inner Thigh (Tight or Strained, After Clearance)",
+    "summary": "Tight or sore inner thigh, or one returning from a strain once cleared. Strengthen the adductors, then add speed and change of direction.",
+    "keywords": [
+      "groin",
+      "adductor",
+      "inner thigh",
+      "strain",
+      "sideways",
+      "cutting",
+      "lunge"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Sudden sharp pain or a pop",
+        "Bruising",
+        "Deep pain in the hip joint with clicking or locking",
+        "Lump or swelling in the groin",
+        "Pain at rest or at night",
+        "Fever"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Ball squeeze between knees, 5s: note pain",
+      "Cossack squat depth: compare sides",
+      "Side-lying leg lift hold: compare sides"
+    ],
+    "swaps": [
+      {
+        "when": "Wide-stance squats flare it",
+        "swap_to": "Narrower stance"
+      },
+      {
+        "when": "Lateral lunges flare it",
+        "swap_to": "Forward lunges"
+      },
+      {
+        "when": "Cutting flares it",
+        "swap_to": "Straight-line running"
+      },
+      {
+        "when": "Kicking",
+        "swap_to": "Avoid until comfortable"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Adductor rock-backs",
+        "dose": "2 x 10",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Lateral lunge reach, short range",
+        "dose": "2 x 6 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Butterfly stretch",
+        "dose": "2 x 30s",
+        "tag": "static"
+      },
+      {
+        "name": "Half-kneeling adductor stretch",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Ball squeeze hold",
+        "dose": "5 x 10s",
+        "cue": "Gentle at first",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Groin Resilience",
+        "dose": "as written",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 204
+      },
+      {
+        "name": "Lateral Lunge to Pallof Brace",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 211
+      }
+    ],
+    "strength": [
+      {
+        "name": "Side-lying adduction lift",
+        "dose": "3 x 10 each side",
+        "cue": "2 seconds at the top",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Adductor machine",
+        "dose": "3 x 10",
+        "cue": "Light, slow",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Copenhagen to Skater Stick",
+        "dose": "as written",
+        "cue": "Plank only",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 345
+      },
+      {
+        "name": "Adductor Machine to Cossack Squat",
+        "dose": "as written",
+        "cue": "Machine part first",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 301
+      }
+    ]
+  }
+]

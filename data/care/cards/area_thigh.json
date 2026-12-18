@@ -1,1 +1,135 @@
-[]
+[
+  {
+    "card_id": "care_hamstring_niggle",
+    "area_id": "area_thigh",
+    "display_order": 1,
+    "title": "Hamstring (Tight or Niggly, After Clearance)",
+    "summary": "Tight or niggly hamstring, or one returning from a strain once cleared to load it. Build strength, then speed.",
+    "keywords": [
+      "hamstring",
+      "tight hamstring",
+      "strain",
+      "pulled",
+      "sprint",
+      "back of thigh"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Sudden sharp pain or a pop",
+        "Bruising",
+        "Cannot walk normally",
+        "Swelling",
+        "Numbness or pain running down the leg"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Lying knee extension: compare sides",
+      "Single-leg bridge hold, 30s: compare sides",
+      "5 slider curls: note the weaker side"
+    ],
+    "swaps": [
+      {
+        "when": "Sprinting flares it",
+        "swap_to": "Tempo runs or bike"
+      },
+      {
+        "when": "Heavy deadlifts flare it",
+        "swap_to": "Hip thrust or back extension"
+      },
+      {
+        "when": "Nordic curls",
+        "swap_to": "Bridge or slider curls"
+      },
+      {
+        "when": "Deep stretching",
+        "swap_to": "Gentle range, no bouncing"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Leg swings",
+        "dose": "2 x 10 each leg",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Walking knee hug",
+        "dose": "2 x 8 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Lying hamstring stretch with strap",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Single-leg glute bridge hold",
+        "dose": "3 x 20-30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg hip hinge reach",
+        "dose": "3 x 6 each side",
+        "cue": "Back flat",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Double-leg glute bridge",
+        "dose": "3 x 12",
+        "cue": "3 seconds at the top",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Prone band leg curl hold",
+        "dose": "4 x 20s",
+        "cue": "Knee at 90 degrees",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Slider Hamstring Bridge",
+        "dose": "as written",
+        "cue": "Start with short range",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 241
+      },
+      {
+        "name": "Eccentric Hamstring",
+        "dose": "as written",
+        "cue": "Start with 2 reps",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 106
+      },
+      {
+        "name": "Deep-Lunge Hamstring Eccentric",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 182
+      },
+      {
+        "name": "Hamstring Sprint Armor",
+        "dose": "as written",
+        "cue": "Last stage before sprinting",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 147
+      }
+    ]
+  }
+]

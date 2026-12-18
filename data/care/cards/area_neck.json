@@ -1,1 +1,171 @@
-[]
+[
+  {
+    "card_id": "care_neck_stiffness",
+    "area_id": "area_neck",
+    "display_order": 1,
+    "title": "Neck & Upper Trap Stiffness",
+    "summary": "Tightness across the neck, upper traps or base of skull after sitting, serving or heavy pulling. Open the upper back and calm upper-trap guarding.",
+    "keywords": [
+      "neck",
+      "upper trap",
+      "stiff neck",
+      "upper back",
+      "thoracic",
+      "posture",
+      "traps"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Pain, numbness or tingling radiating into the shoulder, arm or fingers",
+        "Weakness in the arm or hand grip",
+        "Dizziness, visual changes or severe headache",
+        "Pain after a fall, collision or whiplash impact",
+        "Constant night pain or fever with a stiff neck"
+      ],
+      "note": "Train to mild discomfort that eases as you warm up and settles by the next day. Back off and get assessed if symptoms spread down the arm."
+    },
+    "checks": [
+      "Seated chin-to-chest and gentle look up: note tightness or catching",
+      "Seated neck turn left and right: compare range on each side",
+      "Quadruped thoracic rotation: check if mid-back stiffness limits turning"
+    ],
+    "swaps": [
+      {
+        "when": "Heavy shrugs or upright rows tighten the neck",
+        "swap_to": "Chest-supported rows or neutral-grip cable rows"
+      },
+      {
+        "when": "Overhead pressing causes shrugging",
+        "swap_to": "Landmine press or incline dumbbell press"
+      },
+      {
+        "when": "Back squat bar irritates upper traps",
+        "swap_to": "Goblet squat, front squat or belt/leg press"
+      },
+      {
+        "when": "Sit-ups strain the front of the neck",
+        "swap_to": "Dead bugs, Pallof press or planks"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Seated chin tuck",
+        "dose": "2 x 10 (3s hold)",
+        "cue": "Glide chin gently straight back, lengthen back of neck without tilting",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Open-book thoracic rotation",
+        "dose": "2 x 6 each side",
+        "cue": "Keep top knee pinned down so twist comes from the upper back",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Kneeling bench thoracic extension",
+        "dose": "2 x 8-10",
+        "cue": "Rest elbows on bench and sink chest gently while breathing out",
+        "equipment": "gym",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Thoracic foam roll extension",
+        "dose": "2 x 8 reps",
+        "cue": "Support head with hands and extend gently over the mid-back only",
+        "equipment": "gym",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Upper trapezius and levator stretch",
+        "dose": "2 x 30s each side",
+        "cue": "Drop opposite shoulder gently; light stretch only, never force",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Four-way gentle cervical isometrics",
+        "dose": "3 x 10s each direction",
+        "cue": "Light palm resistance front, back and sides; head stays still",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Wall slide with foam roller",
+        "dose": "2 x 10",
+        "cue": "Press forearms gently into roller and slide up without shrugging",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Standing scapular wall stability circles",
+        "dose": "2 x 10 each way",
+        "cue": "Press hand into wall or ball at chest height, move from shoulder blade",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Bilateral band external rotation",
+        "dose": "3 x 12",
+        "cue": "Keep neck relaxed and elbows pinned to ribs",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Scapular Endurance",
+        "dose": "as written",
+        "cue": "Light, shoulders away from ears",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 131
+      }
+    ],
+    "strength": [
+      {
+        "name": "Prone Y and T floor raises",
+        "dose": "2 x 10 each",
+        "cue": "Forehead resting on towel, lift with mid-back not upper traps",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Seated cable low row",
+        "dose": "3 x 10-12",
+        "cue": "Pull toward lower ribs, keep shoulders down away from ears",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Incline prone Y and T dumbbell raises",
+        "dose": "3 x 8-10",
+        "cue": "Light dumbbells on 30-degree bench, smooth control",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Push-up plus",
+        "dose": "3 x 10",
+        "cue": "Push shoulder blades smoothly around ribs at the top, keep chin tucked",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Neck Flexion-Extension Pair",
+        "dose": "as written",
+        "cue": "Light only, no end range",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 316
+      },
+      {
+        "name": "Single-arm standing cable or band pulldown",
+        "dose": "3 x 10 each side",
+        "cue": "Lead with elbow toward hip while keeping neck long",
+        "equipment": "gym",
+        "tag": "full"
+      }
+    ]
+  }
+]
