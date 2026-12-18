@@ -130,5 +130,274 @@
         "complex_id": 235
       }
     ]
+  },
+  {
+    "card_id": "care_elbow_inner_ache",
+    "area_id": "area_elbow_wrist",
+    "display_order": 2,
+    "title": "Elbow (Inner Elbow Ache)",
+    "summary": "Ache on the inside of the elbow with gripping, throwing or pulling. Load the forearm flexors gently, then rebuild grip.",
+    "keywords": [
+      "elbow",
+      "inner elbow",
+      "golfer's elbow",
+      "medial",
+      "grip",
+      "forearm",
+      "throwing"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Elbow locked or cannot straighten",
+        "Swelling after an impact",
+        "Deformity",
+        "Numbness or tingling in the little finger",
+        "Red, hot or feverish joint"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Resisted wrist flexion: note pain",
+      "Grip with the elbow straight and bent: note where it hurts",
+      "Throw or pull-up hang: note when it starts"
+    ],
+    "swaps": [
+      {
+        "when": "Heavy pulling flares it",
+        "swap_to": "Straps and a lighter load"
+      },
+      {
+        "when": "Curls flare it",
+        "swap_to": "Neutral-grip hammer curls"
+      },
+      {
+        "when": "Throwing flares it",
+        "swap_to": "Reduce volume and intensity"
+      },
+      {
+        "when": "Heavy carries",
+        "swap_to": "Shorter distance"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Wrist circles",
+        "dose": "2 x 10 each way",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Forearm pronation and supination, light",
+        "dose": "2 x 10 each way",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Wrist flexor stretch",
+        "dose": "2 x 30s",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Wall-press ER isometric (0 deg)",
+        "dose": "3 x 20-30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Light band external rotation",
+        "dose": "3 x 12",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Scapular wall slides",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Isometric wrist flexion with a dumbbell",
+        "dose": "5 x 30s",
+        "cue": "Forearm supported, palm up",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Isometric wrist flexion against the other hand",
+        "dose": "5 x 30s",
+        "cue": "Palm into the other hand",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Towel wrist curls (palm up)",
+        "dose": "3 x 12",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Forearm Flexor-Extensor Pair",
+        "dose": "as written",
+        "cue": "Light, slow",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 280
+      },
+      {
+        "name": "Wrist and Forearm Prep Primer",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 325
+      },
+      {
+        "name": "Bat Grip Hang",
+        "dose": "as written",
+        "cue": "Stop if the inner elbow flares",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 245
+      }
+    ]
+  },
+  {
+    "card_id": "care_wrist_pushup_pain",
+    "area_id": "area_elbow_wrist",
+    "display_order": 3,
+    "title": "Wrist Pain (Push-Ups, Bench, Racket)",
+    "summary": "Wrist ache when weight-bearing, pressing or racket play. Keep it neutral, build forearm control, then add load.",
+    "keywords": [
+      "wrist",
+      "push-up",
+      "bench",
+      "racket",
+      "weight bearing",
+      "forearm",
+      "grip"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Deformity or swelling after a fall",
+        "Numbness or tingling in thumb or fingers",
+        "Cannot rotate the wrist",
+        "Pain at night",
+        "Red, hot or feverish joint"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Wall push-up position: note the angle where it starts",
+      "Grip strength: compare sides",
+      "Push-up on fists: note the difference"
+    ],
+    "swaps": [
+      {
+        "when": "Push-ups flare it",
+        "swap_to": "Fists or push-up handles"
+      },
+      {
+        "when": "Barbell bench flares it",
+        "swap_to": "Neutral-grip dumbbells"
+      },
+      {
+        "when": "Front rack flares it",
+        "swap_to": "Cross-arm grip or straps"
+      },
+      {
+        "when": "Planks flare it",
+        "swap_to": "Forearm planks"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Wrist circles",
+        "dose": "2 x 10 each way",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Prayer stretch",
+        "dose": "2 x 20s",
+        "tag": "static"
+      },
+      {
+        "name": "Wrist extensor stretch",
+        "dose": "2 x 30s",
+        "tag": "static"
+      },
+      {
+        "name": "Wrist flexor stretch",
+        "dose": "2 x 30s",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Forearm plank",
+        "dose": "3 x 20-30s",
+        "cue": "Shoulders over elbows",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Quadruped rocks, short range",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band wrist rotations",
+        "dose": "2 x 10",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Forearm Anti-Deflection",
+        "dose": "as written",
+        "cue": "Light",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 191
+      }
+    ],
+    "strength": [
+      {
+        "name": "Towel wrist extensions / gentle wring (palm down)",
+        "dose": "3 x 12",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Light dumbbell wrist curls and extensions",
+        "dose": "3 x 12",
+        "cue": "Light, slow",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Wrist and Forearm Prep Primer",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 325
+      },
+      {
+        "name": "Forearm Flexor-Extensor Pair",
+        "dose": "as written",
+        "cue": "Light, slow",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 280
+      },
+      {
+        "name": "Elbow Guard Eccentrics",
+        "dose": "as written",
+        "cue": "Lower for 4 seconds",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 346
+      }
+    ]
   }
 ]

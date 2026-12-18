@@ -151,5 +151,149 @@
         "complex_id": 357
       }
     ]
+  },
+  {
+    "card_id": "care_shoulder_layoff",
+    "area_id": "area_shoulder",
+    "display_order": 2,
+    "title": "Shoulder (Weak or Cranky After Time Off)",
+    "summary": "Shoulder that feels weak or grumpy after time off or a layoff, or once cleared to load it. Rebuild cuff and upper back before heavy pressing.",
+    "keywords": [
+      "shoulder",
+      "weak",
+      "layoff",
+      "after physio",
+      "rotator cuff",
+      "rebuild",
+      "pressing"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Sudden weakness or cannot lift the arm",
+        "Pain at rest or at night",
+        "Shoulder feels like it slipped out",
+        "Numbness or pins and needles down the arm",
+        "Deformity after a fall",
+        "Arm pain with chest pain"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Wall angel: note the side that catches",
+      "Band external rotation, 10 reps: compare sides",
+      "Plank hold, 30s: note any blade winging"
+    ],
+    "swaps": [
+      {
+        "when": "Bench press flares it",
+        "swap_to": "Neutral-grip dumbbell press or floor press"
+      },
+      {
+        "when": "Overhead press flares it",
+        "swap_to": "Landmine press"
+      },
+      {
+        "when": "Strict pull-ups flare it",
+        "swap_to": "Neutral-grip pulldown"
+      },
+      {
+        "when": "Dips",
+        "swap_to": "Skip; cable pressdown"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Thread-the-needle",
+        "dose": "2 x 6 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Open-book thoracic rotation",
+        "dose": "2 x 6 each side",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Doorway chest stretch",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      },
+      {
+        "name": "Lat stretch on a bench",
+        "dose": "2 x 30s each side",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Wall slides",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Scapular push-ups",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band pull-apart",
+        "dose": "3 x 15",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Scap and Cuff Pressing Primer",
+        "dose": "as written",
+        "cue": "Light band",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 260
+      },
+      {
+        "name": "Scapular Endurance",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 131
+      }
+    ],
+    "strength": [
+      {
+        "name": "Incline dumbbell row",
+        "dose": "3 x 10",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Push-up plus",
+        "dose": "3 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Overhead Wall Dribble Cuff",
+        "dose": "as written",
+        "cue": "Dribble only to start",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 344
+      },
+      {
+        "name": "Landmine Press to Chest Row",
+        "dose": "as written",
+        "cue": "Press only to the point before the pinch",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 351
+      },
+      {
+        "name": "Single-Arm Press to Rotation Row",
+        "dose": "as written",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 357
+      }
+    ]
   }
 ]
