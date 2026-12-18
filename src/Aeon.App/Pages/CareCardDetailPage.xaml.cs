@@ -22,6 +22,11 @@ public partial class CareCardDetailPage : ContentPage
     private static string BackOffText(bool expanded)
         => expanded ? "Back off or refer  ▾" : "Back off or refer  ▸";
 
+    private static string CareItemTitle(int number, string name, string dose)
+        => string.Equals(dose.Trim(), "as written", StringComparison.OrdinalIgnoreCase)
+            ? $"{number}. {name}"
+            : $"{number}. {name} — {dose}";
+
     private void OnToggleBackOff(object? sender, EventArgs e)
     {
         _backOffExpanded = !_backOffExpanded;
@@ -168,13 +173,13 @@ public partial class CareCardDetailPage : ContentPage
             var row = new VerticalStackLayout { Spacing = 2 };
             var name = new Label
             {
-                Text = $"{i + 1}. {item.Name} — {item.Dose}",
+                Text = CareItemTitle(i + 1, item.Name, item.Dose),
                 Style = (Style)Application.Current!.Resources["CardTitle"],
             };
             if (item.ComplexId.HasValue)
             {
                 var lookup = CareResolver.LookupComplex(_bundle.Data, item.ComplexId.Value);
-                name.Text = $"{i + 1}. {lookup.Name} — {item.Dose}";
+                name.Text = CareItemTitle(i + 1, lookup.Name, item.Dose);
                 if (lookup.Found)
                 {
                     var captured = item.ComplexId.Value;

@@ -42,42 +42,67 @@ public class CareClipboardTests
             "",
             "MOBILITY",
             "1. Ankle rocks - 2 x 10 each side",
-            "   [dynamic]",
+            "   Dynamic",
             "2. Half-kneeling hip flexor stretch - 2 x 30s each side",
-            "   [static]",
+            "   Static",
             "",
             "STABILITY",
             "1. Single-leg balance reach - 3 x 6 each side",
-            "   [early · no_equip]",
+            "   Early, no equipment",
             "2. Band lateral walks - 3 x 12 steps each way",
-            "   [early · gym]",
+            "   Early, gym",
             "3. Slow step-down - 3 x 8 each side",
             "   3 seconds down",
-            "   [build · no_equip]",
+            "   Build, no equipment",
             "",
             "STRENGTH",
             "1. Spanish squat hold - 5 x 45s",
             "   Band behind the knees, shins upright",
-            "   [early · gym]",
+            "   Early, gym",
             "2. Wall sit - 5 x 30-45s",
             "   Hips about knee height",
-            "   [early · no_equip]",
+            "   Early, no equipment",
             "3. Leg press to 90 degrees - 3 x 8-10",
             "   3 seconds lowering",
-            "   [build · gym]",
+            "   Build, gym",
             "4. Box squat to a chair - 3 x 8-10",
             "   3 seconds lowering, light touch",
-            "   [build · no_equip]",
+            "   Build, no equipment",
             "5. Split Squat to Skater Stick - 3 x 6 each side",
             "   Do the split squat only, skip the bounds",
-            "   [build · gym]",
+            "   Build, gym",
             "6. Copenhagen to Skater Stick - 3 x 15-20s each side",
             "   Plank only",
-            "   [build · gym]",
-            "7. Squat to Jump Contrast - as written",
+            "   Build, gym",
+            "7. Squat to Jump Contrast",
             "   Once box squats feel easy",
-            "   [full · gym]");
+            "   Full, gym");
         Assert.Equal(expected, text.Replace("\r\n", "\n"));
+    }
+
+    [Fact]
+    public void CareCard_AsWrittenDoseIsOmittedAndTagsUseWords()
+    {
+        var card = new CareCard
+        {
+            Title = "Card", Summary = "Summary",
+            Mobility = new List<CareItem>
+            {
+                new() { Name = "Ankle rocks", Dose = "as written", Tag = "dynamic" }
+            },
+            Stability = new List<CareItem>
+            {
+                new() { Name = "Balance reach", Dose = "3 x 6", Tag = "early", Equipment = "no_equip" }
+            }
+        };
+
+        var text = ClipboardTextFormatter.ForCareCard(card, null);
+        Assert.Contains("1. Ankle rocks", text);
+        Assert.DoesNotContain("as written", text);
+        Assert.Contains("   Dynamic", text);
+        Assert.Contains("1. Balance reach - 3 x 6", text);
+        Assert.Contains("   Early, no equipment", text);
+        Assert.DoesNotContain("[early · no_equip]", text);
     }
 
     [Fact]

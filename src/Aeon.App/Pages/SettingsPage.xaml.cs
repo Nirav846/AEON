@@ -62,6 +62,11 @@ public partial class SettingsPage : ContentPage
         Preferences.Default.Set(ThemeChoiceParser.PreferenceKey, ThemeChoiceParser.ToStorageValue(choice));
     }
 
+    private async void OnOpenWorkouts(object? sender, EventArgs e)
+    {
+        await WorkoutsPage.OpenAsync(Navigation);
+    }
+
     private async void OnCheckForUpdates(object? sender, EventArgs e)
     {
         await UpdateService.PromptIfAvailableAsync(this, force: true);

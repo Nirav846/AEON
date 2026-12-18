@@ -213,7 +213,7 @@ public partial class ProgramDetailPage : ContentPage
         var open = await DisplayAlertAsync("Copied", message, "Open Workouts", "Stay");
         if (open)
         {
-            await Shell.Current.GoToAsync("//workouts");
+            await WorkoutsPage.OpenAsync(Navigation);
         }
     }
 

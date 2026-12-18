@@ -29,6 +29,15 @@
 
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
+                    <Label Text="Workouts" Style="{StaticResource CardTitle}" />
+                    <Label Text="Saved workouts are stored on this device."
+                           Style="{StaticResource CardSubtitle}" />
+                    <Button Text="My workouts" Clicked="OnOpenWorkouts" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="10">
                     <Label Text="Backup" Style="{StaticResource CardTitle}" />
                     <Label Text="Auto backup saves workouts and pins to a file you choose."
                            Style="{StaticResource CardSubtitle}" />
