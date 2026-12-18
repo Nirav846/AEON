@@ -27,8 +27,10 @@
                 ContentTemplate="{DataTemplate pages:ProgramsPage}"
                 Route="programs" />
         </Tab>
-        <Tab x:Name="CareTab" Title="Care" IconImageSource="care_light.png">
+        <Tab Title="Care">
             <ShellContent
+                x:Name="CareShellContent"
+                Icon="care_light.png"
                 ContentTemplate="{DataTemplate pages:CarePage}"
                 Route="care" />
         </Tab>

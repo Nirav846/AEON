@@ -416,7 +416,7 @@ public sealed class ThemeLintTests
         var allowedProperties = new HashSet<string>(StringComparer.Ordinal)
         {
             "ToolbarItem.IconImageSourceProperty",
-            "Tab.IconImageSourceProperty",
+            "ShellContent.IconProperty",
         };
 
         var violations = new List<string>();
@@ -456,7 +456,7 @@ public sealed class ThemeLintTests
         var shell = File.ReadAllText(shellPath);
         var code = File.ReadAllText(codePath);
 
-        var tabIconRegex = new Regex(@"IconImageSource\s*=\s*""(?<file>[^""]+)""", RegexOptions.Compiled);
+        var tabIconRegex = new Regex(@"\bIcon\s*=\s*""(?<file>[^""]+)""", RegexOptions.Compiled);
         var icons = tabIconRegex.Matches(shell).Select(m => m.Groups["file"].Value).ToList();
         Assert.NotEmpty(icons);
 
@@ -481,9 +481,9 @@ public sealed class ThemeLintTests
                 violations.Add("tab icon pair '" + light + "' / '" + dark + "' is not theme-bound in AppShell.xaml.cs");
             }
         }
-        if (icons.Count > 0 && !code.Contains("Tab.IconImageSourceProperty", StringComparison.Ordinal))
+        if (icons.Count > 0 && !code.Contains("ShellContent.IconProperty", StringComparison.Ordinal))
         {
-            violations.Add("AppShell.xaml.cs must bind Tab.IconImageSourceProperty");
+            violations.Add("AppShell.xaml.cs must bind ShellContent.IconProperty");
         }
 
         Assert.True(violations.Count == 0, "Shell tab icon theme violations:\n" + string.Join("\n", violations));

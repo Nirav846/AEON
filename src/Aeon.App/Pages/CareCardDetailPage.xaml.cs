@@ -14,7 +14,23 @@ public partial class CareCardDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
     private readonly CareCard _card;
+    private readonly VerticalStackLayout _backOffDetails = new() { Spacing = 4, IsVisible = false };
+    private Button? _backOffToggle;
+    private bool _backOffExpanded;
     private bool _noEquipOnly;
+
+    private static string BackOffText(bool expanded)
+        => expanded ? "Back off or refer  ▾" : "Back off or refer  ▸";
+
+    private void OnToggleBackOff(object? sender, EventArgs e)
+    {
+        _backOffExpanded = !_backOffExpanded;
+        _backOffDetails.IsVisible = _backOffExpanded;
+        if (_backOffToggle is not null)
+        {
+            _backOffToggle.Text = BackOffText(_backOffExpanded);
+        }
+    }
 
     public CareCardDetailPage(BundleService bundle, CareCard card)
     {
@@ -41,32 +57,31 @@ public partial class CareCardDetailPage : ContentPage
             LineBreakMode = LineBreakMode.WordWrap,
         });
 
-        var backOff = new Expander
+        // Collapsed by default. A Button + Stack is used instead of Expander so
+        // the page compiles against the MAUI controls actually referenced here.
+        _backOffToggle = new Button
         {
-            Header = new Label
-            {
-                Text = "Back off or refer",
-                Style = (Style)Application.Current.Resources["CardTitle"],
-            },
-            IsExpanded = false,
+            Text = BackOffText(false),
+            HorizontalOptions = LayoutOptions.Start,
         };
-        var refer = new VerticalStackLayout { Spacing = 4 };
+        _backOffToggle.Clicked += OnToggleBackOff;
+        Body.Add(_backOffToggle);
+        _backOffDetails.Clear();
         foreach (var line in _card.BackOff?.ReferIf ?? new List<string>())
         {
-            refer.Add(new Label { Text = "• " + line, LineBreakMode = LineBreakMode.WordWrap });
+            _backOffDetails.Add(new Label { Text = "• " + line, LineBreakMode = LineBreakMode.WordWrap });
         }
         if (!string.IsNullOrWhiteSpace(_card.BackOff?.Note))
         {
-            var note = new Label
+            _backOffDetails.Add(new Label
             {
                 Text = _card.BackOff!.Note,
                 Style = (Style)Application.Current.Resources["CardSubtitle"],
                 LineBreakMode = LineBreakMode.WordWrap,
-            };
-            refer.Add(note);
+            });
         }
-        backOff.Content = refer;
-        Body.Add(backOff);
+        _backOffDetails.IsVisible = _backOffExpanded;
+        Body.Add(_backOffDetails);
 
         AddList("Swaps", (_card.Swaps ?? new List<CareSwap>()).Select(s => $"{s.When}: {s.SwapTo}"));
         AddList("Checks", _card.Checks ?? new List<string>());
@@ -106,7 +121,7 @@ public partial class CareCardDetailPage : ContentPage
                 Body.RemoveAt(i);
                 continue;
             }
-            if (Body[i] is Border { } border && border.ClassId.StartsWith("care_section_", StringComparison.Ordinal))
+            if (Body[i] is Border { } border && border.ClassId?.StartsWith("care_section_", StringComparison.Ordinal) == true)
             {
                 Body.RemoveAt(i);
             }

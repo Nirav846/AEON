@@ -7,6 +7,6 @@ public partial class AppShell : Shell
 	public AppShell()
 	{
 		InitializeComponent();
-		ThemeBindings.BindThemeImage(CareTab, Tab.IconImageSourceProperty, "care_light.png", "care_dark.png");
+		ThemeBindings.BindThemeImage(CareShellContent, ShellContent.IconProperty, "care_light.png", "care_dark.png");
 	}
 }
