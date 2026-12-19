@@ -23,8 +23,8 @@ previewed and one had never been run at all.
 ## What you are building
 
 A JSONL database of training "complexes" (paired movements, e.g. a brace +
-an explosive expression) across six sports: Cricket, Tennis, Badminton,
-Pickleball, Hyrox, Bodybuilding. More sports will be added later using the same shape.
+an explosive expression) across seven sports: Cricket, Tennis, Badminton,
+Pickleball, Volleyball, Hyrox, Bodybuilding. More sports will be added later using the same shape.
 
 A **pattern** is the sport-neutral biomechanical idea (e.g. "low-stance
 isometric to contralateral sling drive"). A **complex** is one sport/role/

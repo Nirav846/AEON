@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED_FIELDS = ["id", "name", "sport", "role", "category", "focus", "execution", "swap", "equipment", "status"]
-VALID_SPORTS = {"Cricket", "Tennis", "Badminton", "Pickleball", "Hyrox", "Universal", "Bodybuilding"}
+VALID_SPORTS = {"Cricket", "Tennis", "Badminton", "Pickleball", "Volleyball", "Hyrox", "Universal", "Bodybuilding"}
 VALID_ROLES = {"All", "Batsman", "Pacer", "Spinner", "WK"}
 VALID_CATEGORIES = {"Multi", "Primer", "Core", "Knee Dom", "Hip Dom", "Push", "Pull"}
 VALID_STATUSES = {"proposed", "approved", "rejected", "superseded"}
