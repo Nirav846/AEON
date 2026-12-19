@@ -1,101 +1,143 @@
 [
   {
-    "card_id": "care_low_back_stiff",
+    "card_id": "care_low_back_stiffness",
     "area_id": "area_low_back",
     "display_order": 1,
-    "title": "Low Back Stiffness / Tightness (Lifting, Sitting)",
-    "summary": "Stiff or tight lower back from lifting, long sitting or training load. Keep moving, shift the load, build trunk control.",
+    "title": "Low Back (General Stiffness)",
+    "summary": "Diffuse tightness on waking, after sitting or early in warm-up without sharp or radiating pain. Mobilise hips and upper back, then lock in trunk bracing.",
     "keywords": [
       "low back",
-      "lower back",
-      "stiff",
-      "tight",
-      "lifting",
-      "sitting",
-      "back pain",
-      "lumbar"
+      "stiff back",
+      "lumbar",
+      "tight back",
+      "core",
+      "bracing",
+      "hip hinge"
     ],
     "back_off": {
       "refer_if": [
-        "Numbness or weakness in a leg",
-        "Loss of bladder or bowel control",
-        "Constant pain at rest or at night",
-        "After a fall or impact",
-        "Fever",
-        "Pain spreading steadily down the leg"
+        "Pain, numbness or tingling radiating into the glute, leg or foot",
+        "Leg weakness, foot drop or bowel or bladder changes",
+        "Sudden severe locking or inability to stand upright",
+        "Constant night pain that does not ease with position change",
+        "Recent fall, impact trauma or adolescent back pain worsening with arching"
       ],
-      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+      "note": "Keep discomfort mild and local. Stiffness should ease as you warm up and settle by the next day."
     },
     "checks": [
-      "Hip hinge to a wall: note where the back takes over",
-      "30s side plank: compare sides",
-      "Standing forward reach: note the stiffest range"
+      "Standing toe-touch: note smoothness and whether hips shift to one side",
+      "Gentle standing back arch: note any sharp one-sided pinch",
+      "Seated hip internal and external rotation: compare left and right",
+      "Quadruped thoracic rotation: check if mid-back stiffness limits turning"
     ],
     "swaps": [
       {
-        "when": "Deadlifts flare it",
-        "swap_to": "Trap-bar from blocks or hip thrust"
+        "when": "Cold heavy deadlifts or back squats feel locked up",
+        "swap_to": "Goblet squat, elevated DB RDL or split squat after extended prep"
       },
       {
-        "when": "Heavy squats flare it",
-        "swap_to": "Goblet squat or leg press"
+        "when": "High-rep sit-ups irritate the low back",
+        "swap_to": "Dead bugs, bird-dogs, Pallof press or suitcase carries"
       },
       {
-        "when": "Sit-ups and crunches flare it",
-        "swap_to": "Dead bug or plank"
-      },
-      {
-        "when": "Running flares it",
-        "swap_to": "Bike or walk"
-      },
-      {
-        "when": "Rotation power flares it",
-        "swap_to": "Anti-rotation work"
+        "when": "Unsupported bent-over barbell rows fatigue back",
+        "swap_to": "Chest-supported dumbbell row or seated cable row"
       }
     ],
     "mobility": [
       {
-        "name": "Cat-cow",
-        "dose": "2 x 10",
+        "name": "Cat-camel",
+        "dose": "2 x 8-10 slow cycles",
+        "cue": "Move smoothly through mid-range without jamming end-range extension",
+        "equipment": "no_equip",
         "tag": "dynamic"
       },
       {
-        "name": "90/90 hip rotations",
+        "name": "Seated hip rotations",
+        "dose": "2 x 8 each way",
+        "cue": "Sit tall with knees bent; drop knees side to side smoothly",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Open-book thoracic rotation",
         "dose": "2 x 6 each side",
+        "cue": "Pin top knee down so twist stays in the upper back",
+        "equipment": "no_equip",
         "tag": "dynamic"
       },
       {
-        "name": "Half-kneeling hip flexor stretch",
+        "name": "World's greatest stretch",
+        "dose": "1-2 x 5 each side",
+        "cue": "Exhale into the reach; keep back leg active",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Supine single-leg knee hug",
         "dose": "2 x 30s each side",
+        "cue": "Gentle pull to chest while opposite leg stays relaxed",
+        "equipment": "no_equip",
         "tag": "static"
       },
       {
-        "name": "Child's pose",
-        "dose": "2 x 30s",
+        "name": "Supine hamstring stretch",
+        "dose": "2 x 30s each side",
+        "cue": "Keep low back relaxed on the floor; use towel or strap if needed",
+        "equipment": "no_equip",
         "tag": "static"
       }
     ],
     "stability": [
       {
-        "name": "Bird dog",
-        "dose": "3 x 6 each side",
-        "cue": "Back still, move slowly",
+        "name": "Supine 90/90 diaphragmatic breathing",
+        "dose": "2 x 8-10 breaths",
+        "cue": "Legs at 90/90, exhale fully so ribs settle over pelvis",
         "equipment": "no_equip",
         "tag": "early"
       },
       {
-        "name": "Dead bug",
-        "dose": "3 x 8 each side",
-        "cue": "Back flat to the floor",
+        "name": "Dead bug progression (hands only to heel touch)",
+        "dose": "2-3 x 6-8 each side",
+        "cue": "Keep low back quiet on the floor; shorten reach if ribs flare",
         "equipment": "no_equip",
         "tag": "early"
       },
       {
-        "name": "Side Plank Reach-Through",
+        "name": "Bird-dog",
+        "dose": "2-3 x 6-8 each side (3s hold)",
+        "cue": "Reach heel straight back, keep belt line completely level",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Side plank hold",
+        "dose": "3 x 20-30s each side",
+        "cue": "Start from knees if hips sag; stack shoulders and hips",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Tall-kneeling Pallof press",
+        "dose": "3 x 10 each side (2s hold)",
+        "cue": "Press straight from chest and resist any pull toward the cable or band",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Single-arm dumbbell suitcase carry",
+        "dose": "3 x 25-30m each side",
+        "cue": "Walk tall with zero side-lean",
+        "equipment": "gym",
+        "tag": "full"
+      },
+      {
+        "name": "Bird Dog to Dead Bug Pair",
         "dose": "as written",
+        "cue": "Slow, small range",
         "equipment": "no_equip",
         "tag": "build",
-        "complex_id": 230
+        "complex_id": 322
       },
       {
         "name": "Pallof Press to Dead Bug",
@@ -104,66 +146,225 @@
         "equipment": "gym",
         "tag": "build",
         "complex_id": 271
-      },
-      {
-        "name": "Bird Dog to Dead Bug Pair",
-        "dose": "as written",
-        "equipment": "no_equip",
-        "tag": "build",
-        "complex_id": 322
       }
     ],
     "strength": [
       {
         "name": "Glute bridge",
-        "dose": "3 x 12",
-        "cue": "Ribs down",
+        "dose": "3 x 12-15 (2s hold)",
+        "cue": "Drive through heels and finish with glutes, not lumbar arching",
         "equipment": "no_equip",
         "tag": "early"
       },
       {
-        "name": "Hip hinge to a dowel or wall",
+        "name": "Sit-to-stand with band around knees",
         "dose": "3 x 10",
-        "cue": "Back flat",
+        "cue": "Push knees gently into band, stand tall with braced trunk",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Chest-supported dumbbell row",
+        "dose": "3 x 10-12",
+        "cue": "Keep chest planted on incline bench to train back without lumbar fatigue",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Goblet squat",
+        "dose": "3 x 8-10 (3s lower)",
+        "cue": "Front weight keeps torso tall; stop before tailbone tucks",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Dumbbell Romanian deadlift (RDL)",
+        "dose": "3 x 8-10 (3s lower)",
+        "cue": "Push hips straight back with flat back; stop just below knees",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Single-leg glute bridge",
+        "dose": "3 x 10-12 each side",
+        "cue": "Keep pelvis level without twisting toward the free leg",
         "equipment": "no_equip",
-        "tag": "early"
+        "tag": "build"
       },
       {
-        "name": "Cable pull-through",
-        "dose": "3 x 12",
-        "cue": "Light, hips back",
+        "name": "Standing cable rotational chop",
+        "dose": "3 x 8-10 each side",
+        "cue": "Turn through hips and upper back smoothly, brace through the return",
         "equipment": "gym",
-        "tag": "early"
-      },
-      {
-        "name": "Dumbbell Romanian Deadlift to Back Extension Pair",
-        "dose": "as written",
-        "cue": "Small range first",
-        "equipment": "gym",
-        "tag": "build",
-        "complex_id": 319
-      },
-      {
-        "name": "Back Extension to Superman Hold",
-        "dose": "as written",
-        "cue": "Gentle range",
-        "equipment": "gym",
-        "tag": "build",
-        "complex_id": 303
+        "tag": "full"
       },
       {
         "name": "Suitcase Carry to Side Plank",
         "dose": "as written",
-        "equipment": "gym",
-        "tag": "build",
-        "complex_id": 287
-      },
-      {
-        "name": "Single-Leg Axial Brace & Carry",
-        "dose": "as written",
+        "cue": "Short carries first",
         "equipment": "gym",
         "tag": "full",
-        "complex_id": 207
+        "complex_id": 287
+      }
+    ]
+  },
+  {
+    "card_id": "care_low_back_flexion_pain",
+    "area_id": "area_low_back",
+    "display_order": 2,
+    "title": "Low Back (Ache Bending Forward)",
+    "summary": "Low-back ache when rounding forward, tying shoes or pulling from the floor. Protect neutral spine, shift load to the hips and build anti-flexion capacity.",
+    "keywords": [
+      "bending forward",
+      "flexion",
+      "deadlift pain",
+      "disc",
+      "hinge",
+      "low back",
+      "rounding"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Pain, numbness or tingling shooting down the glute, leg or foot",
+        "Pain spiking sharply with coughing or sneezing",
+        "Leg weakness, foot drop or bowel or bladder changes",
+        "Severe unrelenting spasm or constant night pain"
+      ],
+      "note": "Avoid repeated lumbar rounding early on. Keep discomfort mild and local; it should settle by the next day."
+    },
+    "checks": [
+      "Standing forward bend: note the angle where ache begins",
+      "Dowel hip-hinge check: see if hips can hinge back while spine stays neutral",
+      "Seated hip rotation: check if stiff hips force low-back rounding"
+    ],
+    "swaps": [
+      {
+        "when": "Floor deadlifts ache on setup",
+        "swap_to": "Elevated trap-bar or block pull, or split squats"
+      },
+      {
+        "when": "Crunches or V-ups flare the back",
+        "swap_to": "Dead bug heel touches, bird-dogs and planks"
+      },
+      {
+        "when": "Deep squats round the tailbone",
+        "swap_to": "Box goblet squat or leg press keeping low back flat on pad"
+      },
+      {
+        "when": "Bent-over barbell rows round the back",
+        "swap_to": "Chest-supported rows or seated cable rows"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Quadruped hip rock-backs (neutral spine)",
+        "dose": "2 x 8-10",
+        "cue": "Sit hips back only as far as the low back stays completely flat",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Open-book thoracic rotation",
+        "dose": "2 x 6 each side",
+        "cue": "Keep low back quiet while rotating upper back",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Half-kneeling hip flexor stretch",
+        "dose": "2 x 30s each side",
+        "cue": "Tuck pelvis slightly and squeeze back glute; do not arch low back",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Dead bug with heel touch",
+        "dose": "3 x 6-8 each side",
+        "cue": "Slow exhale, tap heel down with zero lumbar shift",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Bird-dog",
+        "dose": "3 x 6 each side (3s hold)",
+        "cue": "Short range at first; keep ribs and pelvis locked together",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Side plank hold",
+        "dose": "3 x 20-30s each side",
+        "cue": "Knees bent or straight; keep spine neutral from ear to hip",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Tall-kneeling Pallof press",
+        "dose": "3 x 10 each side (2s hold)",
+        "cue": "Brace 360 degrees around waist before pressing cable or band",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Single-arm dumbbell suitcase carry",
+        "dose": "3 x 25-30m each side",
+        "cue": "Brace before lifting dumbbell off a bench, stay upright",
+        "equipment": "gym",
+        "tag": "full"
+      },
+      {
+        "name": "Side Plank Reach-Through",
+        "dose": "as written",
+        "cue": "Small reach, neutral spine",
+        "equipment": "no_equip",
+        "tag": "build",
+        "complex_id": 230
+      }
+    ],
+    "strength": [
+      {
+        "name": "Wall-tap hip hinge",
+        "dose": "3 x 10",
+        "cue": "Unlock knees, push hips back to wall with completely flat back",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Glute bridge",
+        "dose": "3 x 12-15",
+        "cue": "Squeeze glutes at top without flaring ribs",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Chest-supported dumbbell row",
+        "dose": "3 x 10",
+        "cue": "Offloads low back while keeping upper-back pulling strong",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Bodyweight split squat",
+        "dose": "3 x 8-10 each side",
+        "cue": "Upright torso keeps shear low on the lumbar spine",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Elevated dumbbell RDL (mid-shin or knee)",
+        "dose": "3 x 8 (3s lower)",
+        "cue": "Pull from bench/blocks if needed; stop before any lumbar rounding",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Dumbbell Bulgarian split squat",
+        "dose": "3 x 8 each side",
+        "cue": "Controlled lowering with braced trunk",
+        "equipment": "gym",
+        "tag": "full"
       }
     ]
   }

@@ -64,6 +64,13 @@
         "tag": "dynamic"
       },
       {
+        "name": "Kneeling bench thoracic extension",
+        "dose": "2 x 8-10",
+        "cue": "Elbows on bench, sink chest gently without overarching low back",
+        "equipment": "gym",
+        "tag": "dynamic"
+      },
+      {
         "name": "Doorway chest stretch",
         "dose": "2 x 30s each side",
         "tag": "static"
@@ -94,6 +101,13 @@
         "tag": "early"
       },
       {
+        "name": "Bilateral band external rotation",
+        "dose": "3 x 12",
+        "cue": "Elbows tucked at ribs, rotate hands apart without shrugging",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
         "name": "Side-lying external rotation",
         "dose": "3 x 12, light",
         "equipment": "gym",
@@ -102,6 +116,13 @@
       {
         "name": "Incline prone Y-raise",
         "dose": "3 x 8",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Loop-band shoulder flexion",
+        "dose": "3 x 10",
+        "cue": "Keep gentle outward pull on band while raising below the pinch",
         "equipment": "gym",
         "tag": "build"
       }
@@ -153,9 +174,184 @@
     ]
   },
   {
-    "card_id": "care_shoulder_layoff",
+    "card_id": "care_shoulder_front_press_pain",
     "area_id": "area_shoulder",
     "display_order": 2,
+    "title": "Shoulder (Front Pressing Pain & Posture)",
+    "summary": "Ache at the front of the shoulder during benching, dips, push-ups or rounded-shoulder fatigue. Offload deep front-shoulder stretch and build cuff and upper-back support.",
+    "keywords": [
+      "front shoulder",
+      "bench press",
+      "biceps tendon",
+      "hunched",
+      "posture",
+      "anterior shoulder",
+      "press"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Audible pop with bruising or visible bulge in the upper arm",
+        "Sudden weakness or inability to lift the arm",
+        "Shoulder feels like it slipped or clicked out of place",
+        "Constant rest or night pain",
+        "Numbness or tingling into the arm or hand"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. Avoid letting elbows drop deep behind the torso on presses."
+    },
+    "checks": [
+      "Behind-the-back reach: compare how high each thumb reaches",
+      "Wall slide with ribs down: note if shoulders roll forward or shrug",
+      "Neutral-grip push-up or incline push-up: note any front-shoulder pinch"
+    ],
+    "swaps": [
+      {
+        "when": "Wide-grip barbell bench hurts the front",
+        "swap_to": "Neutral-grip dumbbell floor press or grip <= 1.5x shoulder width"
+      },
+      {
+        "when": "Dips or deep cable flyes irritate",
+        "swap_to": "Skip dips; swap to cable pressdowns and shallow floor flyes"
+      },
+      {
+        "when": "Behind-the-neck press or pulldown aches",
+        "swap_to": "Front neutral-grip pulldown or landmine press"
+      },
+      {
+        "when": "Straight-bar curls tug the front shoulder",
+        "swap_to": "Neutral-grip hammer curls with elbows slightly forward"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Thoracic foam roll extension",
+        "dose": "2 x 8 reps",
+        "cue": "Open the upper back while keeping ribs down",
+        "equipment": "gym",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Open-book thoracic rotation",
+        "dose": "2 x 6 each side",
+        "cue": "Breathe out as the chest opens toward the ceiling",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Side-lying shoulder flexion sweep",
+        "dose": "2 x 10 each side",
+        "cue": "Smoothly sweep top arm overhead within a comfortable range",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Doorway chest stretch",
+        "dose": "2 x 30s each side",
+        "cue": "Gentle chest stretch only; stop before front-of-shoulder pinching",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Wall-press ER isometric (0 deg, towel under elbow)",
+        "dose": "3 x 20-30s each side",
+        "cue": "Gentle outward push with shoulder blade settled back and down",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Wall slide with foam roller",
+        "dose": "2 x 10",
+        "cue": "Push gently into the roller to feel the side ribs work",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Bilateral band external rotation",
+        "dose": "3 x 12",
+        "cue": "Keep wrists neutral and shoulder blades steady",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Supported 90-degree dumbbell external rotation",
+        "dose": "3 x 10 each side",
+        "cue": "Rest elbow on knee or box, slow 3-second lowering",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Supine eccentric external rotation",
+        "dose": "2-3 x 10 each side",
+        "cue": "Arm at 90 degrees, lower hand slowly under control",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Scap and Cuff Pressing Primer",
+        "dose": "as written",
+        "cue": "Light band",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 260
+      }
+    ],
+    "strength": [
+      {
+        "name": "Push-up plus",
+        "dose": "3 x 10",
+        "cue": "Start on an incline if flat push-ups tug the front shoulder",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Cable seated row (neutral grip)",
+        "dose": "3 x 10-12",
+        "cue": "Lead with elbows, finish with chest tall and shoulders down",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Dumbbell scaption (thumbs up)",
+        "dose": "3 x 10",
+        "cue": "Raise at 30-degree forward angle with light load, avoid shrugging",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Prone Y and T raises on incline bench or ball",
+        "dose": "2-3 x 10 each",
+        "cue": "Use bodyweight or light plates; squeeze mid-back smoothly",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Alternating dumbbell floor press",
+        "dose": "3 x 8 each arm",
+        "cue": "Neutral grip; floor stops elbows safely before deep stretch",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Single-arm standing band or cable pulldown",
+        "dose": "3 x 10 each side",
+        "cue": "Control the return so shoulder stays packed in the socket",
+        "equipment": "gym",
+        "tag": "full"
+      },
+      {
+        "name": "Tempo push-up (3s down)",
+        "dose": "3 x 8-10",
+        "cue": "Elbows at 45 degrees from ribs, stop chest just above floor",
+        "equipment": "no_equip",
+        "tag": "full"
+      }
+    ]
+  },
+  {
+    "card_id": "care_shoulder_layoff",
+    "area_id": "area_shoulder",
+    "display_order": 3,
     "title": "Shoulder (Weak or Cranky After Time Off)",
     "summary": "Shoulder that feels weak or grumpy after time off or a layoff, or once cleared to load it. Rebuild cuff and upper back before heavy pressing.",
     "keywords": [

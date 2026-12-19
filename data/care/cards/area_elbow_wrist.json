@@ -135,64 +135,70 @@
     "card_id": "care_elbow_inner_ache",
     "area_id": "area_elbow_wrist",
     "display_order": 2,
-    "title": "Elbow (Inner Elbow Ache)",
-    "summary": "Ache on the inside of the elbow with gripping, throwing or pulling. Load the forearm flexors gently, then rebuild grip.",
+    "title": "Elbow (Inner Elbow & Forearm Ache)",
+    "summary": "Ache on the inside of the elbow with heavy pulling, chin-ups, throwing or forehand strokes. Calm the forearm flexors, then rebuild grip and pronation strength.",
     "keywords": [
-      "elbow",
       "inner elbow",
       "golfer's elbow",
-      "medial",
-      "grip",
+      "medial elbow",
       "forearm",
+      "wrist flexion",
+      "chin-up",
       "throwing"
     ],
     "back_off": {
       "refer_if": [
-        "Elbow locked or cannot straighten",
-        "Swelling after an impact",
-        "Deformity",
-        "Numbness or tingling in the little finger",
-        "Red, hot or feverish joint"
+        "Numbness, tingling or weakness in the ring and little fingers",
+        "Elbow locked or unable to straighten fully",
+        "Acute pop, bruising or swelling after throwing or heavy pulling",
+        "Red, hot or feverish joint",
+        "Adolescent with inner-elbow bone pain from throwing or bowling"
       ],
-      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+      "note": "Train to mild discomfort that settles by the next day. Back off heavy supinated pulling or high-effort throwing if ache lingers."
     },
     "checks": [
-      "Resisted wrist flexion: note pain",
-      "Grip with the elbow straight and bent: note where it hurts",
-      "Throw or pull-up hang: note when it starts"
+      "Resisted wrist flexion (palm up): note inner-elbow ache",
+      "Resisted forearm pronation (turning palm down): compare sides",
+      "Firm grip with elbow bent and straight: note which position aches more"
     ],
     "swaps": [
       {
-        "when": "Heavy pulling flares it",
-        "swap_to": "Straps and a lighter load"
+        "when": "Supinated chin-ups or rows flare inner elbow",
+        "swap_to": "Neutral-grip pulldowns or rows with lifting straps"
       },
       {
-        "when": "Curls flare it",
-        "swap_to": "Neutral-grip hammer curls"
+        "when": "Heavy barbell curls aggravate",
+        "swap_to": "Neutral-grip hammer curls or lighter banded curls"
       },
       {
-        "when": "Throwing flares it",
-        "swap_to": "Reduce volume and intensity"
+        "when": "Heavy bench or overhead press irritates wrist/elbow",
+        "swap_to": "Keep wrists stacked straight; use neutral-grip dumbbells"
       },
       {
-        "when": "Heavy carries",
-        "swap_to": "Shorter distance"
+        "when": "Throwing or forehand volume spikes ache",
+        "swap_to": "Cut throwing/hitting volume and soften grip pressure"
       }
     ],
     "mobility": [
       {
         "name": "Wrist circles",
         "dose": "2 x 10 each way",
+        "cue": "Smooth full circles with forearm relaxed",
+        "equipment": "no_equip",
         "tag": "dynamic"
       },
       {
-        "name": "Forearm pronation and supination, light",
-        "dose": "2 x 10 each way",
+        "name": "Open-book thoracic rotation",
+        "dose": "2 x 6 each side",
+        "cue": "Keep trunk and shoulder rotating smoothly so elbow takes less whip",
+        "equipment": "no_equip",
         "tag": "dynamic"
       },
       {
         "name": "Wrist flexor stretch",
-        "dose": "2 x 30s",
+        "dose": "2 x 30s each side",
+        "cue": "Elbow straight, gently draw fingers back until mild forearm stretch",
+        "equipment": "no_equip",
         "tag": "static"
       }
     ],
@@ -200,42 +206,74 @@
       {
         "name": "Wall-press ER isometric (0 deg)",
         "dose": "3 x 20-30s each side",
+        "cue": "Build shoulder cuff support so the forearm does not overwork",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Scapular wall slides",
+        "dose": "2 x 10",
+        "cue": "Smooth upward glide without shrugging",
         "equipment": "no_equip",
         "tag": "early"
       },
       {
         "name": "Light band external rotation",
         "dose": "3 x 12",
+        "cue": "Loose grip on band, elbow tucked at ribs",
         "equipment": "gym",
-        "tag": "early"
-      },
-      {
-        "name": "Scapular wall slides",
-        "dose": "2 x 10",
-        "equipment": "no_equip",
         "tag": "early"
       }
     ],
     "strength": [
       {
-        "name": "Isometric wrist flexion with a dumbbell",
+        "name": "Wrist flexion isometric hold with band",
         "dose": "5 x 30s",
-        "cue": "Forearm supported, palm up",
+        "cue": "Forearm supported palm up, hold wrist neutral against steady band tension",
         "equipment": "gym",
         "tag": "early"
       },
       {
-        "name": "Isometric wrist flexion against the other hand",
+        "name": "Palm-to-palm wrist flexion isometric",
         "dose": "5 x 30s",
-        "cue": "Palm into the other hand",
+        "cue": "Forearm supported palm up, press gently into opposite hand",
         "equipment": "no_equip",
         "tag": "early"
       },
       {
-        "name": "Towel wrist curls (palm up)",
+        "name": "Towel gentle wring (palm up focus)",
         "dose": "3 x 12",
+        "cue": "Slow squeeze and controlled release without gripping to failure",
         "equipment": "no_equip",
         "tag": "early"
+      },
+      {
+        "name": "Eccentric dumbbell wrist flexion",
+        "dose": "3 x 10-12 each arm",
+        "cue": "Forearm supported palm up; help up with other hand, lower for 4 seconds",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Dumbbell wrist pronation and supination",
+        "dose": "3 x 12 each way",
+        "cue": "Hold one end of a light dumbbell, slow controlled rotation",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Cable triceps pressdown (rope or neutral)",
+        "dose": "3 x 12",
+        "cue": "Keep wrists straight and elbows quiet at sides",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Neutral-grip dumbbell hammer curl",
+        "dose": "3 x 10",
+        "cue": "Smooth 3-second lowering, keep wrist neutral throughout",
+        "equipment": "gym",
+        "tag": "full"
       },
       {
         "name": "Forearm Flexor-Extensor Pair",
@@ -244,13 +282,6 @@
         "equipment": "gym",
         "tag": "build",
         "complex_id": 280
-      },
-      {
-        "name": "Wrist and Forearm Prep Primer",
-        "dose": "as written",
-        "equipment": "gym",
-        "tag": "build",
-        "complex_id": 325
       },
       {
         "name": "Bat Grip Hang",
