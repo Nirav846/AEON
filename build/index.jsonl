@@ -388,3 +388,10 @@
 {"type": "conditioning", "id": 63, "name": "Clay Rally Repeats", "sport": "Tennis", "role": "S-Bike", "cat": "20s hard / 25s easy, blocks of 6", "equip": []}
 {"type": "conditioning", "id": 64, "name": "Hard-Court Point Bursts", "sport": "Tennis", "role": "S-Bike", "cat": "10s max / 25s easy, blocks of 8", "equip": []}
 {"type": "conditioning", "id": 65, "name": "Aerobic Power Intervals", "sport": "Tennis", "role": "Elliptical", "cat": "90s hard / 90s easy", "equip": []}
+{"type": "conditioning", "id": 66, "name": "Repeat Block Jump Rounds", "sport": "Volleyball", "role": "Court", "cat": "5 block jumps in about 20s / 40s rest, 6 rounds", "equip": []}
+{"type": "conditioning", "id": 67, "name": "Approach Jump Rounds", "sport": "Volleyball", "role": "Court", "cat": "4 approach jumps in about 12s / 48s rest, 6 rounds", "equip": []}
+{"type": "conditioning", "id": 68, "name": "Rally-Length Shuttle Intervals", "sport": "Volleyball", "role": "Court", "cat": "15s shuttle pattern / 30s rest, 8 rounds", "equip": []}
+{"type": "conditioning", "id": 69, "name": "Defensive Down-and-Up Circuit", "sport": "Volleyball", "role": "Court", "cat": "15s work / 30s rest, 8 rounds", "equip": []}
+{"type": "conditioning", "id": 70, "name": "Pass-Set-Move Aerobic Base", "sport": "Volleyball", "role": "Court", "cat": "3 min continuous / 45s rest, 5 rounds", "equip": []}
+{"type": "conditioning", "id": 71, "name": "Off-Feet Jump Recovery Intervals", "sport": "Volleyball", "role": "S-Bike", "cat": "15s hard / 45s easy, 10 rounds", "equip": []}
+{"type": "conditioning", "id": 72, "name": "Set Simulation Repeats", "sport": "Volleyball", "role": "Court", "cat": "14s rally pattern / 20s between points, 12 points, 2 sets, 3 min between sets", "equip": []}

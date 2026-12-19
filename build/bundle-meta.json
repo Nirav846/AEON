@@ -1,12 +1,12 @@
 {
-  "version": "36ee36bc66877fe8",
-  "generated_at": "2026-12-19T13:42:12+00:00",
+  "version": "eda75f60a70b679a",
+  "generated_at": "2026-12-19T14:01:30+00:00",
   "record_counts": {
     "complexes": 307,
     "circuits": 18,
-    "conditioning": 65,
+    "conditioning": 72,
     "concepts": 15,
-    "programs": 19,
+    "programs": 22,
     "day_workouts": 58,
     "care_body_areas": 8,
     "care_cards": 14
