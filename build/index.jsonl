@@ -303,6 +303,26 @@
 {"type": "complex", "id": 398, "name": "Setter Hands Prime", "sport": "Volleyball", "role": "All", "cat": "Primer", "equip": ["Tennis Ball", "Wall", "Band"]}
 {"type": "complex", "id": 399, "name": "Land Quiet Primer", "sport": "Volleyball", "role": "All", "cat": "Primer", "equip": ["Bodyweight", "Box"]}
 {"type": "complex", "id": 400, "name": "Low Ready Hip Opener", "sport": "Volleyball", "role": "All", "cat": "Primer", "equip": ["Bodyweight"]}
+{"type": "complex", "id": 401, "name": "Arm Brake Reverse Fly", "sport": "Cricket", "role": "Pacer", "cat": "Pull", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 402, "name": "Thoracic Delivery Opener", "sport": "Cricket", "role": "Pacer", "cat": "Primer", "equip": ["Mat"]}
+{"type": "complex", "id": 403, "name": "Heavy Split Squat to Bound Stick", "sport": "Cricket", "role": "Pacer", "cat": "Knee Dom", "equip": ["Barbell", "Bench"]}
+{"type": "complex", "id": 404, "name": "Sled to Run-Up Gather Stick", "sport": "Cricket", "role": "Pacer", "cat": "Multi", "equip": ["Sled"]}
+{"type": "complex", "id": 405, "name": "Bridge Walkout to Tempo Strides", "sport": "Cricket", "role": "Pacer", "cat": "Hip Dom", "equip": ["Mat"]}
+{"type": "complex", "id": 406, "name": "Delivery Stride Hip Opener", "sport": "Cricket", "role": "Pacer", "cat": "Primer", "equip": ["Mat"]}
+{"type": "complex", "id": 407, "name": "Plant-Leg Pallof Brace", "sport": "Cricket", "role": "Pacer", "cat": "Core", "equip": ["Cable", "Box"]}
+{"type": "complex", "id": 408, "name": "Eccentric Pull-Up to Push-Up Plus", "sport": "Cricket", "role": "Pacer", "cat": "Pull", "equip": ["Pull-Up Bar"]}
+{"type": "complex", "id": 409, "name": "Landmine Press to Thoracic Reach", "sport": "Cricket", "role": "Pacer", "cat": "Push", "equip": ["Landmine"]}
+{"type": "complex", "id": 410, "name": "Front-Foot Landing Stick to Reach", "sport": "Cricket", "role": "Pacer", "cat": "Knee Dom", "equip": ["Box"]}
+{"type": "complex", "id": 411, "name": "Bowling Arm Prime", "sport": "Cricket", "role": "Pacer", "cat": "Primer", "equip": ["Band", "Wall", "Bench"]}
+{"type": "complex", "id": 412, "name": "Single-Leg RDL to Cable Row", "sport": "Cricket", "role": "Pacer", "cat": "Hip Dom", "equip": ["Cable"]}
+{"type": "complex", "id": 413, "name": "Hip Thrust to Broad Jump Stick", "sport": "Volleyball", "role": "All", "cat": "Hip Dom", "equip": ["Barbell", "Bench"]}
+{"type": "complex", "id": 414, "name": "Staggered RDL to Approach Drive", "sport": "Volleyball", "role": "All", "cat": "Hip Dom", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 415, "name": "Torso Whip to Overhead Hold", "sport": "Volleyball", "role": "All", "cat": "Core", "equip": ["Med Ball", "Wall"]}
+{"type": "complex", "id": 416, "name": "Side Plank to Lateral Hop Stick", "sport": "Volleyball", "role": "All", "cat": "Core", "equip": ["Mat"]}
+{"type": "complex", "id": 417, "name": "Pulldown to Overhead Hold", "sport": "Volleyball", "role": "All", "cat": "Pull", "equip": ["Cable", "Wall"]}
+{"type": "complex", "id": 418, "name": "Chest-Supported Row to Prone T", "sport": "Volleyball", "role": "All", "cat": "Pull", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 419, "name": "Heavy Split Squat to Penultimate Brake", "sport": "Volleyball", "role": "All", "cat": "Knee Dom", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 420, "name": "Approach Rhythm Primer", "sport": "Volleyball", "role": "All", "cat": "Primer", "equip": ["Bodyweight"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}
