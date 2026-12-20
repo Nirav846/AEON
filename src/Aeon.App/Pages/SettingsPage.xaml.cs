@@ -41,6 +41,7 @@ public partial class SettingsPage : ContentPage
         SystemThemeRadio.IsChecked = choice == ThemeChoice.System;
         LightThemeRadio.IsChecked = choice == ThemeChoice.Light;
         DarkThemeRadio.IsChecked = choice == ThemeChoice.Dark;
+        TrueBlackThemeRadio.IsChecked = choice == ThemeChoice.TrueBlack;
         _syncing = false;
     }
 
@@ -51,15 +52,35 @@ public partial class SettingsPage : ContentPage
             return;
         }
 
+        var previous = ThemeChoiceParser.Parse(Preferences.Default.Get(ThemeChoiceParser.PreferenceKey, "system"));
         var choice = sender switch
         {
             RadioButton rb when ReferenceEquals(rb, LightThemeRadio) => ThemeChoice.Light,
             RadioButton rb when ReferenceEquals(rb, DarkThemeRadio) => ThemeChoice.Dark,
+            RadioButton rb when ReferenceEquals(rb, TrueBlackThemeRadio) => ThemeChoice.TrueBlack,
             _ => ThemeChoice.System,
         };
 
+        Preferences.Default.Set(ThemeChoiceParser.PreferenceKey, ThemeChoiceParser.ToStorageValue(choice));
+
         if (Application.Current is not null)
         {
+            // True black swaps dark semantic resource values before first window.
+            // Switching to/from it at runtime cannot fully recolor already-loaded pages,
+            // so we apply the theme mode now and ask for restart only for that transition.
+            if (choice == ThemeChoice.TrueBlack || previous == ThemeChoice.TrueBlack)
+            {
+                App.ApplyTrueBlackPalette(choice);
+                Application.Current.UserAppTheme = choice switch
+                {
+                    ThemeChoice.Light => AppTheme.Light,
+                    ThemeChoice.Dark or ThemeChoice.TrueBlack => AppTheme.Dark,
+                    _ => AppTheme.Unspecified,
+                };
+                ThemeRestartHint.IsVisible = true;
+                return;
+            }
+
             Application.Current.UserAppTheme = choice switch
             {
                 ThemeChoice.Light => AppTheme.Light,
@@ -68,7 +89,7 @@ public partial class SettingsPage : ContentPage
             };
         }
 
-        Preferences.Default.Set(ThemeChoiceParser.PreferenceKey, ThemeChoiceParser.ToStorageValue(choice));
+        ThemeRestartHint.IsVisible = false;
     }
 
     private async void OnOpenFavourites(object? sender, EventArgs e)
