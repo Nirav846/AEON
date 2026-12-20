@@ -323,6 +323,26 @@
 {"type": "complex", "id": 418, "name": "Chest-Supported Row to Prone T", "sport": "Volleyball", "role": "All", "cat": "Pull", "equip": ["Dumbbell", "Bench"]}
 {"type": "complex", "id": 419, "name": "Heavy Split Squat to Penultimate Brake", "sport": "Volleyball", "role": "All", "cat": "Knee Dom", "equip": ["Dumbbell", "Bench"]}
 {"type": "complex", "id": 420, "name": "Approach Rhythm Primer", "sport": "Volleyball", "role": "All", "cat": "Primer", "equip": ["Bodyweight"]}
+{"type": "complex", "id": 421, "name": "Spin Hands Prime", "sport": "Cricket", "role": "Spinner", "cat": "Primer", "equip": ["Band", "Dumbbell", "Towel"]}
+{"type": "complex", "id": 422, "name": "Wrist Snap to Pinch Hold", "sport": "Cricket", "role": "Spinner", "cat": "Pull", "equip": ["Dumbbell", "Plate"]}
+{"type": "complex", "id": 423, "name": "Spell Endurance Cuff Circuit", "sport": "Cricket", "role": "Spinner", "cat": "Pull", "equip": ["Band", "Bench"]}
+{"type": "complex", "id": 424, "name": "Tempo Step-Up to Split Hold", "sport": "Cricket", "role": "Spinner", "cat": "Knee Dom", "equip": ["Dumbbell", "Box"]}
+{"type": "complex", "id": 425, "name": "Stick and Sweep", "sport": "Cricket", "role": "Spinner", "cat": "Knee Dom", "equip": ["Box"]}
+{"type": "complex", "id": 426, "name": "Braced Leg Rotation Throw to Hold", "sport": "Cricket", "role": "Spinner", "cat": "Core", "equip": ["Med Ball", "Wall"]}
+{"type": "complex", "id": 427, "name": "Short Run-Up Gather Rhythm", "sport": "Cricket", "role": "Spinner", "cat": "Multi", "equip": ["Bodyweight"]}
+{"type": "complex", "id": 428, "name": "Hip and Trunk Opener", "sport": "Cricket", "role": "Spinner", "cat": "Primer", "equip": ["Mat"]}
+{"type": "complex", "id": 429, "name": "Long Day Foot Armor", "sport": "Cricket", "role": "Spinner", "cat": "Knee Dom", "equip": ["Bodyweight", "Box"]}
+{"type": "complex", "id": 430, "name": "Ground Fielding Get-Up", "sport": "Cricket", "role": "Spinner", "cat": "Multi", "equip": ["Mat", "Tennis Ball", "Wall"]}
+{"type": "complex", "id": 431, "name": "Crouch-Rise Endurance Pair", "sport": "Cricket", "role": "WK", "cat": "Knee Dom", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 432, "name": "Lateral Dive Catch to Get-Up", "sport": "Cricket", "role": "WK", "cat": "Multi", "equip": ["Tennis Ball", "Partner", "Mat"]}
+{"type": "complex", "id": 433, "name": "Glove Hands Prime", "sport": "Cricket", "role": "WK", "cat": "Primer", "equip": ["Band", "Wall", "Tennis Ball"]}
+{"type": "complex", "id": 434, "name": "Soft Hands Rebound Catch", "sport": "Cricket", "role": "WK", "cat": "Multi", "equip": ["Tennis Ball", "Wall"]}
+{"type": "complex", "id": 435, "name": "Squat Hold Pallof", "sport": "Cricket", "role": "WK", "cat": "Core", "equip": ["Band"]}
+{"type": "complex", "id": 436, "name": "Heel-Down Squat Pulse to Pogo Rise", "sport": "Cricket", "role": "WK", "cat": "Knee Dom", "equip": ["Bodyweight"]}
+{"type": "complex", "id": 437, "name": "Step-and-Throw Brake", "sport": "Cricket", "role": "WK", "cat": "Multi", "equip": ["Med Ball", "Wall"]}
+{"type": "complex", "id": 438, "name": "Squat and Hamstring Opener", "sport": "Cricket", "role": "WK", "cat": "Primer", "equip": ["Mat"]}
+{"type": "complex", "id": 439, "name": "Wide Low Catch Reset", "sport": "Cricket", "role": "WK", "cat": "Multi", "equip": ["Tennis Ball", "Partner"]}
+{"type": "complex", "id": 440, "name": "Wall Sit to Low Pogo Reset", "sport": "Cricket", "role": "WK", "cat": "Knee Dom", "equip": ["Wall"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}
