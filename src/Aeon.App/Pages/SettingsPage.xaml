@@ -29,6 +29,15 @@
 
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
+                    <Label Text="Favourites" Style="{StaticResource CardTitle}" />
+                    <Label Text="Pinned items across the library, in one place."
+                           Style="{StaticResource CardSubtitle}" />
+                    <Button Text="Favourites" Clicked="OnOpenFavourites" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="10">
                     <Label Text="Workouts" Style="{StaticResource CardTitle}" />
                     <Label Text="Saved workouts are stored on this device."
                            Style="{StaticResource CardSubtitle}" />

@@ -10,6 +10,7 @@ public static class PinType
     public const string DayWorkout = "day_workout";
     public const string Program = "program";
     public const string Workout = "workout";
+    public const string CareCard = "care_card";
 }
 
 public sealed class PinDocument
@@ -74,6 +75,13 @@ public static class PinRules
         if (pins is null || string.IsNullOrEmpty(id)) return false;
         return pins.Any(p => string.Equals(p.Type, PinType.Workout, StringComparison.Ordinal)
             && string.Equals(IdKey(p.Id), id, StringComparison.Ordinal));
+    }
+
+    public static bool IsCareCardPinned(IReadOnlyList<PinEntry>? pins, string? cardId)
+    {
+        if (pins is null || string.IsNullOrWhiteSpace(cardId)) return false;
+        return pins.Any(p => string.Equals(p.Type, PinType.CareCard, StringComparison.Ordinal)
+            && string.Equals(IdKey(p.Id), cardId, StringComparison.Ordinal));
     }
 
     public static bool IsProgramPinned(IReadOnlyList<PinEntry>? pins, Program? program, IReadOnlyList<Program>? allPrograms = null)
@@ -147,6 +155,17 @@ public static class PinRules
         var idx = next.FindIndex(p => string.Equals(p.Type, PinType.Workout, StringComparison.Ordinal) && string.Equals(IdKey(p.Id), id, StringComparison.Ordinal));
         if (idx >= 0) next.RemoveAt(idx);
         else next.Add(PinEntry.ForString(PinType.Workout, id, name));
+        return next;
+    }
+
+    public static List<PinEntry> ToggleCareCard(List<PinEntry> pins, string cardId, string name)
+    {
+        var next = pins?.ToList() ?? new List<PinEntry>();
+        var id = cardId ?? string.Empty;
+        var idx = next.FindIndex(p => string.Equals(p.Type, PinType.CareCard, StringComparison.Ordinal)
+            && string.Equals(IdKey(p.Id), id, StringComparison.Ordinal));
+        if (idx >= 0) next.RemoveAt(idx);
+        else next.Add(PinEntry.ForString(PinType.CareCard, id, name));
         return next;
     }
 

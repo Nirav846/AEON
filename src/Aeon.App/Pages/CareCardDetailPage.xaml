@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Aeon.App.Pages.CareCardDetailPage">
     <ContentPage.ToolbarItems>
+        <ToolbarItem x:Name="PinItem" Text="Pin" Clicked="OnTogglePin" />
         <ToolbarItem Text="Copy card" Clicked="OnCopyCard" />
     </ContentPage.ToolbarItems>
     <ScrollView>

@@ -62,6 +62,16 @@ public partial class SettingsPage : ContentPage
         Preferences.Default.Set(ThemeChoiceParser.PreferenceKey, ThemeChoiceParser.ToStorageValue(choice));
     }
 
+    private async void OnOpenFavourites(object? sender, EventArgs e)
+    {
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        if (services is null) return;
+        await Navigation.PushAsync(new FavouritesPage(
+            services.GetRequiredService<BundleService>(),
+            services.GetRequiredService<PinStore>(),
+            services.GetRequiredService<WorkoutStore>()));
+    }
+
     private async void OnOpenWorkouts(object? sender, EventArgs e)
     {
         await WorkoutsPage.OpenAsync(Navigation);

@@ -28,6 +28,7 @@ public partial class ProgramsPage : ContentPage
         _bundle = bundle;
         _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
+        ThemeBindings.BindThemeImage(FavouritesItem, ToolbarItem.IconImageSourceProperty, "pin_outline_light.png", "pin_outline_dark.png");
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
         ApplyFilterTheme();
     }
@@ -268,6 +269,14 @@ public partial class ProgramsPage : ContentPage
     private async void OnSearchClicked(object? sender, EventArgs e)
     {
         await Navigation.PushAsync(new SearchPage(_bundle));
+    }
+
+    private async void OnFavouritesClicked(object? sender, EventArgs e)
+    {
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        await Navigation.PushAsync(new FavouritesPage(_bundle,
+            services?.GetService<PinStore>() ?? new PinStore(FileSystem.AppDataDirectory),
+            services?.GetService<WorkoutStore>() ?? new WorkoutStore()));
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e)

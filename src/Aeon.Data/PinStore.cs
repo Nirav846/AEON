@@ -119,6 +119,9 @@ public sealed class PinStore
     public async Task<bool> ToggleWorkoutAsync(string id, string name)
         => await ToggleAsync(pins => PinRules.ToggleWorkout(pins, id, name), () => PinRules.IsWorkoutPinned(_pins, id));
 
+    public async Task<bool> ToggleCareCardAsync(string cardId, string name)
+        => await ToggleAsync(pins => PinRules.ToggleCareCard(pins, cardId, name), () => PinRules.IsCareCardPinned(_pins, cardId));
+
     private async Task<bool> ToggleAsync(Func<List<PinEntry>, List<PinEntry>> mutate, Func<bool> isPinned)
     {
         await _gate.WaitAsync();

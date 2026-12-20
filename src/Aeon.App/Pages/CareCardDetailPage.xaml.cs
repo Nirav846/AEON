@@ -1,5 +1,6 @@
 using Aeon.App.Services;
 using Aeon.Data;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Controls;
 
@@ -13,6 +14,7 @@ namespace Aeon.App.Pages;
 public partial class CareCardDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
+    private readonly PinStore? _pins;
     private readonly CareCard _card;
     private readonly VerticalStackLayout _backOffDetails = new() { Spacing = 4, IsVisible = false };
     private Button? _backOffToggle;
@@ -41,9 +43,31 @@ public partial class CareCardDetailPage : ContentPage
     {
         InitializeComponent();
         _bundle = bundle;
+        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         _card = card;
         Title = card.Title;
         Build();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (_pins is not null) await _pins.LoadAsync();
+        UpdatePinIcon();
+    }
+
+    private void UpdatePinIcon()
+    {
+        var pinned = PinRules.IsCareCardPinned(_pins?.Pins, _card.CardId);
+        PinItem.Text = pinned ? "Unpin" : "Pin";
+        ThemeBindings.BindPinImage(PinItem, pinned);
+    }
+
+    private async void OnTogglePin(object? sender, EventArgs e)
+    {
+        if (_pins is null) return;
+        await _pins.ToggleCareCardAsync(_card.CardId, _card.Title);
+        UpdatePinIcon();
     }
 
     private void Build()
