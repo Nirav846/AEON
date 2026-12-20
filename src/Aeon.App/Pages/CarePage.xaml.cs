@@ -16,6 +16,7 @@ public partial class CarePage : ContentPage
     {
         InitializeComponent();
         _bundle = bundle;
+        ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
     }
 
@@ -109,6 +110,9 @@ public partial class CarePage : ContentPage
 
     private Task OpenCardAsync(CareCard card)
         => Navigation.PushAsync(new CareCardDetailPage(_bundle, card));
+
+    private async void OnSearchClicked(object? sender, EventArgs e)
+        => await Navigation.PushAsync(new SearchPage(_bundle));
 
     private async void OnSettingsClicked(object? sender, EventArgs e)
         => await Navigation.PushAsync(new SettingsPage());

@@ -12,6 +12,7 @@ public partial class ConditioningPage : ContentPage
     {
         InitializeComponent();
         _bundle = bundle;
+        ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
     }
 
@@ -41,7 +42,7 @@ public partial class ConditioningPage : ContentPage
     {
         var rows = ConditioningBrowseQuery.Sports(_bundle.Data!.Conditioning);
         SportsList.ItemsSource = rows;
-        FooterLabel.Text = $"{rows.Count} sports · {_bundle.Data.Conditioning.Count} protocols";
+        FooterLabel.Text = $"{rows.Count} sports � {_bundle.Data.Conditioning.Count} protocols";
     }
 
     private async void OnSportSelected(object? sender, SelectionChangedEventArgs e)
@@ -53,6 +54,11 @@ public partial class ConditioningPage : ContentPage
 
         SportsList.SelectedItem = null;
         await Navigation.PushAsync(new ModalitiesPage(_bundle, row.Name));
+    }
+
+    private async void OnSearchClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SearchPage(_bundle));
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e)

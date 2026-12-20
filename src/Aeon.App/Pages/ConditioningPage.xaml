@@ -5,6 +5,10 @@
              x:Class="Aeon.App.Pages.ConditioningPage"
              Title="Conditioning">
     <ContentPage.ToolbarItems>
+        <ToolbarItem x:Name="SearchItem"
+                     Order="Primary"
+                     SemanticProperties.Description="Search"
+                     Clicked="OnSearchClicked" />
         <ToolbarItem x:Name="SettingsItem"
                      Order="Primary"
                      SemanticProperties.Description="Settings"

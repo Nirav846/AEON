@@ -1,13 +1,44 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:models="clr-namespace:Aeon.App.Models"
+             xmlns:pages="clr-namespace:Aeon.App.Pages"
              x:Class="Aeon.App.Pages.SearchPage"
              Title="Search">
+    <ContentPage.Resources>
+        <DataTemplate x:Key="GroupHeaderTemplate" x:DataType="pages:SearchGroupHeader">
+            <Grid Padding="4,12,4,2">
+                <Label Text="{Binding Text}"
+                       FontSize="13"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentDark}}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="HitTemplate" x:DataType="pages:SearchHitRow">
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Title}" Style="{StaticResource CardTitle}" />
+                    <Label Text="{Binding Subtitle}" Style="{StaticResource CardSubtitle}" LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="ShowAllTemplate" x:DataType="pages:SearchShowAllRow">
+            <Border Style="{StaticResource CardBorder}">
+                <Label Text="{Binding Text}"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource AccentTextLight}, Dark={StaticResource AccentDark}}" />
+            </Border>
+        </DataTemplate>
+        <pages:SearchRowTemplateSelector x:Key="SearchRowSelector"
+                                         GroupTemplate="{StaticResource GroupHeaderTemplate}"
+                                         HitTemplate="{StaticResource HitTemplate}"
+                                         ShowAllTemplate="{StaticResource ShowAllTemplate}" />
+    </ContentPage.Resources>
+
     <Grid RowDefinitions="Auto,Auto,*" Padding="12" RowSpacing="8">
 
         <SearchBar x:Name="SearchInput"
-                   Placeholder="Search names, focus, goals, categories…"
+                   Placeholder="Search complexes, conditioning, programs, workouts, care…"
                    TextChanged="OnSearchTextChanged" />
 
         <Label x:Name="CountLabel" Grid.Row="1"
@@ -16,25 +47,16 @@
 
         <CollectionView x:Name="ResultsList" Grid.Row="2"
                         SelectionMode="Single"
+                        ItemTemplate="{StaticResource SearchRowSelector}"
                         SelectionChanged="OnResultSelected">
             <CollectionView.EmptyView>
                 <Label x:Name="EmptyLabel"
                        Text="Type to search the database"
-                       FontSize="14"
-                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
-                       HorizontalOptions="Center" Margin="24" />
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
             </CollectionView.EmptyView>
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:SearchRow">
-                    <Border Style="{StaticResource CardBorder}">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding Complex.Name}" Style="{StaticResource CardTitle}" />
-                            <Label Text="{Binding Complex.Focus}" Style="{StaticResource CardSubtitle}" />
-                            <Label Text="{Binding MatchedIn}" Style="{StaticResource CardAccent}" />
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
         </CollectionView>
+
     </Grid>
 </ContentPage>

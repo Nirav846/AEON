@@ -27,6 +27,7 @@ public partial class ProgramsPage : ContentPage
         InitializeComponent();
         _bundle = bundle;
         _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
+        ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
         ApplyFilterTheme();
     }
@@ -262,6 +263,11 @@ public partial class ProgramsPage : ContentPage
         var source = list.ItemsSource;
         list.ItemsSource = null;
         list.ItemsSource = source;
+    }
+
+    private async void OnSearchClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SearchPage(_bundle));
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e)
