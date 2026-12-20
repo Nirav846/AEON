@@ -11,13 +11,16 @@ public partial class ComplexDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
     private readonly PinStore? _pins;
+    private readonly FlagStore? _flags;
     private readonly Complex _complex;
 
     public ComplexDetailPage(BundleService bundle, Complex complex)
     {
         InitializeComponent();
         _bundle = bundle;
-        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        _pins = services?.GetService<PinStore>();
+        _flags = services?.GetService<FlagStore>();
         _complex = complex;
         Title = complex.Name;
         Build();
@@ -42,6 +45,12 @@ public partial class ComplexDetailPage : ContentPage
         if (_pins is null) return;
         await _pins.ToggleComplexAsync(_complex.Id, _complex.Name, _bundle.Data?.ComplexRedirects);
         UpdatePinIcon();
+    }
+
+    private async void OnFlag(object? sender, EventArgs e)
+    {
+        if (_flags is null) return;
+        await FlagUi.SaveFlagAsync(this, _flags, "complex", _complex.Id, _complex.Name);
     }
 
     private void Build()

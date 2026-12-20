@@ -169,11 +169,11 @@ public static class BackupCodec
         {
             if (p is null) return "Backup file contains an invalid pin.";
             if (string.IsNullOrWhiteSpace(p.Type)) return "Backup file contains a pin with missing type.";
-            if (p.Type != PinType.Complex && p.Type != PinType.Conditioning && p.Type != PinType.DayWorkout && p.Type != PinType.Program && p.Type != PinType.Workout)
+            if (p.Type != PinType.Complex && p.Type != PinType.Conditioning && p.Type != PinType.DayWorkout && p.Type != PinType.Program && p.Type != PinType.Workout && p.Type != PinType.CareCard)
                 return "Backup file contains an invalid pin type.";
             var key = PinRules.IdKey(p.Id);
             if (string.IsNullOrWhiteSpace(key)) return "Backup file contains a pin with missing id.";
-            if (p.Type == PinType.Workout)
+            if (p.Type == PinType.Workout || p.Type == PinType.CareCard)
             {
                 // string id expected, but allow any non-empty key
             }

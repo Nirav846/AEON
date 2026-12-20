@@ -5,6 +5,14 @@
              x:Class="Aeon.App.Pages.ProgramsPage"
              Title="Programs">
     <ContentPage.ToolbarItems>
+        <ToolbarItem x:Name="SearchItem"
+                     Order="Primary"
+                     SemanticProperties.Description="Search"
+                     Clicked="OnSearchClicked" />
+        <ToolbarItem x:Name="FavouritesItem"
+                     Order="Primary"
+                     SemanticProperties.Description="Favourites"
+                     Clicked="OnFavouritesClicked" />
         <ToolbarItem x:Name="SettingsItem"
                      Order="Primary"
                      SemanticProperties.Description="Settings"

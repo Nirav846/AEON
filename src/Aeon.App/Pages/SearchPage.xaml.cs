@@ -1,12 +1,15 @@
-using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.Data;
+using static Aeon.App.Services.ThemeBindings;
 
 namespace Aeon.App.Pages;
 
 public partial class SearchPage : ContentPage
 {
     private readonly BundleService _bundle;
-    private List<Aeon.Data.Complex> _all = new();
+    private GlobalSearchResult _result = GlobalSearchResult.Empty;
+    private string _query = string.Empty;
+    private readonly Dictionary<string, int> _caps = new(StringComparer.Ordinal);
 
     public SearchPage(BundleService bundle)
     {
@@ -22,54 +25,162 @@ public partial class SearchPage : ContentPage
             await _bundle.LoadAsync();
         }
 
-        _all = _bundle.Data?.Complexes ?? new List<Aeon.Data.Complex>();
         if (_bundle.Data is null)
         {
-            EmptyLabel.Text = $"No data: {_bundle.Error}";
+            CountLabel.Text = $"No data: {_bundle.Error}";
         }
 
-        // The page is pushed from the Complexes toolbar, so it is the only thing the
-        // user asked for: land in the field and open the keyboard straight away.
+        // Land in the field and open the keyboard.
         if (string.IsNullOrEmpty(SearchInput.Text))
         {
             Dispatcher.Dispatch(() => SearchInput.Focus());
+        }
+        else
+        {
+            Render();
         }
     }
 
     private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(e.NewTextValue))
+        _query = e.NewTextValue?.Trim() ?? string.Empty;
+        _caps.Clear();
+        _result = GlobalSearch.Search(_bundle.Data, _query, capPerGroup: 500);
+        Render();
+    }
+
+    private void Render()
+    {
+        if (string.IsNullOrWhiteSpace(_query))
         {
-            ResultsList.ItemsSource = null;
+            ResultsList.ItemsSource = Array.Empty<object>();
             CountLabel.Text = string.Empty;
             EmptyLabel.Text = "Type to search the database";
             return;
         }
 
-        var term = e.NewTextValue.Trim();
-        var results = new List<SearchRow>();
-        foreach (var c in _all)
+        var rows = new List<object>();
+        foreach (var group in _result.Groups)
         {
-            var matched = Aeon.Data.ComplexSearch.MatchField(term, c);
-            if (matched is not null)
+            var cap = _caps.TryGetValue(group.Kind, out var c) ? c : GlobalSearch.DefaultCapPerGroup;
+            var visible = group.Items.Take(cap).ToList();
+            rows.Add(new SearchGroupHeader(group.Label, group.TotalCount));
+            foreach (var hit in visible)
             {
-                results.Add(new SearchRow(c, matched));
+                rows.Add(new SearchHitRow(hit));
+            }
+            if (group.TotalCount > visible.Count)
+            {
+                rows.Add(new SearchShowAllRow(group.Kind, group.Label, group.TotalCount - visible.Count));
             }
         }
 
-        ResultsList.ItemsSource = results.OrderBy(r => r.Complex.Name, StringComparer.Ordinal).ToList();
-        CountLabel.Text = $"{results.Count} match{(results.Count == 1 ? "" : "es")} for \u201C{term}\u201D";
-        EmptyLabel.Text = "No matches";
+        ResultsList.ItemsSource = rows;
+        CountLabel.Text = _result.TotalCount == 0
+            ? "No matches"
+            : $"{_result.TotalCount} result{(_result.TotalCount == 1 ? "" : "s")}";
+
+        EmptyLabel.Text = "No matches. Try a different name, goal, muscle, or keyword.";
     }
 
     private async void OnResultSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (e.CurrentSelection.FirstOrDefault() is not SearchRow row)
+        var selected = e.CurrentSelection.FirstOrDefault();
+        if (selected is null)
+            return;
+
+        ResultsList.SelectedItem = null;
+        if (selected is SearchShowAllRow showAll)
         {
+            _caps[showAll.Kind] = 500;
+            Render();
             return;
         }
 
-        ResultsList.SelectedItem = null;
-        await Navigation.PushAsync(new ComplexDetailPage(_bundle, row.Complex));
+        if (selected is not SearchHitRow row)
+            return;
+
+        await OpenHitAsync(row.Hit);
+    }
+
+    private async Task OpenHitAsync(GlobalSearchHit hit)
+    {
+        if (_bundle.Data is null) return;
+        switch (hit.Kind)
+        {
+            case GlobalSearchKind.Complex:
+                if (hit.ComplexId is null) return;
+                var (complex, _) = ComplexResolver.Resolve(_bundle.Data.Complexes ?? new List<Complex>(), _bundle.Data.ComplexRedirects, hit.ComplexId.Value);
+                if (complex is null)
+                {
+                    await DisplayAlertAsync("No longer available", "This complex is no longer in the bundle.", "OK");
+                    return;
+                }
+                await Navigation.PushAsync(new ComplexDetailPage(_bundle, complex));
+                return;
+            case GlobalSearchKind.Conditioning:
+            {
+                var protocol = (_bundle.Data.Conditioning ?? new List<ConditioningProtocol>()).FirstOrDefault(p => p.Id == hit.ConditioningId);
+                if (protocol is null) { await Missing(); return; }
+                await Navigation.PushAsync(new ProtocolDetailPage(_bundle, protocol));
+                return;
+            }
+            case GlobalSearchKind.Program:
+            {
+                var program = (_bundle.Data.Programs ?? new List<Program>()).FirstOrDefault(p => p.Id == hit.ProgramId);
+                if (program is null) { await Missing(); return; }
+                await Navigation.PushAsync(new ProgramDetailPage(_bundle, program));
+                return;
+            }
+            case GlobalSearchKind.DayWorkout:
+            {
+                var workout = (_bundle.Data.DayWorkouts ?? new List<DayWorkout>()).FirstOrDefault(w => w.Id == hit.DayWorkoutId);
+                if (workout is null) { await Missing(); return; }
+                await Navigation.PushAsync(new DayWorkoutDetailPage(workout));
+                return;
+            }
+            case GlobalSearchKind.CareCard:
+            {
+                var card = (_bundle.Data.Care?.Cards ?? new List<CareCard>()).FirstOrDefault(c => string.Equals(c.CardId, hit.CareCardId, StringComparison.Ordinal));
+                if (card is null) { await Missing(); return; }
+                await Navigation.PushAsync(new CareCardDetailPage(_bundle, card));
+                return;
+            }
+        }
+
+        Task Missing() => DisplayAlertAsync("No longer available", "This item is no longer in the bundle.", "OK");
+    }
+}
+
+public sealed record SearchGroupHeader(string Label, int Count)
+{
+    public string Text => $"{Label} ({Count})";
+}
+
+public sealed record SearchHitRow(GlobalSearchHit Hit)
+{
+    public string Title => Hit.Title;
+    public string Subtitle => string.IsNullOrWhiteSpace(Hit.MatchedIn) ? Hit.Subtitle : $"{Hit.Subtitle} - matched {Hit.MatchedIn}";
+}
+
+public sealed record SearchShowAllRow(string Kind, string Label, int Remaining)
+{
+    public string Text => $"Show all {Label.ToLowerInvariant()} ({Remaining} more)";
+}
+
+public sealed class SearchRowTemplateSelector : DataTemplateSelector
+{
+    public DataTemplate? GroupTemplate { get; set; }
+    public DataTemplate? HitTemplate { get; set; }
+    public DataTemplate? ShowAllTemplate { get; set; }
+
+    protected override DataTemplate OnSelectTemplate(object item, BindableObject container)
+    {
+        return item switch
+        {
+            SearchGroupHeader => GroupTemplate!,
+            SearchShowAllRow => ShowAllTemplate!,
+            _ => HitTemplate!
+        };
     }
 }

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:data="clr-namespace:Aeon.Data;assembly=Aeon.Data"
+             x:Class="Aeon.App.Pages.FlaggedItemsPage"
+             Title="Flagged items">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Copy all" Clicked="OnCopyAll" />
+        <ToolbarItem Text="Clear all" Clicked="OnClearAll" />
+    </ContentPage.ToolbarItems>
+    <Grid RowDefinitions="Auto,*" Padding="0">
+        <Label x:Name="CountLabel" Padding="16,12,16,0" Style="{StaticResource SectionHint}" />
+        <Label x:Name="EmptyLabel" Grid.RowSpan="2" IsVisible="False"
+               HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+               Padding="32,0" Style="{StaticResource CardSubtitle}"
+               Text="No flagged items." />
+        <CollectionView x:Name="FlagsList" Grid.Row="1" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="data:FlagEntry">
+                    <Border Style="{StaticResource CardBorder}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding Type}" Style="{StaticResource CardSubtitle}" />
+                                <Label Text="{Binding Reason}" Style="{StaticResource CardSubtitle}" />
+                                <Label Text="{Binding Note}" Style="{StaticResource CardSubtitle}" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding CreatedUtc, StringFormat='{0:yyyy-MM-dd HH:mm} UTC'}" Style="{StaticResource CardSubtitle}" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1" Text="Delete" Clicked="OnDeleteClicked" CommandParameter="{Binding .}" Padding="10,6" FontSize="12" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
