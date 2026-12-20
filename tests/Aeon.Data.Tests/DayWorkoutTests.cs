@@ -26,7 +26,7 @@ public class DayWorkoutTests
         };
         var groups = DayWorkoutBrowseQuery.Groups(items);
         Assert.Equal(new[]{"Chest","Legs"}, groups.Select(g=>g.Header).ToArray());
-        Assert.Equal(new[]{"A","B"}, groups.Single(g=>g.Header=="Legs").Items.Select(i=>i.Name).ToArray());
+        Assert.Equal(new[]{"A","B"}, groups.Single(g=>g.Header=="Legs").AllItems.Select(i=>i.Name).ToArray());
     }
 
     private static string RepoRoot()

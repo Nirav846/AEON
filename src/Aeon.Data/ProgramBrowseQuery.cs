@@ -59,7 +59,7 @@ public static class ProgramBrowseQuery
         return Chips(scoped);
     }
 
-    public static IReadOnlyList<ProgramGroup> GroupsForSelection(IEnumerable<Program>? programs, string? selectedSportKey, string? selectedDayKey, IReadOnlyList<PinEntry>? pins = null)
+    public static IReadOnlyList<ProgramGroup> GroupsForSelection(IEnumerable<Program>? programs, string? selectedSportKey, string? selectedDayKey, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
     {
         var all = Normalize(programs);
         var sportOptions = SportOptions(all);
@@ -72,10 +72,10 @@ public static class ProgramBrowseQuery
         var dayKey = NormalizeSelection(selectedDayKey, dayOptions);
         if (IsAll(dayKey))
         {
-            return Groups(scoped, pins);
+            return Groups(scoped, pins, isAllSelection: IsAll(sportKey), expandedOverrides);
         }
 
-        if (!int.TryParse(dayKey.Trim(), out var days)) return Groups(scoped, pins);
+        if (!int.TryParse(dayKey.Trim(), out var days)) return Groups(scoped, pins, isAllSelection: IsAll(sportKey), expandedOverrides);
 
         var filtered = scoped.Where(p => (p.Sessions?.Count ?? 0) == days).ToList();
         var pinned = filtered.Where(p => PinRules.IsProgramPinned(pins, p, filtered))
@@ -91,7 +91,9 @@ public static class ProgramBrowseQuery
 
         var items = pinned.Concat(rest).ToList();
         var label = days == 1 ? "1 day" : $"{days} days";
-        return items.Count == 0 ? Array.Empty<ProgramGroup>() : new[] { new ProgramGroup(label, items) };
+        var header = label;
+        var expanded = GroupCollapse.Resolve(header, isAllSelection: false, expandedOverrides);
+        return items.Count == 0 ? Array.Empty<ProgramGroup>() : new[] { new ProgramGroup(header, items, expanded) };
     }
 
     public static string NormalizeSelection(string? selectedKey, IReadOnlyList<BrowseChip> options)
@@ -101,32 +103,10 @@ public static class ProgramBrowseQuery
         return options[0].Key;
     }
 
-        internal static string SportRoleKey(string? sport, string? role) => GroupHeader(sport, role);
+    internal static string SportRoleKey(string? sport, string? role) => GroupHeader(sport, role);
 
-    public static IReadOnlyList<ProgramGroup> GroupsForSelection(IEnumerable<Program>? programs, string? selectedKey, IReadOnlyList<PinEntry>? pins = null)
-    {
-        if (IsAll(selectedKey)) return Groups(programs, pins);
 
-        if (!int.TryParse(selectedKey?.Trim(), out var days)) return Groups(programs, pins);
-
-        var all = Normalize(programs).Where(p => (p.Sessions?.Count ?? 0) == days).ToList();
-        var pinned = all.Where(p => PinRules.IsProgramPinned(pins, p, all))
-            .OrderBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
-            .Select(p => ToRow(p, true))
-            .ToList();
-        var rest = all.Where(p => !PinRules.IsProgramPinned(pins, p, all))
-            .OrderBy(p => RoleSortKey(p.Role), StringComparer.Ordinal)
-            .ThenBy(p => p.Sessions?.Count ?? 0)
-            .ThenBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
-            .Select(p => ToRow(p, false))
-            .ToList();
-
-        var items = pinned.Concat(rest).ToList();
-        var label = days == 1 ? "1 day" : $"{days} days";
-        return items.Count == 0 ? Array.Empty<ProgramGroup>() : new[] { new ProgramGroup(label, items) };
-    }
-
-    public static IReadOnlyList<ProgramGroup> Groups(IEnumerable<Program>? programs, IReadOnlyList<PinEntry>? pins = null)
+    public static IReadOnlyList<ProgramGroup> Groups(IEnumerable<Program>? programs, IReadOnlyList<PinEntry>? pins = null, bool isAllSelection = true, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
     {
         var all = Normalize(programs);
         var pinned = all.Where(p => PinRules.IsProgramPinned(pins, p, all)).ToList();
@@ -142,7 +122,8 @@ public static class ProgramBrowseQuery
                     .OrderBy(r => RoleSortKey(r.Program?.Role), StringComparer.Ordinal)
                     .ThenBy(r => r.Program?.Sessions?.Count ?? 0)
                     .ThenBy(r => r.Program?.Name ?? string.Empty, StringComparer.Ordinal)
-                    .ToList()))
+                    .ToList(),
+                GroupCollapse.Resolve(g.Key, isAllSelection, expandedOverrides)))
             .ToList();
 
         if (pinned.Count > 0)
@@ -150,7 +131,7 @@ public static class ProgramBrowseQuery
             groups.Insert(0, new ProgramGroup("Pinned", pinned
                 .OrderBy(p => p.Name ?? string.Empty, StringComparer.Ordinal)
                 .Select(p => ToRow(p, true))
-                .ToList()));
+                .ToList(), isExpanded: true));
         }
         return groups;
     }
@@ -186,14 +167,6 @@ public static class ProgramBrowseQuery
 
     private static List<Program> Normalize(IEnumerable<Program>? programs)
         => (programs ?? Array.Empty<Program>()).Where(p => p is not null).Select(p => p!).ToList();
-}
-
-public sealed record ProgramGroup(string Header, IReadOnlyList<ProgramRow> Items) : IReadOnlyList<ProgramRow>
-{
-    public ProgramRow this[int index] => Items[index];
-    public int Count => Items.Count;
-    public IEnumerator<ProgramRow> GetEnumerator() => Items.GetEnumerator();
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
 public sealed record ProgramRow(Program Program, string DaysLabel, string GoalsLabel, int EntryCount, bool IsPinned = false)

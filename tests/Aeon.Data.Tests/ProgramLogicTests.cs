@@ -23,12 +23,12 @@ public sealed class ProgramLogicTests
 
         Assert.Equal(["Cricket", "Cricket · Batsman", "Tennis"], groups.Select(g => g.Header).ToArray());
         // Cricket role All first, then Batsman group ordered by session count then name
-        var batsman = groups.Single(g => g.Header == "Cricket · Batsman").Items;
+        var batsman = groups.Single(g => g.Header == "Cricket · Batsman").AllItems;
         Assert.Equal(["A Program", "D Program"], batsman.Select(r => r.Program.Name).ToArray()); // 1 day then 1 day name ordinal
         Assert.Equal("1 day", batsman[0].DaysLabel);
         Assert.Equal("Beginner-friendly", batsman[0].GoalsLabel);
 
-        var tennis = groups.Single(g => g.Header == "Tennis").Items.Single();
+        var tennis = groups.Single(g => g.Header == "Tennis").AllItems.Single();
         Assert.Equal("2 days a week", tennis.DaysLabel);
         Assert.Equal("Mass · Power", tennis.GoalsLabel);
         Assert.Equal(2, tennis.EntryCount);

@@ -39,8 +39,19 @@
                         SelectionChanged="OnDayWorkoutSelected">
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="data:DayWorkoutGroup">
-                    <Label Text="{Binding Header}"
-                           Style="{StaticResource SectionHint}" />
+                    <Grid Padding="16,12,16,4" ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnDayWorkoutGroupTapped" />
+                        </Grid.GestureRecognizers>
+                        <Label Text="{Binding DisplayHeader}"
+                               Style="{StaticResource SectionHint}"
+                               Margin="0" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Chevron}"
+                               Style="{StaticResource SectionHint}"
+                               Margin="0"
+                               HorizontalTextAlignment="End" />
+                    </Grid>
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
@@ -73,8 +84,19 @@
                         SelectionChanged="OnProgramSelected">
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="data:ProgramGroup">
-                    <Label Text="{Binding Header}"
-                           Style="{StaticResource SectionHint}" />
+                    <Grid Padding="16,12,16,4" ColumnDefinitions="*,Auto">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnProgramGroupTapped" />
+                        </Grid.GestureRecognizers>
+                        <Label Text="{Binding DisplayHeader}"
+                               Style="{StaticResource SectionHint}"
+                               Margin="0" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Chevron}"
+                               Style="{StaticResource SectionHint}"
+                               Margin="0"
+                               HorizontalTextAlignment="End" />
+                    </Grid>
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>

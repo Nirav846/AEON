@@ -64,11 +64,11 @@ public static class DayWorkoutBrowseQuery
         return options[0].Key;
     }
 
-    public static IReadOnlyList<DayWorkoutGroup> GroupsForSelection(IEnumerable<DayWorkout>? workouts, string? selectedKey, IReadOnlyList<PinEntry>? pins = null)
+    public static IReadOnlyList<DayWorkoutGroup> GroupsForSelection(IEnumerable<DayWorkout>? workouts, string? selectedKey, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
     {
         if (IsAll(selectedKey))
         {
-            return Groups(workouts, pins);
+            return Groups(workouts, pins, isAllSelection: true, expandedOverrides);
         }
 
         var key = selectedKey!.Trim();
@@ -84,10 +84,11 @@ public static class DayWorkoutBrowseQuery
             .Select(w => new DayWorkoutRow(w, false));
 
         var items = pinned.Concat(rest).ToList();
-        return items.Count == 0 ? Array.Empty<DayWorkoutGroup>() : new[] { new DayWorkoutGroup(key, items) };
+        var expanded = GroupCollapse.Resolve(key, isAllSelection: false, expandedOverrides);
+        return items.Count == 0 ? Array.Empty<DayWorkoutGroup>() : new[] { new DayWorkoutGroup(key, items, expanded) };
     }
 
-    public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts, IReadOnlyList<PinEntry>? pins = null)
+    public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts, IReadOnlyList<PinEntry>? pins = null, bool isAllSelection = true, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
     {
         var all = Normalize(workouts);
         var pinned = all.Where(w => PinRules.IsDayWorkoutPinned(pins, w.Id)).ToList();
@@ -101,7 +102,8 @@ public static class DayWorkoutBrowseQuery
                 g.Key,
                 g.OrderBy(w => w.Name ?? string.Empty, StringComparer.Ordinal)
                  .Select(w => new DayWorkoutRow(w, false))
-                 .ToList()))
+                 .ToList(),
+                GroupCollapse.Resolve(g.Key, isAllSelection, expandedOverrides)))
             .ToList();
 
         if (pinned.Count > 0)
@@ -110,7 +112,8 @@ public static class DayWorkoutBrowseQuery
                 "Pinned",
                 pinned.OrderBy(w => w.Name ?? string.Empty, StringComparer.Ordinal)
                       .Select(w => new DayWorkoutRow(w, true))
-                      .ToList());
+                      .ToList(),
+                isExpanded: true);
             groups.Insert(0, pinnedGroup);
         }
 
@@ -138,14 +141,6 @@ public static class DayWorkoutBrowseQuery
         "Conditioning" => 10,
         _ => 50
     };
-}
-
-public sealed record DayWorkoutGroup(string Header, IReadOnlyList<DayWorkoutRow> Items) : IReadOnlyList<DayWorkoutRow>
-{
-    public DayWorkoutRow this[int index] => Items[index];
-    public int Count => Items.Count;
-    public IEnumerator<DayWorkoutRow> GetEnumerator() => Items.GetEnumerator();
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
 public sealed record DayWorkoutRow(DayWorkout Workout, bool IsPinned = false)
