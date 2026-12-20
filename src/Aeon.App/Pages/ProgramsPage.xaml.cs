@@ -1,6 +1,7 @@
 using Aeon.App.Services;
 using Aeon.Data;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Maui.Controls;
 using Microsoft.Maui.Storage;
 
 namespace Aeon.App.Pages;
@@ -18,6 +19,8 @@ public partial class ProgramsPage : ContentPage
     private string _selectedDayMuscle = Preferences.Default.Get(DayMusclePrefKey, DayWorkoutBrowseQuery.AllKey);
     private string _selectedProgramSport = Preferences.Default.Get(ProgramSportPrefKey, ProgramBrowseQuery.AllKey);
     private string _selectedProgramDays = Preferences.Default.Get(ProgramDaysPrefKey, ProgramBrowseQuery.AllKey);
+    private readonly Dictionary<string, bool> _dayExpandedOverrides = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, bool> _programExpandedOverrides = new(StringComparer.Ordinal);
 
     public ProgramsPage(BundleService bundle)
     {
@@ -84,8 +87,8 @@ public partial class ProgramsPage : ContentPage
         var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport);
         _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayChipOptions);
 
-        DayWorkoutsList.ItemsSource = DayWorkoutBrowseQuery.GroupsForSelection(dayWorkouts, _selectedDayMuscle, _pins?.Pins);
-        ProgramsList.ItemsSource = ProgramBrowseQuery.GroupsForSelection(programs, _selectedProgramSport, _selectedProgramDays, _pins?.Pins);
+        DayWorkoutsList.ItemsSource = DayWorkoutBrowseQuery.GroupsForSelection(dayWorkouts, _selectedDayMuscle, _pins?.Pins, _dayExpandedOverrides);
+        ProgramsList.ItemsSource = ProgramBrowseQuery.GroupsForSelection(programs, _selectedProgramSport, _selectedProgramDays, _pins?.Pins, _programExpandedOverrides);
 
         DayWorkoutsList.IsVisible = _showDayWorkouts;
         ProgramsList.IsVisible = !_showDayWorkouts;
@@ -147,6 +150,7 @@ public partial class ProgramsPage : ContentPage
             var idx = Array.IndexOf(labels, choice);
             if (idx < 0) return;
             _selectedDayMuscle = options[idx].Key;
+            _dayExpandedOverrides.Clear();
             ApplySection();
             return;
         }
@@ -160,12 +164,14 @@ public partial class ProgramsPage : ContentPage
         _selectedProgramSport = sportOptions[sidx].Key;
         var dayOptions = ProgramBrowseQuery.DayChipsForSport(_bundle.Data.Programs ?? new List<Program>(), _selectedProgramSport);
         _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayOptions);
+        _programExpandedOverrides.Clear();
         ApplySection();
     }
 
     private void OnDayChipSelected(string key)
     {
         _selectedProgramDays = key;
+        _programExpandedOverrides.Clear();
         ApplySection();
     }
 
@@ -229,6 +235,33 @@ public partial class ProgramsPage : ContentPage
 
         ProgramsList.SelectedItem = null;
         await Navigation.PushAsync(new ProgramDetailPage(_bundle, row.Program));
+    }
+
+    private void OnDayWorkoutGroupTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is not DayWorkoutGroup group) return;
+        if (string.Equals(group.Header, GroupCollapse.PinnedHeader, StringComparison.Ordinal)) return;
+        group.IsExpanded = !group.IsExpanded;
+        _dayExpandedOverrides[group.Header] = group.IsExpanded;
+        RefreshGroup(DayWorkoutsList);
+    }
+
+    private void OnProgramGroupTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is not ProgramGroup group) return;
+        if (string.Equals(group.Header, GroupCollapse.PinnedHeader, StringComparison.Ordinal)) return;
+        group.IsExpanded = !group.IsExpanded;
+        _programExpandedOverrides[group.Header] = group.IsExpanded;
+        RefreshGroup(ProgramsList);
+    }
+
+    private static void RefreshGroup(CollectionView list)
+    {
+        // Re-assign ItemsSource to force grouped CollectionView to re-render header/items.
+        // (IsGrouped CollectionView doesn't observe group item changes.)
+        var source = list.ItemsSource;
+        list.ItemsSource = null;
+        list.ItemsSource = source;
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e)
