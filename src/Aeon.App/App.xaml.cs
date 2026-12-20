@@ -1,5 +1,6 @@
 ﻿using Aeon.Data;
 using Aeon.App.Services;
+using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -43,11 +44,44 @@ public partial class App : Application
 	private void ApplySavedTheme()
 	{
 		var choice = ThemeChoiceParser.Parse(Preferences.Default.Get(ThemeChoiceParser.PreferenceKey, "system"));
+		ApplyTrueBlackPalette(choice);
 		UserAppTheme = choice switch
 		{
 			ThemeChoice.Light => AppTheme.Light,
-			ThemeChoice.Dark => AppTheme.Dark,
+			ThemeChoice.Dark or ThemeChoice.TrueBlack => AppTheme.Dark,
 			_ => AppTheme.Unspecified,
 		};
+	}
+
+	internal static void ApplyTrueBlackPalette(ThemeChoice choice)
+	{
+		// AppThemeBinding resolves StaticResource values when a page loads.
+		// True black uses Dark mode but swaps the dark semantic palette keys to
+		// pure-black values before the first window is created. This is least-risk
+		// and keeps XAML/theme lint unchanged; switching to/from True black needs restart.
+		var sourceSuffix = choice == ThemeChoice.TrueBlack ? "TrueBlack" : "Dark";
+		var keys = new[]
+		{
+			"PageBackground",
+			"Surface",
+			"SurfaceAlt",
+			"TextPrimary",
+			"TextSecondary",
+			"TextOnAccent",
+			"Border",
+			"Accent",
+			"SuccessText",
+			"Danger",
+		};
+
+		foreach (var key in keys)
+		{
+			var sourceKey = key + sourceSuffix;
+			var darkKey = key + "Dark";
+			if (Current?.Resources.TryGetValue(sourceKey, out var value) == true && value is Color color)
+			{
+				Current.Resources[darkKey] = color;
+			}
+		}
 	}
 }

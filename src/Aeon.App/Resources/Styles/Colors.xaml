@@ -70,6 +70,20 @@
     <Color x:Key="BorderLight">#767680</Color>
     <Color x:Key="BorderDark">#7A7A86</Color>
 
+    <!-- True black dark variant. Applied by copying these over the *Dark keys at startup
+         when ThemeChoice.TrueBlack is selected (before first window). Kept as named keys so
+         the values stay in one place and theme lint can verify them. -->
+    <Color x:Key="PageBackgroundTrueBlack">#000000</Color>
+    <Color x:Key="SurfaceTrueBlack">#141414</Color>
+    <Color x:Key="SurfaceAltTrueBlack">#1E1E1E</Color>
+    <Color x:Key="TextPrimaryTrueBlack">#F2F2F5</Color>
+    <Color x:Key="TextSecondaryTrueBlack">#C8C8D2</Color>
+    <Color x:Key="TextOnAccentTrueBlack">#1A152E</Color>
+    <Color x:Key="BorderTrueBlack">#6E6E6E</Color>
+    <Color x:Key="AccentTrueBlack">#A89AF8</Color>
+    <Color x:Key="SuccessTextTrueBlack">#7ED19A</Color>
+    <Color x:Key="DangerTrueBlack">#E57373</Color>
+
     <!-- Semantic feedback/status colors. -->
     <Color x:Key="SuccessText">#2F6D42</Color>
     <Color x:Key="SuccessTextDark">#7ED19A</Color>

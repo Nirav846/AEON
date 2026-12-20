@@ -5,6 +5,7 @@ public enum ThemeChoice
     System = 0,
     Light = 1,
     Dark = 2,
+    TrueBlack = 3,
 }
 
 public static class ThemeChoiceParser
@@ -23,6 +24,7 @@ public static class ThemeChoiceParser
             "system" => ThemeChoice.System,
             "light" => ThemeChoice.Light,
             "dark" => ThemeChoice.Dark,
+            "true_black" => ThemeChoice.TrueBlack,
             _ => ThemeChoice.System,
         };
     }
@@ -31,6 +33,7 @@ public static class ThemeChoiceParser
     {
         ThemeChoice.Light => "light",
         ThemeChoice.Dark => "dark",
+        ThemeChoice.TrueBlack => "true_black",
         _ => "system",
     };
 }

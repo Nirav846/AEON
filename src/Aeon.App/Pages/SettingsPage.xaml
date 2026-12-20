@@ -23,7 +23,15 @@
                                      Content="Dark"
                                      GroupName="ThemeChoice"
                                      CheckedChanged="OnThemeChanged" />
+                        <RadioButton x:Name="TrueBlackThemeRadio"
+                                     Content="True black"
+                                     GroupName="ThemeChoice"
+                                     CheckedChanged="OnThemeChanged" />
                     </VerticalStackLayout>
+                    <Label x:Name="ThemeRestartHint"
+                           IsVisible="False"
+                           Text="Restart the app to fully apply True black."
+                           Style="{StaticResource CardSubtitle}" />
                 </VerticalStackLayout>
             </Border>
 
