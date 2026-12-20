@@ -212,20 +212,22 @@ public class ProgramTests
     }
 
     [Fact]
-    public void RealBundle_ContainsTwentyTwoApprovedPrograms_TwoBodybuildingFivePickleballSixTennisSixCricketThreeVolleyball()
+    public void RealBundle_ContainsTwentyEightApprovedPrograms_TwoBodybuildingFivePickleballSixTennisTwelveCricketThreeVolleyball()
     {
         var bundle = LoadBundle();
         var programs = bundle.Programs.OrderBy(p => p.Id).ToList();
 
-        Assert.Equal(22, programs.Count);
+        Assert.Equal(28, programs.Count);
         Assert.All(programs, p => Assert.True(p.Id > 1, $"program id {p.Id} should be > 1 (starter retired)"));
         Assert.Equal(2, programs.Count(p => p.Sport == "Bodybuilding"));
         Assert.Equal(5, programs.Count(p => p.Sport == "Pickleball"));
         Assert.Equal(6, programs.Count(p => p.Sport == "Tennis"));
-        Assert.Equal(6, programs.Count(p => p.Sport == "Cricket"));
+        Assert.Equal(12, programs.Count(p => p.Sport == "Cricket"));
         Assert.Equal(3, programs.Count(p => p.Sport == "Volleyball"));
         Assert.Equal(3, programs.Count(p => p.Sport == "Cricket" && p.Role == "Batsman"));
         Assert.Equal(3, programs.Count(p => p.Sport == "Cricket" && p.Role == "Pacer"));
+        Assert.Equal(3, programs.Count(p => p.Sport == "Cricket" && p.Role == "Spinner"));
+        Assert.Equal(3, programs.Count(p => p.Sport == "Cricket" && p.Role == "WK"));
 
         var split = Assert.Single(programs, p => p.Name == "Bodybuilding 5-Day Muscle-Group Split");
         var upperLower = Assert.Single(programs, p => p.Name == "Bodybuilding 4-Day Upper/Lower Hypertrophy");
