@@ -4,6 +4,7 @@
              x:Class="Aeon.App.Pages.CareCardDetailPage">
     <ContentPage.ToolbarItems>
         <ToolbarItem x:Name="PinItem" Text="Pin" Clicked="OnTogglePin" />
+        <ToolbarItem Text="Flag" Clicked="OnFlag" />
         <ToolbarItem Text="Copy card" Clicked="OnCopyCard" />
     </ContentPage.ToolbarItems>
     <ScrollView>

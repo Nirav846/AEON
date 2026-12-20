@@ -15,6 +15,7 @@ public partial class CareCardDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
     private readonly PinStore? _pins;
+    private readonly FlagStore? _flags;
     private readonly CareCard _card;
     private readonly VerticalStackLayout _backOffDetails = new() { Spacing = 4, IsVisible = false };
     private Button? _backOffToggle;
@@ -43,7 +44,9 @@ public partial class CareCardDetailPage : ContentPage
     {
         InitializeComponent();
         _bundle = bundle;
-        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        _pins = services?.GetService<PinStore>();
+        _flags = services?.GetService<FlagStore>();
         _card = card;
         Title = card.Title;
         Build();
@@ -68,6 +71,12 @@ public partial class CareCardDetailPage : ContentPage
         if (_pins is null) return;
         await _pins.ToggleCareCardAsync(_card.CardId, _card.Title);
         UpdatePinIcon();
+    }
+
+    private async void OnFlag(object? sender, EventArgs e)
+    {
+        if (_flags is null) return;
+        await FlagUi.SaveFlagAsync(this, _flags, "care_card", _card.CardId, _card.Title);
     }
 
     private void Build()

@@ -4,6 +4,7 @@
              x:Class="Aeon.App.Pages.ProgramDetailPage">
     <ContentPage.ToolbarItems>
         <ToolbarItem x:Name="PinItem" Text="Pin" Clicked="OnTogglePin" />
+        <ToolbarItem Text="Flag" Clicked="OnFlag" />
         <ToolbarItem Text="Copy program" Clicked="OnCopyProgram" />
     </ContentPage.ToolbarItems>
     <ScrollView>

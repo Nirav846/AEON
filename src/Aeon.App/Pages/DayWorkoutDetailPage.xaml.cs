@@ -8,12 +8,15 @@ namespace Aeon.App.Pages;
 public partial class DayWorkoutDetailPage : ContentPage
 {
     private readonly PinStore? _pins;
+    private readonly FlagStore? _flags;
     private readonly DayWorkout _workout;
 
     public DayWorkoutDetailPage(DayWorkout workout)
     {
         InitializeComponent();
-        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        _pins = services?.GetService<PinStore>();
+        _flags = services?.GetService<FlagStore>();
         _workout = workout;
         Title = workout.Name;
         Build();
@@ -38,6 +41,12 @@ public partial class DayWorkoutDetailPage : ContentPage
         if (_pins is null) return;
         await _pins.ToggleDayWorkoutAsync(_workout.Id, _workout.Name);
         UpdatePinIcon();
+    }
+
+    private async void OnFlag(object? sender, EventArgs e)
+    {
+        if (_flags is null) return;
+        await FlagUi.SaveFlagAsync(this, _flags, "day_workout", _workout.Id, _workout.Name);
     }
 
     private void Build()

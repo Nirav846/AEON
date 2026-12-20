@@ -38,6 +38,15 @@
 
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
+                    <Label Text="Flagged items" Style="{StaticResource CardTitle}" />
+                    <Label x:Name="FlaggedCountLabel" Text="Items you flagged for follow-up."
+                           Style="{StaticResource CardSubtitle}" />
+                    <Button Text="Flagged items" Clicked="OnOpenFlaggedItems" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="10">
                     <Label Text="Workouts" Style="{StaticResource CardTitle}" />
                     <Label Text="Saved workouts are stored on this device."
                            Style="{StaticResource CardSubtitle}" />

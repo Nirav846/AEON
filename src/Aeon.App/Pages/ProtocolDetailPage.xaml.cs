@@ -11,13 +11,16 @@ public partial class ProtocolDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
     private readonly PinStore? _pins;
+    private readonly FlagStore? _flags;
     private readonly ConditioningProtocol _protocol;
 
     public ProtocolDetailPage(BundleService bundle, ConditioningProtocol protocol)
     {
         InitializeComponent();
         _bundle = bundle;
-        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        _pins = services?.GetService<PinStore>();
+        _flags = services?.GetService<FlagStore>();
         _protocol = protocol;
         Title = protocol.Name;
         Build();
@@ -42,6 +45,12 @@ public partial class ProtocolDetailPage : ContentPage
         if (_pins is null) return;
         await _pins.ToggleConditioningAsync(_protocol.Id, _protocol.Name);
         UpdatePinIcon();
+    }
+
+    private async void OnFlag(object? sender, EventArgs e)
+    {
+        if (_flags is null) return;
+        await FlagUi.SaveFlagAsync(this, _flags, "conditioning", _protocol.Id, _protocol.Name);
     }
 
     private void Build()

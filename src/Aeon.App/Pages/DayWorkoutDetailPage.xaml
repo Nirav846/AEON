@@ -4,6 +4,7 @@
              x:Class="Aeon.App.Pages.DayWorkoutDetailPage">
     <ContentPage.ToolbarItems>
         <ToolbarItem x:Name="PinItem" Text="Pin" Clicked="OnTogglePin" />
+        <ToolbarItem Text="Flag" Clicked="OnFlag" />
         <ToolbarItem Text="Copy to clipboard" Clicked="OnCopy" />
     </ContentPage.ToolbarItems>
     <ScrollView>

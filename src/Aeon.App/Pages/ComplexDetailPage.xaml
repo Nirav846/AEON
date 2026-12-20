@@ -4,6 +4,7 @@
              x:Class="Aeon.App.Pages.ComplexDetailPage">
     <ContentPage.ToolbarItems>
         <ToolbarItem x:Name="PinItem" Text="Pin" Clicked="OnTogglePin" />
+        <ToolbarItem Text="Flag" Clicked="OnFlag" />
         <ToolbarItem Text="Add to workout" Clicked="OnAddToWorkout" />
     </ContentPage.ToolbarItems>
     <ScrollView>

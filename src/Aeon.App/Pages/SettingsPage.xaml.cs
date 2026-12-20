@@ -9,20 +9,29 @@ public partial class SettingsPage : ContentPage
 {
     private bool _syncing;
     private readonly BackupService? _backup;
+    private readonly FlagStore? _flags;
 
     public SettingsPage()
     {
         InitializeComponent();
-        _backup = Application.Current?.Handler?.MauiContext?.Services.GetService<BackupService>();
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        _backup = services?.GetService<BackupService>();
+        _flags = services?.GetService<FlagStore>();
         _backup?.EnsureSubscribed();
         SetCurrentChoice();
         RefreshBackup();
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         RefreshBackup();
+        if (_flags is not null)
+        {
+            await _flags.LoadAsync();
+            var count = _flags.Flags.Count;
+            FlaggedCountLabel.Text = count == 1 ? "1 flagged item saved on this device." : $"{count} flagged items saved on this device.";
+        }
     }
 
     private void SetCurrentChoice()
@@ -70,6 +79,12 @@ public partial class SettingsPage : ContentPage
             services.GetRequiredService<BundleService>(),
             services.GetRequiredService<PinStore>(),
             services.GetRequiredService<WorkoutStore>()));
+    }
+
+    private async void OnOpenFlaggedItems(object? sender, EventArgs e)
+    {
+        if (_flags is null) return;
+        await Navigation.PushAsync(new FlaggedItemsPage(_flags));
     }
 
     private async void OnOpenWorkouts(object? sender, EventArgs e)

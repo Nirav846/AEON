@@ -12,13 +12,16 @@ public partial class ProgramDetailPage : ContentPage
 {
     private readonly BundleService _bundle;
     private readonly PinStore? _pins;
+    private readonly FlagStore? _flags;
     private readonly Program _program;
 
     public ProgramDetailPage(BundleService bundle, Program program)
     {
         InitializeComponent();
         _bundle = bundle;
-        _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        _pins = services?.GetService<PinStore>();
+        _flags = services?.GetService<FlagStore>();
         _program = program;
         Title = program.Name;
         Build();
@@ -44,6 +47,12 @@ public partial class ProgramDetailPage : ContentPage
         if (_pins is null) return;
         await _pins.ToggleProgramAsync(_program, _bundle.Data?.Programs);
         UpdatePinIcon();
+    }
+
+    private async void OnFlag(object? sender, EventArgs e)
+    {
+        if (_flags is null) return;
+        await FlagUi.SaveFlagAsync(this, _flags, "program", _program.Id, _program.Name);
     }
 
     private void Build()
