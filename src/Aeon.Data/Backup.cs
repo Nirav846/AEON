@@ -160,8 +160,16 @@ public static class BackupCodec
             {
                 var e = w.Entries[i];
                 if (e is null) return "Backup file contains an invalid workout entry.";
-                if (e.RefType != "complex" && e.RefType != "conditioning") return "Backup file contains an invalid workout entry type.";
-                if (e.RefId <= 0) return "Backup file contains an invalid workout entry id.";
+                if (e.RefType != "complex" && e.RefType != "conditioning" && e.RefType != "exercise")
+                    return "Backup file contains an invalid workout entry type.";
+                if (e.RefType == "exercise")
+                {
+                    if (e.RefId != 0) return "Backup file contains an invalid exercise entry id.";
+                }
+                else
+                {
+                    if (e.RefId <= 0) return "Backup file contains an invalid workout entry id.";
+                }
             }
         }
 

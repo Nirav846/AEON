@@ -42,6 +42,7 @@ public sealed class WorkoutEntry
 {
     public const string RefComplex = "complex";
     public const string RefConditioning = "conditioning";
+    public const string RefExercise = "exercise";
 
     [JsonPropertyName("ref_type")] public string RefType { get; set; } = RefComplex;
     [JsonPropertyName("ref_id")] public int RefId { get; set; }
@@ -60,6 +61,12 @@ public static class WorkoutText
 {
     public static ResolvedEntry Resolve(Bundle? bundle, WorkoutEntry entry)
     {
+        if (entry.RefType == WorkoutEntry.RefExercise)
+        {
+            var name = string.IsNullOrWhiteSpace(entry.NameSnapshot) ? "Exercise" : entry.NameSnapshot;
+            return new ResolvedEntry(name, "Exercise", null, null, true);
+        }
+
         if (bundle is not null && entry.RefType == WorkoutEntry.RefConditioning)
         {
             var p = bundle.Conditioning.FirstOrDefault(x => x.Id == entry.RefId);

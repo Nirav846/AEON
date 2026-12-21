@@ -778,6 +778,71 @@ def check_program_record(path, line_no, r, schema, ctx, schema_only=False):
                     f"{label} role '{role}' does not exist for {sport} among complexes - "
                     f"use 'All' or one of {sorted(sport_roles)}")
 
+    weeks = r.get("weeks")
+    week_count = None
+    if weeks is not None:
+        if not isinstance(weeks, list):
+            yield_error(path, line_no, f"{label} weeks must be an array")
+        else:
+            seen_week_nums = set()
+            for i, w in enumerate(weeks, 1):
+                if not isinstance(w, dict):
+                    yield_error(path, line_no, f"{label} weeks[{i}] must be an object")
+                    continue
+                num = w.get("week")
+                if not isinstance(num, int):
+                    yield_error(path, line_no, f"{label} weeks[{i}] week must be an integer")
+                else:
+                    if num != i:
+                        yield_error(path, line_no, f"{label} weeks[{i}] week must be {i} in order")
+                    if num in seen_week_nums:
+                        yield_error(path, line_no, f"{label} week number {num} is duplicated")
+                    seen_week_nums.add(num)
+                lab = w.get("label")
+                if not isinstance(lab, str) or not lab.strip():
+                    yield_error(path, line_no, f"{label} weeks[{i}] label must be a non-empty string")
+                elif lab != lab.strip():
+                    yield_error(path, line_no, f"{label} weeks[{i}] label has leading or trailing spaces")
+            week_count = len(weeks)
+
+    waves = r.get("waves")
+    wave_map = {}
+    if waves is not None:
+        if not isinstance(waves, list):
+            yield_error(path, line_no, f"{label} waves must be an array")
+        else:
+            if weeks is None:
+                yield_error(path, line_no, f"{label} waves requires weeks")
+            for i, w in enumerate(waves, 1):
+                if not isinstance(w, dict):
+                    yield_error(path, line_no, f"{label} waves[{i}] must be an object")
+                    continue
+                key = w.get("key")
+                if not isinstance(key, str) or not key.strip():
+                    yield_error(path, line_no, f"{label} waves[{i}] key must be a non-empty string")
+                else:
+                    if key in wave_map:
+                        yield_error(path, line_no, f"{label} wave key '{key}' is duplicated")
+                    wave_map[key] = w
+                wweeks = w.get("weeks")
+                if not isinstance(wweeks, list):
+                    yield_error(path, line_no, f"{label} waves[{i}] weeks must be an array")
+                else:
+                    if week_count is not None and len(wweeks) != week_count:
+                        yield_error(path, line_no,
+                                    f"{label} wave '{key}' has {len(wweeks)} week value(s) but program declares {week_count} week(s)")
+                    for j, val in enumerate(wweeks, 1):
+                        if not isinstance(val, str) or not val.strip():
+                            yield_error(path, line_no, f"{label} wave '{key}' week {j} must be a non-empty string")
+                        elif val != val.strip():
+                            yield_error(path, line_no, f"{label} wave '{key}' week {j} has leading or trailing spaces")
+
+    week_rules = r.get("week_rules")
+    if week_rules is not None and isinstance(week_rules, list):
+        for i, rule in enumerate(week_rules, 1):
+            if isinstance(rule, str) and rule != rule.strip():
+                yield_error(path, line_no, f"{label} week_rules[{i}] has leading or trailing spaces")
+
     sessions = r.get("sessions")
     if not isinstance(sessions, list):
         return
@@ -797,6 +862,11 @@ def check_program_record(path, line_no, r, schema, ctx, schema_only=False):
         else:
             seen_session_names[skey] = si
 
+        if "duration_min" in s:
+            dm = s.get("duration_min")
+            if not isinstance(dm, int) or isinstance(dm, bool):
+                yield_error(path, line_no, f"{label} session {si} '{sname}' duration_min must be an integer")
+
         entries = s.get("entries")
         if not isinstance(entries, list):
             continue
@@ -808,12 +878,42 @@ def check_program_record(path, line_no, r, schema, ctx, schema_only=False):
             where = f"{label} session {si} '{sname}' position {pos}"
             check_program_text(path, line_no, where, e)
 
-            ref, rid = e.get("ref"), e.get("id")
+            ref = e.get("ref")
+            rid = e.get("id")
+            wave = e.get("wave")
+
+            if "rest" in e:
+                rest = e.get("rest")
+                if not isinstance(rest, str) or not rest.strip():
+                    yield_error(path, line_no, f"{where}: rest must be a non-empty string")
+                elif rest != rest.strip():
+                    yield_error(path, line_no, f"{where}: rest has leading or trailing spaces")
+
+            if wave is not None:
+                if not isinstance(wave, str) or not wave.strip():
+                    yield_error(path, line_no, f"{where}: wave must be a non-empty string")
+                else:
+                    if weeks is None or waves is None:
+                        yield_error(path, line_no, f"{where}: wave '{wave}' requires program weeks and waves")
+                    elif wave not in wave_map:
+                        yield_error(path, line_no, f"{where}: wave '{wave}' is not defined in program waves")
+
+            if ref == "exercise":
+                if rid is not None:
+                    yield_error(path, line_no, f"{where}: exercise entries must not have an id")
+                ename = e.get("name")
+                if not isinstance(ename, str) or not ename.strip():
+                    yield_error(path, line_no, f"{where}: exercise entry requires a name")
+                elif ename != ename.strip():
+                    yield_error(path, line_no, f"{where}: exercise name has leading or trailing spaces")
+                continue
+
             key = (ref, rid)
-            if key in seen_refs:
+            if key in seen_refs and ref in ("complex", "conditioning") and isinstance(rid, int):
                 yield_error(path, line_no,
                             f"{where}: repeats {ref} id {rid} in the same session")
-            seen_refs.add(key)
+            if ref in ("complex", "conditioning") and isinstance(rid, int):
+                seen_refs.add(key)
 
             if ref == "complex":
                 pool = ctx["complexes"]
@@ -821,6 +921,9 @@ def check_program_record(path, line_no, r, schema, ctx, schema_only=False):
                 pool = ctx["conditioning"]
             else:
                 continue                    # schema enum already reported it
+
+            if not isinstance(rid, int):
+                continue
 
             rec = pool.get(rid)
             if rec is None:

@@ -24,6 +24,33 @@ public class ClipboardTextFormatterTests
     }
 
     [Fact]
+    public void ProgramDay_V2_ShowsWeekRulesSectionsAndSelectedWeekRx()
+    {
+        var bundle = new Bundle { Complexes = new List<Complex>{ new Complex{ Id=1, Name="Squat", Sport="Bodybuilding", Role="All", Category="Knee Dom", Focus="f", Execution="e", Swap="s", Status="approved" } } };
+        var program = new Program {
+            Name="P1",
+            WeekRules = new List<string>{"Use RPE."},
+            Weeks = new List<ProgramWeek>{ new(){ Week=1, Label="Build" }, new(){ Week=2, Label="Deload" } },
+            Waves = new List<ProgramWave>{ new(){ Key="main", Weeks=new List<string>{"4 x 5","3 x 3"} } },
+            Sessions = new List<ProgramSession>{ new(){ Name="Day A", Entries = new List<ProgramEntry>{
+                new(){ Kind="exercise", Name="Trap Bar Deadlift", Rx="4 x 5", Wave="main", Section="Strength", Rest="2 min", Note="Brace" },
+                new(){ Kind="complex", Id=1, Rx="3 x 5", Section="Power" }
+            } } }
+        };
+
+        var text = ClipboardTextFormatter.ForProgramDay(program, program.Sessions[0], bundle, 2);
+
+        Assert.Contains("P1 - Day A", text);
+        Assert.Contains("Wk 2 Deload", text);
+        Assert.Contains("Week rules:", text);
+        Assert.Contains("- Use RPE.", text);
+        Assert.Contains("[Strength]", text);
+        Assert.Contains("1. Trap Bar Deadlift - 3 x 3 | Rest: 2 min | Note: Brace", text);
+        Assert.Contains("[Power]", text);
+        Assert.Contains("2. Squat - 3 x 5", text);
+    }
+
+    [Fact]
     public void ProgramDay_UsesResolvedNamesAndRx()
     {
         var bundle = new Bundle { Complexes = new List<Complex>{ new Complex{ Id=1, Name="Squat", Sport="Bodybuilding", Role="All", Category="Knee Dom", Focus="f", Execution="e", Swap="s", Equipment=new List<string>{"Barbell"}, Status="approved"} }, Conditioning = new List<ConditioningProtocol>() };

@@ -94,14 +94,30 @@ public sealed record Program
     [JsonPropertyName("goals")] public List<string> Goals { get; init; } = new();
     [JsonPropertyName("summary")] public string Summary { get; init; } = "";
     [JsonPropertyName("progression")] public string? Progression { get; init; }
+    [JsonPropertyName("weeks")] public List<ProgramWeek>? Weeks { get; init; }
+    [JsonPropertyName("waves")] public List<ProgramWave>? Waves { get; init; }
+    [JsonPropertyName("week_rules")] public List<string>? WeekRules { get; init; }
     [JsonPropertyName("sessions")] public List<ProgramSession> Sessions { get; init; } = new();
     [JsonPropertyName("status")] public string Status { get; init; } = "";
+}
+
+public sealed record ProgramWeek
+{
+    [JsonPropertyName("week")] public int Week { get; init; }
+    [JsonPropertyName("label")] public string Label { get; init; } = "";
+}
+
+public sealed record ProgramWave
+{
+    [JsonPropertyName("key")] public string Key { get; init; } = "";
+    [JsonPropertyName("weeks")] public List<string> Weeks { get; init; } = new();
 }
 
 public sealed record ProgramSession
 {
     [JsonPropertyName("name")] public string Name { get; init; } = "";
     [JsonPropertyName("focus")] public string Focus { get; init; } = "";
+    [JsonPropertyName("duration_min")] public int? DurationMin { get; init; }
     [JsonPropertyName("entries")] public List<ProgramEntry> Entries { get; init; } = new();
 }
 
@@ -110,8 +126,12 @@ public sealed record ProgramSession
 public sealed record ProgramEntry
 {
     [JsonPropertyName("ref")] public string Kind { get; init; } = "";
-    [JsonPropertyName("id")] public int Id { get; init; }
+    [JsonPropertyName("id")] public int? Id { get; init; }
+    [JsonPropertyName("name")] public string? Name { get; init; }
     [JsonPropertyName("rx")] public string Rx { get; init; } = "";
+    [JsonPropertyName("section")] public string? Section { get; init; }
+    [JsonPropertyName("wave")] public string? Wave { get; init; }
+    [JsonPropertyName("rest")] public string? Rest { get; init; }
     [JsonPropertyName("note")] public string? Note { get; init; }
 }
 

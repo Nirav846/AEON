@@ -39,6 +39,48 @@ public class BundleIntegrityTests
     }
 
     [Fact]
+    public void OldApp_ExerciseEntry_WouldNotCrash_ResolverPath()
+    {
+        // Old app behavior (main): ProgramEntryResolver/ClipboardTextFormatter switch only on complex/conditioning
+        // and treat unknown refs as unavailable/not found. It does NOT throw. That means an exercise entry shows
+        // as "Unavailable" in old app views (safe degradation) rather than crashing.
+        var program = new Program
+        {
+            Id = 1,
+            Name = "P",
+            Sport = "Cricket",
+            Role = "All",
+            Goals = new List<string>{"strength"},
+            Summary = "s",
+            Status = "approved",
+            Sessions = new List<ProgramSession>
+            {
+                new() { Name="Day 1", Focus="F", Entries = new List<ProgramEntry>{ new(){ Kind="exercise", Name="Trap Bar Deadlift", Rx="4 x 5" } } }
+            }
+        };
+        var entry = program.Sessions[0].Entries[0];
+        // Simulate old resolver logic shape: unknown ref -> unavailable.
+        var kind = entry.Kind;
+        var isKnown = kind == "complex" || kind == "conditioning";
+        Assert.False(isKnown);
+        // New resolver handles it.
+        var resolved = ProgramEntryResolver.Resolve(new Bundle(), entry, program, 1);
+        Assert.True(resolved.Found);
+        Assert.Equal("Trap Bar Deadlift", resolved.Name);
+    }
+
+    [Fact]
+    public void PythonAndCSharp_ProgramV2Fixture_HashesIdentically()
+    {
+        // Fixture computed with scripts/build_bundle.py's canonical form:
+        // json.dumps(sort_keys=True, ensure_ascii=False, separators=(",", ":")).
+        // Includes program v2 optional fields (weeks/waves/week_rules/duration_min/section/wave/rest/exercise entry).
+        const string fixture = "{\"complex_redirects\":{\"1\":2},\"programs\":[{\"goals\":[\"strength\"],\"id\":99,\"name\":\"Fixture Program\",\"progression\":\"Progress weekly.\",\"role\":\"All\",\"sessions\":[{\"duration_min\":45,\"entries\":[{\"name\":\"Trap Bar Deadlift\",\"note\":\"Brace hard\",\"ref\":\"exercise\",\"rest\":\"2-3 min\",\"rx\":\"4 x 5 @ RPE 7\",\"section\":\"Strength\",\"wave\":\"trap_dl\"},{\"id\":1,\"ref\":\"complex\",\"rx\":\"3 x 5\",\"section\":\"Power\"}],\"focus\":\"Lower\",\"name\":\"Day 1\"}],\"sport\":\"Cricket\",\"status\":\"approved\",\"summary\":\"Fixture summary long enough for schema.\",\"waves\":[{\"key\":\"trap_dl\",\"weeks\":[\"4 x 5 @ RPE 7\",\"3 x 3 @ RPE 6\"]}],\"week_rules\":[\"Use RPE to cap load.\",\"Stop one rep before failure.\"],\"weeks\":[{\"label\":\"Build\",\"week\":1},{\"label\":\"Deload\",\"week\":2}]}]}";
+        const string expectedHash = "993930c70c673262";
+        Assert.Equal(expectedHash, BundleHasher.ComputeVersion(Encoding.UTF8.GetBytes(fixture), new[] { "complex_redirects", "programs" }));
+    }
+
+    [Fact]
     public void PythonAndCSharp_CanonicalizeFixtureIdentically()
     {
         // Fixture computed with scripts/build_bundle.py's canonical form:

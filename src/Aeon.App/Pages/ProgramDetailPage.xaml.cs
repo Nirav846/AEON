@@ -10,10 +10,13 @@ namespace Aeon.App.Pages;
 
 public partial class ProgramDetailPage : ContentPage
 {
+    internal static readonly Dictionary<int, int> SelectedWeekByProgram = new();
+
     private readonly BundleService _bundle;
     private readonly PinStore? _pins;
     private readonly FlagStore? _flags;
     private readonly Program _program;
+    private int _selectedWeek = 1;
 
     public ProgramDetailPage(BundleService bundle, Program program)
     {
@@ -23,6 +26,9 @@ public partial class ProgramDetailPage : ContentPage
         _pins = services?.GetService<PinStore>();
         _flags = services?.GetService<FlagStore>();
         _program = program;
+        _selectedWeek = SelectedWeekByProgram.TryGetValue(program.Id, out var saved)
+            ? ProgramWeekSelection.Normalize(saved, Math.Max(1, program.Weeks?.Count ?? 0))
+            : 1;
         Title = program.Name;
         Build();
     }
@@ -80,6 +86,9 @@ public partial class ProgramDetailPage : ContentPage
         {
             AddSection("Progression", _program.Progression!);
         }
+
+        AddWeekRules();
+        AddWeekPicker();
 
         AddHeading("DAYS");
         var sessions = _program.Sessions ?? new List<ProgramSession>();
@@ -176,7 +185,7 @@ public partial class ProgramDetailPage : ContentPage
         var choice = await DisplayActionSheetAsync("Copy program", "Cancel", null, "Copy to Workouts", "Copy to clipboard");
         if (string.Equals(choice, "Copy to clipboard", StringComparison.Ordinal))
         {
-            var text = ClipboardTextFormatter.ForProgram(_program, _bundle.Data);
+            var text = ClipboardTextFormatter.ForProgram(_program, _bundle.Data, _selectedWeek);
             await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(text);
             await DisplayAlertAsync("Copied", "Program copied to clipboard.", "OK");
             return;
@@ -187,7 +196,7 @@ public partial class ProgramDetailPage : ContentPage
         }
 
         var store = ResolveStore();
-        var plan = ProgramCopyPlan.ForProgram(_program, _bundle.Data, store.Workouts.Select(w => w.Name));
+        var plan = ProgramCopyPlan.ForProgram(_program, _bundle.Data, store.Workouts.Select(w => w.Name), _selectedWeek);
         var count = plan.Workouts.Count;
         if (count == 0)
         {
@@ -233,14 +242,94 @@ public partial class ProgramDetailPage : ContentPage
         {
             var kind = string.Equals(entry.Kind, "complex", StringComparison.Ordinal)
                 ? WorkoutEntry.RefComplex
-                : WorkoutEntry.RefConditioning;
+                : string.Equals(entry.Kind, "exercise", StringComparison.Ordinal)
+                    ? WorkoutEntry.RefExercise
+                    : WorkoutEntry.RefConditioning;
             await store.AddEntryAsync(workout, new WorkoutEntry
             {
                 RefType = kind,
-                RefId = entry.RefId,
+                RefId = kind == WorkoutEntry.RefExercise ? 0 : entry.RefId,
                 NameSnapshot = entry.NameSnapshot,
                 Prescription = entry.Rx
             });
+        }
+    }
+
+    private void AddWeekRules()
+    {
+        var rules = _program.WeekRules?.Where(r => !string.IsNullOrWhiteSpace(r)).ToList();
+        if (rules is null || rules.Count == 0) return;
+
+        var details = new VerticalStackLayout { Spacing = 4, IsVisible = false, Margin = new Thickness(0, 6, 0, 0) };
+        foreach (var rule in rules)
+        {
+            details.Add(new Label { Text = $"• {rule.Trim()}", FontSize = 14, LineBreakMode = LineBreakMode.WordWrap });
+        }
+
+        var toggle = new Button
+        {
+            Text = "Week rules ▸",
+            FontSize = 13,
+            Padding = new Thickness(10, 6),
+            HorizontalOptions = LayoutOptions.Start,
+            BackgroundColor = new Microsoft.Maui.Graphics.Color(0, 0, 0, 0),
+        };
+        BindThemeColor(toggle, Button.TextColorProperty, "AccentTextLight", "AccentDark");
+        toggle.Clicked += (_, _) =>
+        {
+            details.IsVisible = !details.IsVisible;
+            toggle.Text = details.IsVisible ? "Week rules ▾" : "Week rules ▸";
+        };
+
+        Body.Add(toggle);
+        Body.Add(details);
+    }
+
+    private void AddWeekPicker()
+    {
+        var weeks = _program.Weeks;
+        if (weeks is null || weeks.Count == 0) return;
+
+        AddHeading("WEEK");
+        var row = new FlexLayout { Direction = Microsoft.Maui.Layouts.FlexDirection.Row, Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+        foreach (var week in weeks)
+        {
+            var w = week.Week;
+            var label = string.IsNullOrWhiteSpace(week.Label) ? $"Wk {w}" : $"Wk {w} {week.Label.Trim()}";
+            var btn = new Button
+            {
+                Text = label,
+                FontSize = 12,
+                Padding = new Thickness(10, 6),
+                Margin = new Thickness(0, 4, 8, 0),
+                CornerRadius = 14,
+            };
+            StyleWeekButton(btn, w == _selectedWeek);
+            btn.Clicked += (_, _) =>
+            {
+                _selectedWeek = w;
+                SelectedWeekByProgram[_program.Id] = w;
+                Build();
+            };
+            row.Add(btn);
+        }
+        Body.Add(row);
+    }
+
+    private void StyleWeekButton(Button btn, bool selected)
+    {
+        if (selected)
+        {
+            BindThemeColor(btn, Button.BackgroundColorProperty, "Accent", "AccentDark");
+            BindThemeColor(btn, Button.TextColorProperty, "TextOnAccentLight", "TextOnAccentDark");
+            btn.BorderWidth = 0;
+        }
+        else
+        {
+            btn.BackgroundColor = new Microsoft.Maui.Graphics.Color(0, 0, 0, 0);
+            BindThemeColor(btn, Button.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            btn.BorderWidth = 1;
+            BindThemeColor(btn, Button.BorderColorProperty, "BorderLight", "BorderDark");
         }
     }
 

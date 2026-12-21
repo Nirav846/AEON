@@ -27,26 +27,60 @@ public static class ClipboardTextFormatter
         return sb.ToString().TrimEnd();
     }
 
-    public static string ForProgramDay(Program program, ProgramSession session, Bundle? bundle)
+    public static string ForProgramDay(Program program, ProgramSession session, Bundle? bundle, int? week = null)
     {
         var sb = new StringBuilder();
         var title = $"{program?.Name ?? ""} - {session?.Name ?? ""}".Trim();
         sb.AppendLine(title);
-        var entries = session?.Entries ?? new List<ProgramEntry>();
-        for (var i = 0; i < entries.Count; i++)
+        if (program?.Weeks is { Count: > 0 })
         {
-            var e = entries[i];
-            var resolved = ProgramEntryResolver.Resolve(bundle, e);
-            var name = resolved.Found ? resolved.Name : "Unavailable";
-            sb.AppendLine(FormatLine(i + 1, name, e.Rx, null, e.Note));
+            sb.AppendLine(ProgramWeekSelection.Label(program, week));
+        }
+        if (!string.IsNullOrWhiteSpace(program?.Progression))
+        {
+            sb.AppendLine($"Progression: {program!.Progression!.Trim()}");
+        }
+        if (program?.WeekRules is { Count: > 0 })
+        {
+            sb.AppendLine("Week rules:");
+            foreach (var rule in program.WeekRules)
+            {
+                if (!string.IsNullOrWhiteSpace(rule)) sb.AppendLine($"- {rule.Trim()}");
+            }
+        }
+        var entries = session?.Entries ?? new List<ProgramEntry>();
+        var n = 1;
+        string? currentSection = null;
+        foreach (var entry in entries)
+        {
+            var resolved = ProgramEntryResolver.Resolve(bundle, entry, program, week);
+            var section = (entry.Section ?? string.Empty).Trim();
+            if (!string.IsNullOrWhiteSpace(section) && !string.Equals(section, currentSection, StringComparison.Ordinal))
+            {
+                sb.AppendLine($"[{section}]");
+                currentSection = section;
+            }
+            sb.AppendLine(FormatLine(n++, resolved.Name, resolved.Rx, resolved.Rest, resolved.Note));
         }
         return sb.ToString().TrimEnd();
     }
 
-    public static string ForProgram(Program program, Bundle? bundle)
+    public static string ForProgram(Program program, Bundle? bundle, int? week = null)
     {
         var sb = new StringBuilder();
         sb.AppendLine(program?.Name?.Trim() ?? string.Empty);
+        if (program?.Weeks is { Count: > 0 })
+        {
+            sb.AppendLine(ProgramWeekSelection.Label(program, week));
+        }
+        if (program?.WeekRules is { Count: > 0 })
+        {
+            sb.AppendLine("Week rules:");
+            foreach (var rule in program.WeekRules)
+            {
+                if (!string.IsNullOrWhiteSpace(rule)) sb.AppendLine($"- {rule.Trim()}");
+            }
+        }
         var sessions = program?.Sessions ?? new List<ProgramSession>();
         for (var i = 0; i < sessions.Count; i++)
         {
@@ -54,12 +88,19 @@ public static class ClipboardTextFormatter
             if (i > 0) sb.AppendLine();
             sb.AppendLine($"Day {i + 1}: {s?.Name ?? ""}".TrimEnd());
             var entries = s?.Entries ?? new List<ProgramEntry>();
-            for (var j = 0; j < entries.Count; j++)
+            string? currentSection = null;
+            var n = 1;
+            foreach (var e in entries)
             {
-                var e = entries[j];
-                var resolved = ProgramEntryResolver.Resolve(bundle, e);
+                var resolved = ProgramEntryResolver.Resolve(bundle, e, program, week);
+                var section = (e.Section ?? string.Empty).Trim();
+                if (!string.IsNullOrWhiteSpace(section) && !string.Equals(section, currentSection, StringComparison.Ordinal))
+                {
+                    sb.AppendLine($"[{section}]");
+                    currentSection = section;
+                }
                 var name = resolved.Found ? resolved.Name : "Unavailable";
-                sb.AppendLine(FormatLine(j + 1, name, e.Rx, null, e.Note));
+                sb.AppendLine(FormatLine(n++, name, resolved.Rx, resolved.Rest, resolved.Note));
             }
         }
         return sb.ToString().TrimEnd();
