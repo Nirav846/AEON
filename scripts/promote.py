@@ -197,6 +197,61 @@ def run_validator():
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
 
 
+def run_validator_on_paths(*paths):
+    """Run the real validator on explicit paths. Returns (returncode, combined output)."""
+    script = ROOT / "scripts/validate.py"
+    proc = subprocess.run([sys.executable, str(script), "--require-jsonschema", *[str(p) for p in paths]],
+                          capture_output=True, text=True)
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+
+def _write_jsonl(path, records):
+    body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
+    path.write_bytes(body.encode("utf-8"))
+
+
+def validate_program_supersede_end_state(inbox_records, selected, supersede_id, next_id):
+    """Validate the intended end state in temp copies.
+
+    Used for --supersede promotions where the live approved record and the inbox
+    replacement may share a name. The real repo validator would see both as approved
+    at once (the inbox is still pending) and report a false duplicate-name error.
+    We build the intended post-write state in temp files and validate those instead:
+    the old record is marked superseded, the replacement is appended as approved, and
+    the promoted inbox record is removed. Returns (rc, output).
+    """
+    import tempfile
+
+    selected_ids = {id(r) for r in selected}
+    remaining_inbox = [r for r in inbox_records if id(r) not in selected_ids]
+
+    live_records = []
+    if PROGRAMS_FILE.exists():
+        for line in PROGRAMS_FILE.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            if rec.get("id") == supersede_id and rec.get("status") == "approved":
+                rec = {**rec, "status": "superseded"}
+            live_records.append(rec)
+
+    nid = next_id
+    for r in selected:
+        out_rec = dict(r)
+        out_rec["id"] = nid
+        out_rec["supersedes"] = supersede_id
+        out_rec["status"] = "approved"
+        live_records.append(out_rec)
+        nid += 1
+
+    with tempfile.TemporaryDirectory(prefix="aeon-promote-") as td:
+        tmp_live = Path(td) / "programs.jsonl"
+        tmp_inbox = Path(td) / "inbox_programs.jsonl"
+        _write_jsonl(tmp_live, live_records)
+        _write_jsonl(tmp_inbox, remaining_inbox)
+        return run_validator_on_paths(tmp_live, tmp_inbox)
+
+
+
 def promote_programs_main(argv):
     """Promotion path for programs.
 
@@ -300,7 +355,14 @@ def promote_programs_main(argv):
         return
 
     # --- write path, only reachable with --confirm ---
-    rc, out = run_validator()
+    if sup_target:
+        # Supersede may intentionally reuse the old program's name. The live validator
+        # would see both the pending inbox record and the still-approved live record and
+        # report a false duplicate-name error. Validate the intended end state in temp
+        # copies instead (old marked superseded, replacement appended, inbox removed).
+        rc, out = validate_program_supersede_end_state(inbox, selected, supersede, next_program_id())
+    else:
+        rc, out = run_validator()
     if rc != 0:
         print("\nREFUSING TO WRITE: the validator reports errors, so this promotion would")
         print("publish a program whose references do not resolve:")
