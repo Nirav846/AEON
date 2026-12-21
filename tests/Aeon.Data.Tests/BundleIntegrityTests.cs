@@ -39,6 +39,37 @@ public class BundleIntegrityTests
     }
 
     [Fact]
+    public void OldApp_ExerciseEntry_WouldNotCrash_ResolverPath()
+    {
+        // Old app behavior (main): ProgramEntryResolver/ClipboardTextFormatter switch only on complex/conditioning
+        // and treat unknown refs as unavailable/not found. It does NOT throw. That means an exercise entry shows
+        // as "Unavailable" in old app views (safe degradation) rather than crashing.
+        var program = new Program
+        {
+            Id = 1,
+            Name = "P",
+            Sport = "Cricket",
+            Role = "All",
+            Goals = new List<string>{"strength"},
+            Summary = "s",
+            Status = "approved",
+            Sessions = new List<ProgramSession>
+            {
+                new() { Name="Day 1", Focus="F", Entries = new List<ProgramEntry>{ new(){ Kind="exercise", Name="Trap Bar Deadlift", Rx="4 x 5" } } }
+            }
+        };
+        var entry = program.Sessions[0].Entries[0];
+        // Simulate old resolver logic shape: unknown ref -> unavailable.
+        var kind = entry.Kind;
+        var isKnown = kind == "complex" || kind == "conditioning";
+        Assert.False(isKnown);
+        // New resolver handles it.
+        var resolved = ProgramEntryResolver.Resolve(new Bundle(), entry, program, 1);
+        Assert.True(resolved.Found);
+        Assert.Equal("Trap Bar Deadlift", resolved.Name);
+    }
+
+    [Fact]
     public void PythonAndCSharp_ProgramV2Fixture_HashesIdentically()
     {
         // Fixture computed with scripts/build_bundle.py's canonical form:

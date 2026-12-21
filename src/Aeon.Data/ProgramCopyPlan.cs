@@ -3,19 +3,19 @@ namespace Aeon.Data;
 /// <summary>Builds editable workout plans from a program. Pure, no UI, no IO.</summary>
 public static class ProgramCopyPlan
 {
-    public static ProgramCopyResult ForSession(Program? program, int sessionIndex, Bundle? bundle, IEnumerable<string>? existingWorkoutNames)
+    public static ProgramCopyResult ForSession(Program? program, int sessionIndex, Bundle? bundle, IEnumerable<string>? existingWorkoutNames, int? week = null)
         => ForSessions(program, bundle, existingWorkoutNames, sessionIndex is >= 0 && sessionIndex < (program?.Sessions?.Count ?? 0)
             ? new[] { sessionIndex }
-            : Array.Empty<int>());
+            : Array.Empty<int>(), week);
 
-    public static ProgramCopyResult ForProgram(Program? program, Bundle? bundle, IEnumerable<string>? existingWorkoutNames)
+    public static ProgramCopyResult ForProgram(Program? program, Bundle? bundle, IEnumerable<string>? existingWorkoutNames, int? week = null)
     {
         var count = program?.Sessions?.Count ?? 0;
         var indexes = Enumerable.Range(0, count).ToList();
-        return ForSessions(program, bundle, existingWorkoutNames, indexes);
+        return ForSessions(program, bundle, existingWorkoutNames, indexes, week);
     }
 
-    private static ProgramCopyResult ForSessions(Program? program, Bundle? bundle, IEnumerable<string>? existingWorkoutNames, IReadOnlyList<int> sessionIndexes)
+    private static ProgramCopyResult ForSessions(Program? program, Bundle? bundle, IEnumerable<string>? existingWorkoutNames, IReadOnlyList<int> sessionIndexes, int? week)
     {
         var used = new HashSet<string>(existingWorkoutNames?.Where(n => !string.IsNullOrWhiteSpace(n)) ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
         var workouts = new List<WorkoutPlan>();
@@ -26,15 +26,18 @@ public static class ProgramCopyPlan
             return new ProgramCopyResult(workouts, skipped);
         }
 
+        var sessions = program.Sessions ?? new List<ProgramSession>();
+        var includeProgramName = sessionIndexes.Count > 1;
+
         foreach (var index in sessionIndexes)
         {
-            if (index < 0 || index >= (program.Sessions?.Count ?? 0))
+            if (index < 0 || index >= sessions.Count)
             {
                 continue;
             }
 
-            var session = program.Sessions![index];
-            var baseName = $"{program.Name} - {session.Name}";
+            var session = sessions[index];
+            var baseName = BuildName(program.Name, session.Name, includeProgramName);
             var name = UniqueName(baseName, used);
             used.Add(name);
 
@@ -42,18 +45,25 @@ public static class ProgramCopyPlan
             var entries = new List<WorkoutPlanEntry>();
             foreach (var entry in session.Entries ?? new List<ProgramEntry>())
             {
-                var resolved = ProgramEntryResolver.Resolve(bundle, entry);
+                var resolved = ProgramEntryResolver.Resolve(bundle, entry, program, week);
                 if (!resolved.Found)
                 {
                     skipped++;
                     continue;
                 }
 
+                var kind = resolved.Kind;
+                if (string.Equals(kind, "exercise", StringComparison.Ordinal))
+                {
+                    entries.Add(new WorkoutPlanEntry("exercise", 0, resolved.Name, BuildRx(program, entry, week)));
+                    continue;
+                }
+
                 entries.Add(new WorkoutPlanEntry(
-                    resolved.Kind,
-                    resolved.Id,
+                    kind,
+                    resolved.RefId,
                     resolved.Name,
-                    BuildRx(entry)));
+                    BuildRx(program, entry, week)));
             }
 
             workouts.Add(new WorkoutPlan(name, meta, entries));
@@ -62,24 +72,41 @@ public static class ProgramCopyPlan
         return new ProgramCopyResult(workouts, skipped);
     }
 
-    internal static string BuildRx(ProgramEntry entry)
+    internal static string BuildName(string programName, string sessionName, bool includeProgramName)
     {
-        var rx = entry.Rx?.Trim() ?? string.Empty;
+        var program = (programName ?? string.Empty).Trim();
+        var session = (sessionName ?? string.Empty).Trim();
+        if (!string.IsNullOrWhiteSpace(program) && !string.IsNullOrWhiteSpace(session))
+        {
+            return $"{program} - {session}";
+        }
+
+        if (!string.IsNullOrWhiteSpace(session)) return session;
+        if (!string.IsNullOrWhiteSpace(program)) return program;
+        return "Program workout";
+    }
+
+    internal static string BuildRx(ProgramEntry entry) => BuildRx(null, entry, null);
+
+    internal static string BuildRx(Program? program, ProgramEntry entry, int? week)
+    {
+        var rx = ProgramEntryResolver.EffectiveRx(program, entry, week).Trim();
         var note = entry.Note?.Trim();
         return string.IsNullOrWhiteSpace(note) ? rx : $"{rx} - {note}";
     }
 
     internal static string UniqueName(string baseName, ISet<string> usedNames)
     {
-        if (!usedNames.Contains(baseName))
+        var name = string.IsNullOrWhiteSpace(baseName) ? "Program workout" : baseName.Trim();
+        if (!usedNames.Contains(name))
         {
-            return baseName;
+            return name;
         }
 
         var n = 2;
         while (true)
         {
-            var candidate = $"{baseName} ({n})";
+            var candidate = $"{name} ({n})";
             if (!usedNames.Contains(candidate))
             {
                 return candidate;

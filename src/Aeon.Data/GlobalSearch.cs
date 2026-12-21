@@ -187,14 +187,22 @@ public static class GlobalSearch
         {
             if (p is null) continue;
             var goalText = p.Goals is null ? null : string.Join(" ", p.Goals);
-            if (!MatchesAllTerms(terms, p.Name, p.Sport, p.Role, goalText, p.Summary)) continue;
+            var weekRules = p.WeekRules is null ? null : string.Join(" ", p.WeekRules);
+            var exerciseNames = (p.Sessions ?? new List<ProgramSession>())
+                .SelectMany(s => s.Entries ?? new List<ProgramEntry>())
+                .Select(e => e.Name ?? string.Empty)
+                .Where(n => !string.IsNullOrWhiteSpace(n));
+            var exerciseText = string.Join(" ", exerciseNames);
+            if (!MatchesAllTerms(terms, p.Name, p.Sport, p.Role, goalText, p.Summary, weekRules, exerciseText)) continue;
             var matched = FirstMatchedField(terms,
                 ("name", p.Name),
                 ("sport", p.Sport),
                 ("role", p.Role),
                 ("goals", goalText),
-                ("summary", p.Summary)) ?? "match";
-            var score = ScoreText(terms, p.Name, p.Sport, p.Role, goalText, p.Summary);
+                ("summary", p.Summary),
+                ("week rules", weekRules),
+                ("exercise", exerciseText)) ?? "match";
+            var score = ScoreText(terms, p.Name, p.Sport, p.Role, goalText, p.Summary, weekRules, exerciseText);
             var subtitle = $"{p.Sport} - {p.Role}";
             list.Add(new GlobalSearchHit(GlobalSearchKind.Program, $"program:{p.Id}", p.Name ?? string.Empty, subtitle, matched, score, ProgramId: p.Id));
         }

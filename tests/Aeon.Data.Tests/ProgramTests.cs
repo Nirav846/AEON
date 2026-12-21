@@ -136,7 +136,7 @@ public class ProgramTests
                 var refs = new HashSet<(string, int)>();
                 foreach (var entry in session.Entries)
                 {
-                    Assert.Contains(entry.Kind, new[] { "complex", "conditioning" });
+                    Assert.Contains(entry.Kind, new[] { "complex", "conditioning", "exercise" });
                     Assert.InRange(entry.Rx.Length, 3, 160);
                     Assert.Equal(entry.Rx, entry.Rx.Trim());
                     Assert.False(string.IsNullOrWhiteSpace(entry.Rx));
@@ -145,9 +145,13 @@ public class ProgramTests
                         Assert.InRange(entry.Note.Length, 1, 200);
                         Assert.Equal(entry.Note, entry.Note.Trim());
                     }
-                    Assert.True(refs.Add((entry.Kind, entry.Id)),
-                        $"program {program.Id} session '{session.Name}' repeats " +
-                        $"{entry.Kind} id {entry.Id}");
+                    if (entry.Kind != "exercise")
+                    {
+                        var id = entry.Id ?? -1;
+                        Assert.True(refs.Add((entry.Kind, id)),
+                            $"program {program.Id} session '{session.Name}' repeats " +
+                            $"{entry.Kind} id {entry.Id}");
+                    }
                 }
             }
         }
@@ -168,19 +172,26 @@ public class ProgramTests
                 {
                     if (entry.Kind == "complex")
                     {
-                        Assert.True(complexes.TryGetValue(entry.Id, out var c),
+                        var id = entry.Id ?? -1;
+                        Assert.True(complexes.TryGetValue(id, out var c),
                             $"program {program.Id} references complex id {entry.Id} not in the bundle");
                         Assert.Equal("approved", c!.Status);
                         Assert.True(Suits(c.Sport, c.AlsoSuits, program.Sport),
                             $"complex id {entry.Id} is a {c.Sport} record and does not suit {program.Sport}");
                     }
-                    else
+                    else if (entry.Kind == "conditioning")
                     {
-                        Assert.True(conditioning.TryGetValue(entry.Id, out var c),
+                        var id = entry.Id ?? -1;
+                        Assert.True(conditioning.TryGetValue(id, out var c),
                             $"program {program.Id} references conditioning id {entry.Id} not in the bundle");
                         Assert.Equal("approved", c!.Status);
                         Assert.True(Suits(c.Sport, c.AlsoSuits, program.Sport),
                             $"conditioning id {entry.Id} is a {c.Sport} record and does not suit {program.Sport}");
+                    }
+                    else
+                    {
+                        Assert.Equal("exercise", entry.Kind);
+                        Assert.False(string.IsNullOrWhiteSpace(entry.Name));
                     }
                 }
             }

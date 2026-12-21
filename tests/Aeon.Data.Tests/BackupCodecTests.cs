@@ -7,6 +7,26 @@ namespace Aeon.Data.Tests;
 public class BackupCodecTests
 {
     [Fact]
+    public void ExerciseEntry_RoundTrips_AndValidates()
+    {
+        var workouts = new List<BackupWorkout>
+        {
+            new() {
+                Id="w2", Name="Day B", Meta="", CreatedUtc=DateTimeOffset.Parse("2026-01-01T00:00:00Z"), UpdatedUtc=DateTimeOffset.Parse("2026-01-02T00:00:00Z"),
+                Entries = new List<BackupWorkoutEntry>{ new(){ RefType="exercise", RefId=0, NameSnapshot="Trap Bar Deadlift", Prescription="3 x 3 @ RPE 6" } }
+            }
+        };
+        var json = BackupCodec.BuildJson(workouts, new List<PinEntry>(), DateTimeOffset.Parse("2026-12-16T00:00:00Z"));
+        var result = BackupCodec.ParseAndValidate(json);
+        Assert.True(result.Ok);
+        Assert.NotNull(result.Document);
+        var e = Assert.Single(result.Document!.Workouts[0].Entries);
+        Assert.Equal("exercise", e.RefType);
+        Assert.Equal(0, e.RefId);
+        Assert.Equal("Trap Bar Deadlift", e.NameSnapshot);
+    }
+
+    [Fact]
     public void RoundTrip_Works()
     {
         var workouts = new List<BackupWorkout>
