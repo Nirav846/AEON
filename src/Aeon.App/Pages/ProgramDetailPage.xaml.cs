@@ -272,7 +272,7 @@ public partial class ProgramDetailPage : ContentPage
             FontSize = 13,
             Padding = new Thickness(10, 6),
             HorizontalOptions = LayoutOptions.Start,
-            BackgroundColor = Microsoft.Maui.Graphics.Colors.Transparent,
+            BackgroundColor = new Microsoft.Maui.Graphics.Color(0, 0, 0, 0),
         };
         BindThemeColor(toggle, Button.TextColorProperty, "AccentTextLight", "AccentDark");
         toggle.Clicked += (_, _) =>
@@ -326,7 +326,7 @@ public partial class ProgramDetailPage : ContentPage
         }
         else
         {
-            btn.BackgroundColor = Microsoft.Maui.Graphics.Colors.Transparent;
+            btn.BackgroundColor = new Microsoft.Maui.Graphics.Color(0, 0, 0, 0);
             BindThemeColor(btn, Button.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
             btn.BorderWidth = 1;
             BindThemeColor(btn, Button.BorderColorProperty, "BorderLight", "BorderDark");
