@@ -724,7 +724,7 @@ def program_context():
         "complexes": approved_complexes,
         "approved_complexes": approved_complexes,
         "all_complexes": all_complexes,
-        "all_complexes": all_complexes,
+        "other_complexes": all_complexes,
         "conditioning": approved_conditioning,
         "roles": roles,
         "redirects": redirects,
