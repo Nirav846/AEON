@@ -979,6 +979,10 @@ def check_day_workout_record(path, line_no, r, schema):
     name = str(r.get("name", "")).strip()
     if not name:
         yield_error(path, line_no, "name must be a non-empty string")
+    sports = r.get("sports")
+    if r.get("muscle_group") == "Court" and not isinstance(sports, list):
+        yield_error(path, line_no, f"[{name}] 'Court' day workout must have a non-empty sports array")
+    allowed_sports = set(sports) if isinstance(sports, list) else set()
     blocks = r.get("blocks")
     if not isinstance(blocks, list) or not blocks:
         yield_error(path, line_no, f"[{r.get('name')}] blocks must be a non-empty array")
@@ -1009,6 +1013,14 @@ def check_day_workout_record(path, line_no, r, schema):
                     yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} {field} must be a non-empty string when present")
                 elif v != v.strip():
                     yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} {field} has leading or trailing spaces")
+            sport_notes = e.get("sport_notes")
+            if sport_notes is not None:
+                if not isinstance(sport_notes, dict):
+                    yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} sport_notes must be an object")
+                    continue
+                for sport_key in sport_notes:
+                    if sport_key not in allowed_sports:
+                        yield_error(path, line_no, f"[{r.get('name')}] block {bi} exercise {ei} sport_notes key '{sport_key}' is not listed in sports {sorted(allowed_sports)}")
 
 
 def check_care_card(path, line_no, card, card_schema, area_ids, approved_complexes, redirects, all_complexes):

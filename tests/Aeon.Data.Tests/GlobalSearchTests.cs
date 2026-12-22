@@ -167,6 +167,53 @@ public class GlobalSearchTests
     }
 
     [Fact]
+    public void DayWorkouts_MatchSportsAndSportNotesText()
+    {
+        var courtWorkout = D(73, "Court: Lateral Push-Off and Brake", "Court", "Lateral Bound to Stick") with
+        {
+            Sports = new List<string> { "Tennis", "Pickleball", "Badminton" },
+            Blocks = new List<DayWorkoutBlock>
+            {
+                new()
+                {
+                    Type = "main",
+                    Exercises = new List<DayWorkoutExercise>
+                    {
+                        new()
+                        {
+                            Name = "Lateral Bound to Stick",
+                            Rx = "4 x 3",
+                            SportNotes = new Dictionary<string, string>
+                            {
+                                ["Pickleball"] = "Short bound, land low in ready position"
+                            }
+                        }
+                    }
+                }
+            }
+        };
+        var bySport = new Bundle { DayWorkouts = new List<DayWorkout> { courtWorkout } };
+
+        var sportHit = Assert.Single(Assert.Single(GlobalSearch.Search(bySport, "Badminton").Groups).Items);
+        Assert.Equal(GlobalSearchKind.DayWorkout, sportHit.Kind);
+        Assert.Equal(73, sportHit.DayWorkoutId);
+        Assert.Equal("sport", sportHit.MatchedIn);
+
+        var noteHit = Assert.Single(Assert.Single(GlobalSearch.Search(bySport, "ready position").Groups).Items);
+        Assert.Equal(73, noteHit.DayWorkoutId);
+        Assert.Equal("sport note", noteHit.MatchedIn);
+
+        // Real published bundle: sport search finds Court workouts.
+        var json = File.ReadAllText(Path.Combine(RepoRoot(), "build", "app-bundle.json"));
+        var bundle = System.Text.Json.JsonSerializer.Deserialize<Bundle>(
+            json, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        var real = GlobalSearch.Search(bundle, "Pickleball", capPerGroup: 100);
+        var dayGroup = real.Groups.Single(g => g.Kind == GlobalSearchKind.DayWorkout);
+        Assert.Equal(6, dayGroup.TotalCount);
+        Assert.All(dayGroup.Items, h => Assert.Contains("Court:", h.Title));
+    }
+
+    [Fact]
     public void ComplexRedirect_FollowsToTarget()
     {
         var bundle = B();
@@ -175,5 +222,17 @@ public class GlobalSearchTests
         Assert.True(redirected);
         Assert.NotNull(complex);
         Assert.Equal(1, complex!.Id);
+    }
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        for (int i = 0; i < 10 && dir is not null; i++)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "AGENTS.md")) && Directory.Exists(Path.Combine(dir.FullName, "src")))
+                return dir.FullName;
+            dir = dir.Parent;
+        }
+        throw new DirectoryNotFoundException();
     }
 }

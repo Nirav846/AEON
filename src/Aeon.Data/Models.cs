@@ -157,6 +157,7 @@ public sealed record DayWorkout
     [JsonPropertyName("id")] public int Id { get; init; }
     [JsonPropertyName("name")] public string Name { get; init; } = "";
     [JsonPropertyName("muscle_group")] public string MuscleGroup { get; init; } = "";
+    [JsonPropertyName("sports")] public List<string> Sports { get; init; } = new();
     [JsonPropertyName("blocks")] public List<DayWorkoutBlock> Blocks { get; init; } = new();
     [JsonPropertyName("status")] public string Status { get; init; } = "";
 }
@@ -173,6 +174,7 @@ public sealed record DayWorkoutExercise
     [JsonPropertyName("rx")] public string Rx { get; init; } = "";
     [JsonPropertyName("rest")] public string? Rest { get; init; }
     [JsonPropertyName("note")] public string? Note { get; init; }
+    [JsonPropertyName("sport_notes")] public Dictionary<string, string>? SportNotes { get; init; }
 }
 
 /// <summary>One Care body area. Areas are shown in display_order; the app never

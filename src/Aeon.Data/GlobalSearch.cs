@@ -215,17 +215,25 @@ public static class GlobalSearch
         foreach (var w in bundle.DayWorkouts ?? new List<DayWorkout>())
         {
             if (w is null) continue;
-            var exerciseNames = (w.Blocks ?? new List<DayWorkoutBlock>())
+            var exercises = (w.Blocks ?? new List<DayWorkoutBlock>())
                 .SelectMany(b => b.Exercises ?? new List<DayWorkoutExercise>())
+                .Where(e => e is not null)
+                .ToList();
+            var exerciseText = string.Join(" ", exercises
                 .Select(e => e.Name)
-                .Where(n => !string.IsNullOrWhiteSpace(n));
-            var exerciseText = string.Join(" ", exerciseNames);
-            if (!MatchesAllTerms(terms, w.Name, w.MuscleGroup, exerciseText)) continue;
+                .Where(n => !string.IsNullOrWhiteSpace(n)));
+            var sportsText = w.Sports is null ? null : string.Join(" ", w.Sports);
+            var sportNotesText = string.Join(" ", exercises
+                .SelectMany(e => e.SportNotes?.Values ?? (IEnumerable<string>)Array.Empty<string>())
+                .Where(n => !string.IsNullOrWhiteSpace(n)));
+            if (!MatchesAllTerms(terms, w.Name, w.MuscleGroup, exerciseText, sportsText, sportNotesText)) continue;
             var matched = FirstMatchedField(terms,
                 ("name", w.Name),
                 ("muscle group", w.MuscleGroup),
-                ("exercise", exerciseText)) ?? "match";
-            var score = ScoreText(terms, w.Name, w.MuscleGroup, exerciseText);
+                ("exercise", exerciseText),
+                ("sport", sportsText),
+                ("sport note", sportNotesText)) ?? "match";
+            var score = ScoreText(terms, w.Name, w.MuscleGroup, exerciseText, sportsText, sportNotesText);
             var subtitle = w.MuscleGroup ?? string.Empty;
             list.Add(new GlobalSearchHit(GlobalSearchKind.DayWorkout, $"day_workout:{w.Id}", w.Name ?? string.Empty, subtitle, matched, score, DayWorkoutId: w.Id));
         }
