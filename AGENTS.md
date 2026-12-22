@@ -60,7 +60,7 @@ existing pattern that already fits — reuse it rather than duplicating.
   `data/inbox/rejected/programs.jsonl` — programs, one flat file each rather than
   one per sport, and `schema/program.schema.json` is their contract. See
   "Programs" below.
-- `data/day_workouts.jsonl` — single-day workout templates (approved). Each record is one day: name, muscle_group, blocks with exercises (name, rx, optional rest/note). Contract: `schema/day_workout.schema.json`. Validated by `scripts/validate.py` (unique ids/names). Included in `build/app-bundle.json` as `day_workouts` and in the version hash (V3 key set); see bundle/version section below.
+- `data/day_workouts.jsonl` — single-day workout templates (approved). Each record is one day: name, muscle_group, blocks with exercises (name, rx, optional rest/note). Optional record field `sports` (Tennis/Pickleball/Badminton; required for `Court`); optional exercise field `sport_notes` (object keyed by those sports, each key must be in the record's `sports`). Contract: `schema/day_workout.schema.json`. Validated by `scripts/validate.py` (unique ids/names). Included in `build/app-bundle.json` as `day_workouts` and in the version hash (V3 key set); see bundle/version section below.
 - `data/care/body_areas.jsonl` — the Care body areas. `data/care/cards/<area_id>.json` — the cards for each area, one file per area (`[]` when empty). Contracts: `schema/care/body_area.schema.json` and `schema/care/care_card.schema.json`. Included in the bundle as top-level `care` (`body_areas`, `cards`) and in the version hash (V4 key set).
 - `scripts/validate.py` — run this before showing the coach anything.
 - `scripts/annotate.py` — edits ONLY the `goals` array on an existing

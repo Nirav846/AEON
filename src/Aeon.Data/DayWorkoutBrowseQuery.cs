@@ -19,6 +19,7 @@ public static class DayWorkoutBrowseQuery
         "Abs",
         "Upper Body",
         "Full Body",
+        "Court",
         "Conditioning",
     };
 
@@ -129,16 +130,17 @@ public static class DayWorkoutBrowseQuery
     private static int MuscleGroupOrder(string mg) => mg switch
     {
         "Full Body" => 0,
-        "Upper Body" => 1,
-        "Chest" => 2,
-        "Back" => 3,
-        "Chest & Back" => 4,
-        "Shoulders" => 5,
-        "Arms" => 6,
-        "Arms & Shoulders" => 7,
-        "Legs" => 8,
-        "Abs" => 9,
-        "Conditioning" => 10,
+        "Court" => 1,
+        "Upper Body" => 2,
+        "Chest" => 3,
+        "Back" => 4,
+        "Chest & Back" => 5,
+        "Shoulders" => 6,
+        "Arms" => 7,
+        "Arms & Shoulders" => 8,
+        "Legs" => 9,
+        "Abs" => 10,
+        "Conditioning" => 11,
         _ => 50
     };
 }

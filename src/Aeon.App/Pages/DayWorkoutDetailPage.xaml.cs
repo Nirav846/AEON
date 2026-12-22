@@ -1,5 +1,6 @@
 using Aeon.Data;
 using Microsoft.Maui.ApplicationModel;
+using Microsoft.Maui.Storage;
 using static Aeon.App.Services.ThemeBindings;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -7,9 +8,12 @@ namespace Aeon.App.Pages;
 
 public partial class DayWorkoutDetailPage : ContentPage
 {
+    private const string SportPrefKey = "day_workout.detail_sport";
+
     private readonly PinStore? _pins;
     private readonly FlagStore? _flags;
     private readonly DayWorkout _workout;
+    private string _selectedSport = DayWorkoutSportNotes.AllKey;
 
     public DayWorkoutDetailPage(DayWorkout workout)
     {
@@ -18,6 +22,15 @@ public partial class DayWorkoutDetailPage : ContentPage
         _pins = services?.GetService<PinStore>();
         _flags = services?.GetService<FlagStore>();
         _workout = workout;
+        var sports = workout.Sports;
+        if (sports is { Count: > 0 })
+        {
+            var saved = Preferences.Default.Get(SportPrefKey, DayWorkoutSportNotes.AllKey);
+            var options = new[] { DayWorkoutSportNotes.AllKey }.Concat(sports).ToArray();
+            _selectedSport = options.Contains(saved, StringComparer.Ordinal)
+                ? saved
+                : DayWorkoutSportNotes.AllKey;
+        }
         Title = workout.Name;
         Build();
     }
@@ -58,6 +71,11 @@ public partial class DayWorkoutDetailPage : ContentPage
         BindThemeColor(chips, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
         Body.Add(chips);
 
+        if (_workout.Sports is { Count: > 0 })
+        {
+            Body.Add(BuildSportChipRow());
+        }
+
         var blocks = _workout.Blocks ?? new List<DayWorkoutBlock>();
         for (var bi = 0; bi < blocks.Count; bi++)
         {
@@ -91,6 +109,53 @@ public partial class DayWorkoutDetailPage : ContentPage
         Body.Add(footer);
     }
 
+    private View BuildSportChipRow()
+    {
+        var row = new HorizontalStackLayout { Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
+        var options = new List<string> { DayWorkoutSportNotes.AllKey };
+        options.AddRange(_workout.Sports!);
+        foreach (var option in options)
+        {
+            var button = new Button
+            {
+                Text = option,
+                Padding = new Thickness(12, 6),
+                CornerRadius = 16,
+                FontSize = 12,
+                HeightRequest = 34,
+                MinimumHeightRequest = 34,
+                BorderWidth = 0,
+            };
+            ApplyChipTheme(button, string.Equals(option, _selectedSport, StringComparison.Ordinal));
+            var key = option;
+            button.Clicked += (_, _) => OnSportChipSelected(key);
+            row.Children.Add(button);
+        }
+        return row;
+    }
+
+    private void OnSportChipSelected(string key)
+    {
+        if (string.Equals(key, _selectedSport, StringComparison.Ordinal)) return;
+        _selectedSport = key;
+        Preferences.Default.Set(SportPrefKey, key);
+        Build();
+    }
+
+    private static void ApplyChipTheme(Button button, bool selected)
+    {
+        if (selected)
+        {
+            BindThemeColor(button, Button.BackgroundColorProperty, "Accent", "AccentDark");
+            BindThemeColor(button, Button.TextColorProperty, "TextOnAccentLight", "TextOnAccentDark");
+        }
+        else
+        {
+            BindThemeColor(button, Button.BackgroundColorProperty, "SurfaceAltLight", "SurfaceAltDark");
+            BindThemeColor(button, Button.TextColorProperty, "TextPrimaryLight", "TextPrimaryDark");
+        }
+    }
+
     private View BuildExerciseCard(DayWorkoutExercise ex, int number)
     {
         var stack = new VerticalStackLayout { Spacing = 3 };
@@ -118,13 +183,22 @@ public partial class DayWorkoutDetailPage : ContentPage
             BindThemeColor(note, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
             stack.Add(note);
         }
+        if (_workout.Sports is { Count: > 0 })
+        {
+            foreach (var tweak in DayWorkoutSportNotes.TweakLines(ex, _selectedSport))
+            {
+                var line = new Label { Text = tweak, FontSize = 13, LineBreakMode = LineBreakMode.WordWrap };
+                BindThemeColor(line, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+                stack.Add(line);
+            }
+        }
 
         return new Border { Style = (Style)Application.Current.Resources["CardBorder"], Content = stack };
     }
 
     private async void OnCopy(object? sender, EventArgs e)
     {
-        var text = ClipboardTextFormatter.ForDayWorkout(_workout);
+        var text = ClipboardTextFormatter.ForDayWorkout(_workout, _selectedSport);
         await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(text);
         await DisplayAlertAsync("Copied", "Workout copied to clipboard.", "OK");
     }

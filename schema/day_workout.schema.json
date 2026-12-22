@@ -33,12 +33,26 @@
         "Chest & Back",
         "Chest & Triceps",
         "Conditioning",
+        "Court",
         "Full Body",
         "Glutes & Hamstrings",
         "Legs",
         "Shoulders",
         "Upper Body"
       ]
+    },
+    "sports": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "Tennis",
+          "Pickleball",
+          "Badminton"
+        ]
+      }
     },
     "blocks": {
       "type": "array",
@@ -86,6 +100,16 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 300
+                },
+                "sport_notes": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "Tennis": { "type": "string", "minLength": 1, "maxLength": 200 },
+                    "Pickleball": { "type": "string", "minLength": 1, "maxLength": 200 },
+                    "Badminton": { "type": "string", "minLength": 1, "maxLength": 200 }
+                  }
                 }
               }
             }

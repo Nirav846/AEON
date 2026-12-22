@@ -4,7 +4,7 @@ namespace Aeon.Data;
 
 public static class ClipboardTextFormatter
 {
-    public static string ForDayWorkout(DayWorkout workout)
+    public static string ForDayWorkout(DayWorkout workout, string? sport = null)
     {
         if (workout is null) return string.Empty;
         var sb = new StringBuilder();
@@ -22,6 +22,10 @@ public static class ClipboardTextFormatter
             {
                 if (ex is null) continue;
                 sb.AppendLine(FormatLine(n++, ex.Name, ex.Rx, ex.Rest, ex.Note));
+                foreach (var tweak in DayWorkoutSportNotes.TweakLines(ex, sport))
+                {
+                    sb.AppendLine("   " + tweak);
+                }
             }
         }
         return sb.ToString().TrimEnd();
