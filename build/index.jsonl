@@ -343,6 +343,31 @@
 {"type": "complex", "id": 438, "name": "Squat and Hamstring Opener", "sport": "Cricket", "role": "WK", "cat": "Primer", "equip": ["Mat"]}
 {"type": "complex", "id": 439, "name": "Wide Low Catch Reset", "sport": "Cricket", "role": "WK", "cat": "Multi", "equip": ["Tennis Ball", "Partner"]}
 {"type": "complex", "id": 440, "name": "Wall Sit to Low Pogo Reset", "sport": "Cricket", "role": "WK", "cat": "Knee Dom", "equip": ["Wall"]}
+{"type": "complex", "id": 441, "name": "Squeeze Press to Low-to-High Fly Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Cable", "Bench"]}
+{"type": "complex", "id": 442, "name": "1.5-Rep Machine Press to Pec Deck Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Machine"]}
+{"type": "complex", "id": 443, "name": "Rest-Pause Chest Press to Cable Fly Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Machine", "Cable"]}
+{"type": "complex", "id": 444, "name": "Two-Up One-Down Press to Fly Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Machine", "Cable"]}
+{"type": "complex", "id": 445, "name": "Reverse-Grip Press to Skull Crusher Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Barbell", "Bench"]}
+{"type": "complex", "id": 446, "name": "Meadows Row to Reverse-Grip Pulldown Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Landmine", "Cable"]}
+{"type": "complex", "id": 447, "name": "Underhand Pulldown to Seal Row Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Cable", "Bench", "Barbell"]}
+{"type": "complex", "id": 448, "name": "Rest-Pause Pulldown to Pullover Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Cable"]}
+{"type": "complex", "id": 449, "name": "Myo-Rep Lateral to Rear Delt Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Cable", "Machine"]}
+{"type": "complex", "id": 450, "name": "Seated Press Pause to Lean-Away Lateral Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Dumbbell", "Bench", "Cable"]}
+{"type": "complex", "id": 451, "name": "Drag Curl to Reverse Curl Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Barbell", "Dumbbell"]}
+{"type": "complex", "id": 452, "name": "JM Press to Cross-Body Extension Pair", "sport": "Bodybuilding", "role": "All", "cat": "Push", "equip": ["Barbell", "Bench", "Cable"]}
+{"type": "complex", "id": 453, "name": "Curl 21s to Hammer Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Barbell", "Dumbbell"]}
+{"type": "complex", "id": 454, "name": "Neutral-Grip Pull-Up to Hammer Curl Pair", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Pull-Up Bar", "Cable"]}
+{"type": "complex", "id": 455, "name": "Deep Hack Squat to Bottom-Half Partials Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 456, "name": "Seated Curl to Lengthened Partials Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 457, "name": "Cluster Leg Press to Extension Pair", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 458, "name": "Squat-Press-Extension Giant Set", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Barbell", "Machine"]}
+{"type": "complex", "id": 459, "name": "Leg Press Calf Stretch Hold to Partials Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Knee Dom", "equip": ["Machine"]}
+{"type": "complex", "id": 460, "name": "Glute Back Extension to Pull-Through Pair", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Machine", "Cable"]}
+{"type": "complex", "id": 461, "name": "Stiff-Leg Deadlift to Hamstring Curl Finisher", "sport": "Bodybuilding", "role": "All", "cat": "Hip Dom", "equip": ["Barbell", "Machine"]}
+{"type": "complex", "id": 462, "name": "Dumbbell Pullover to Floor Press Pair", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 463, "name": "Chin-Up to Curl Burnout", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Pull-Up Bar", "Barbell"]}
+{"type": "complex", "id": 464, "name": "Overhead Press to Lateral Raise Drop Giant Set", "sport": "Bodybuilding", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Bench"]}
+{"type": "complex", "id": 465, "name": "Row to Pullover Mass Tri-Set", "sport": "Bodybuilding", "role": "All", "cat": "Pull", "equip": ["Machine", "Cable", "Bench"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}

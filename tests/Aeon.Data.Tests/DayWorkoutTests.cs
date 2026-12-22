@@ -6,14 +6,14 @@ namespace Aeon.Data.Tests;
 public class DayWorkoutTests
 {
     [Fact]
-    public void Bundle_Contains58ApprovedDayWorkouts()
+    public void Bundle_Contains72ApprovedDayWorkouts()
     {
         var json = File.ReadAllText(Path.Combine(RepoRoot(), "build", "app-bundle.json"));
         var bundle = System.Text.Json.JsonSerializer.Deserialize<Bundle>(json, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
-        Assert.Equal(58, bundle.DayWorkouts.Count);
+        Assert.Equal(72, bundle.DayWorkouts.Count);
         Assert.All(bundle.DayWorkouts, d => Assert.Equal("approved", d.Status));
-        Assert.Equal(58, bundle.DayWorkouts.Select(d => d.Id).Distinct().Count());
-        Assert.Equal(58, bundle.DayWorkouts.Select(d => d.Name.Trim().ToLowerInvariant()).Distinct().Count());
+        Assert.Equal(72, bundle.DayWorkouts.Select(d => d.Id).Distinct().Count());
+        Assert.Equal(72, bundle.DayWorkouts.Select(d => d.Name.Trim().ToLowerInvariant()).Distinct().Count());
     }
 
     [Fact]
