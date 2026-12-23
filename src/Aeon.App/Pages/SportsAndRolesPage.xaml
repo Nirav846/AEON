@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Aeon.App.Pages.SportsAndRolesPage"
+             Title="Sports and roles">
+    <ScrollView>
+        <VerticalStackLayout x:Name="RootLayout" Padding="16,12" Spacing="16">
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Sports and roles" Style="{StaticResource CardTitle}" />
+                    <Label Text="Hide sports or roles you don't need. Hidden items are removed from browse lists, search, pickers, and counts. Universal (\"All\") is always shown."
+                           Style="{StaticResource CardSubtitle}" />
+                    <Button x:Name="ShowAllButton"
+                            Text="Show all"
+                            Clicked="OnShowAllClicked"
+                            HorizontalOptions="Start"
+                            IsVisible="False" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

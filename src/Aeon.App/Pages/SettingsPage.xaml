@@ -5,9 +5,10 @@
              Title="Settings">
     <ScrollView>
         <VerticalStackLayout Padding="16,12" Spacing="16">
+            <!-- Section 1: Appearance -->
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Theme" Style="{StaticResource CardTitle}" />
+                    <Label Text="Appearance" Style="{StaticResource CardTitle}" />
                     <Label Text="Choose how AEON looks. System follows your device setting."
                            Style="{StaticResource CardSubtitle}" />
                     <VerticalStackLayout Spacing="6">
@@ -35,33 +36,29 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Section 2: Library visibility -->
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Favourites" Style="{StaticResource CardTitle}" />
-                    <Label Text="Pinned items across the library, in one place."
-                           Style="{StaticResource CardSubtitle}" />
-                    <Button Text="Favourites" Clicked="OnOpenFavourites" HorizontalOptions="Start" />
+                    <Label Text="Library visibility" Style="{StaticResource CardTitle}" />
+                    <Label x:Name="VisibilitySummaryLabel" Style="{StaticResource CardSubtitle}" />
+                    <Button Text="Sports and roles" Clicked="OnOpenSportsAndRoles" HorizontalOptions="Start" />
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Section 3: Your data -->
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Flagged items" Style="{StaticResource CardTitle}" />
-                    <Label x:Name="FlaggedCountLabel" Text="Items you flagged for follow-up."
-                           Style="{StaticResource CardSubtitle}" />
-                    <Button Text="Flagged items" Clicked="OnOpenFlaggedItems" HorizontalOptions="Start" />
+                    <Label Text="Your data" Style="{StaticResource CardTitle}" />
+                    <Label x:Name="YourDataSummaryLabel" Style="{StaticResource CardSubtitle}" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="Favourites" Clicked="OnOpenFavourites" HorizontalOptions="Start" />
+                        <Button Text="Flagged items" Clicked="OnOpenFlaggedItems" HorizontalOptions="Start" />
+                        <Button Text="My workouts" Clicked="OnOpenWorkouts" HorizontalOptions="Start" />
+                    </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource CardBorder}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Workouts" Style="{StaticResource CardTitle}" />
-                    <Label Text="Saved workouts are stored on this device."
-                           Style="{StaticResource CardSubtitle}" />
-                    <Button Text="My workouts" Clicked="OnOpenWorkouts" HorizontalOptions="Start" />
-                </VerticalStackLayout>
-            </Border>
-
+            <!-- Section 4: Backup -->
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Backup" Style="{StaticResource CardTitle}" />
@@ -81,27 +78,22 @@
                 </VerticalStackLayout>
             </Border>
 
+            <!-- Section 5: Data and updates -->
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Data" Style="{StaticResource CardTitle}" />
+                    <Label Text="Data and updates" Style="{StaticResource CardTitle}" />
                     <Label x:Name="DataVersionLabel" Style="{StaticResource CardSubtitle}" />
                     <Label x:Name="DataStatusLabel" Text="Data is stored on this device and can be refreshed when new content is published."
                            Style="{StaticResource CardSubtitle}" />
-                    <Button x:Name="CheckDataButton"
-                            Text="Check for new data"
-                            Clicked="OnCheckForData"
-                            HorizontalOptions="Start" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Border Style="{StaticResource CardBorder}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Updates" Style="{StaticResource CardTitle}" />
-                    <Label Text="Check GitHub for a newer AEON build."
-                           Style="{StaticResource CardSubtitle}" />
-                    <Button Text="Check for updates"
-                            Clicked="OnCheckForUpdates"
-                            HorizontalOptions="Start" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Button x:Name="CheckDataButton"
+                                Text="Check for new data"
+                                Clicked="OnCheckForData"
+                                HorizontalOptions="Start" />
+                        <Button Text="Check for updates"
+                                Clicked="OnCheckForUpdates"
+                                HorizontalOptions="Start" />
+                    </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>
