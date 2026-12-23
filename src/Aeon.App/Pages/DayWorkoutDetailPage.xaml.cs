@@ -235,6 +235,36 @@ public partial class DayWorkoutDetailPage : ContentPage
         await DisplayAlert("Copied", $"\"{_workout.Name}\" added to your workouts.", "OK");
     }
 
+    private async void OnCopy(object? sender, EventArgs e)
+    {
+        var text = BuildShareText();
+        await Clipboard.SetTextAsync(text);
+        await DisplayAlert("Copied", "Workout copied to clipboard.", "OK");
+    }
+
+    private string BuildShareText()
+    {
+        var lines = new List<string> { _workout.Name, _workout.MuscleGroup, "" };
+        var blocks = _workout.Blocks ?? new List<DayWorkoutBlock>();
+        for (var bi = 0; bi < blocks.Count; bi++)
+        {
+            var block = blocks[bi];
+            lines.Add($"{(block.Type ?? string.Empty).ToUpperInvariant()}:");
+            var exercises = block.Exercises ?? new List<DayWorkoutExercise>();
+            for (var i = 0; i < exercises.Count; i++)
+            {
+                var ex = exercises[i];
+                lines.Add($"  {i + 1}. {ex.Name} - {ex.Rx}");
+                if (!string.IsNullOrWhiteSpace(ex.Rest))
+                    lines.Add($"     Rest: {ex.Rest}");
+                if (!string.IsNullOrWhiteSpace(ex.Note))
+                    lines.Add($"     Note: {ex.Note}");
+            }
+            lines.Add("");
+        }
+        return string.Join("\n", lines);
+    }
+
     private void BindPinImage(ToolbarItem item, bool pinned)
     {
         var light = pinned ? "pin_light.png" : "pin_outline_light.png";

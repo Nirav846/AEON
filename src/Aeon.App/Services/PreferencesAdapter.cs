@@ -7,7 +7,7 @@ namespace Aeon.App.Services;
 /// Adapter wrapping MAUI's Preferences.Default to implement Aeon.Data.IPreferences.
 /// Keeps the data layer pure (no MAUI dependency) while the app provides the implementation.
 /// </summary>
-public sealed class PreferencesAdapter : IPreferences
+public sealed class PreferencesAdapter : Aeon.Data.IPreferences
 {
     public string Get(string key, string defaultValue = "")
         => Preferences.Default.Get(key, defaultValue);

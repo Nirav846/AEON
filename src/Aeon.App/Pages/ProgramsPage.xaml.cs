@@ -213,4 +213,72 @@ public partial class ProgramsPage : ContentPage
 
     private static Color ResColor(string key)
         => (Color)Application.Current!.Resources[key];
+
+    // Toolbar handlers
+    private async void OnSearchClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SearchPage(_bundle, _visibilityPrefs));
+    }
+
+    private async void OnFavouritesClicked(object? sender, EventArgs e)
+    {
+        var services = Application.Current?.Handler?.MauiContext?.Services;
+        await Navigation.PushAsync(new FavouritesPage(_bundle,
+            services?.GetService<PinStore>() ?? new PinStore(FileSystem.AppDataDirectory),
+            services?.GetService<FlagStore>() ?? new FlagStore(FileSystem.AppDataDirectory),
+            _visibilityPrefs));
+    }
+
+    private async void OnSettingsClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SettingsPage(_bundle));
+    }
+
+    // Tab handlers
+    private void OnShowDayWorkouts(object? sender, EventArgs e)
+    {
+        _showDayWorkouts = true;
+        ApplySection();
+    }
+
+    private void OnShowWeeklyPrograms(object? sender, EventArgs e)
+    {
+        _showDayWorkouts = false;
+        ApplySection();
+    }
+
+    // Selection handlers
+    private async void OnDayWorkoutSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is not DayWorkoutRow row) return;
+        ((CollectionView)sender!).SelectedItem = null;
+        await Navigation.PushAsync(new DayWorkoutDetailPage(row.Workout, _visibilityPrefs));
+    }
+
+    private void OnDayWorkoutGroupTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Grid grid && grid.BindingContext is DayWorkoutGroup group)
+        {
+            group.IsExpanded = !group.IsExpanded;
+            _dayExpandedOverrides[group.DisplayHeader] = group.IsExpanded;
+            ApplySection();
+        }
+    }
+
+    private async void OnProgramSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is not ProgramRow row) return;
+        ((CollectionView)sender!).SelectedItem = null;
+        await Navigation.PushAsync(new ProgramDetailPage(_bundle, row.Program, _visibilityPrefs));
+    }
+
+    private void OnProgramGroupTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Grid grid && grid.BindingContext is ProgramGroup group)
+        {
+            group.IsExpanded = !group.IsExpanded;
+            _programExpandedOverrides[group.DisplayHeader] = group.IsExpanded;
+            ApplySection();
+        }
+    }
 }
