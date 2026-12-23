@@ -147,7 +147,7 @@ public partial class ProgramsPage : ContentPage
         {
             var options = DayWorkoutBrowseQuery.DropdownOptions(_bundle.Data.DayWorkouts ?? new List<DayWorkout>());
             var labels = options.Select(o => $"{o.Label} ({o.Count})").ToArray();
-            var choice = await DisplayActionSheetAsync("Muscle group", "Cancel", null, labels);
+            var choice = await DisplayActionSheetAsync("Group", "Cancel", null, labels);
             if (string.IsNullOrWhiteSpace(choice) || choice == "Cancel") return;
             var idx = Array.IndexOf(labels, choice);
             if (idx < 0) return;

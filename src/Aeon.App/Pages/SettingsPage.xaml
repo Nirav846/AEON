@@ -83,6 +83,19 @@
 
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout Spacing="10">
+                    <Label Text="Data" Style="{StaticResource CardTitle}" />
+                    <Label x:Name="DataVersionLabel" Style="{StaticResource CardSubtitle}" />
+                    <Label x:Name="DataStatusLabel" Text="Data is stored on this device and can be refreshed when new content is published."
+                           Style="{StaticResource CardSubtitle}" />
+                    <Button x:Name="CheckDataButton"
+                            Text="Check for new data"
+                            Clicked="OnCheckForData"
+                            HorizontalOptions="Start" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="10">
                     <Label Text="Updates" Style="{StaticResource CardTitle}" />
                     <Label Text="Check GitHub for a newer AEON build."
                            Style="{StaticResource CardSubtitle}" />
