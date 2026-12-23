@@ -8,13 +8,11 @@ namespace Aeon.App.Pages;
 public partial class ConditioningPage : ContentPage
 {
     private readonly BundleService _bundle;
-    private readonly Aeon.Data.IPreferences _prefs;
 
-    public ConditioningPage(BundleService bundle, Aeon.Data.IPreferences? prefs = null)
+    public ConditioningPage(BundleService bundle)
     {
         InitializeComponent();
         _bundle = bundle;
-        _prefs = prefs ?? Application.Current?.Handler?.MauiContext?.Services?.GetService<Aeon.Data.IPreferences>() ?? new Aeon.App.Services.PreferencesAdapter();
         ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
         ThemeBindings.BindThemeImage(FavouritesItem, ToolbarItem.IconImageSourceProperty, "pin_outline_light.png", "pin_outline_dark.png");
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
@@ -44,7 +42,7 @@ public partial class ConditioningPage : ContentPage
 
     private void Populate()
     {
-        var rows = ConditioningBrowseQuery.Sports(_bundle.Data!.Conditioning, _prefs);
+        var rows = ConditioningBrowseQuery.Sports(_bundle.Data!.Conditioning, AppPrefs.Instance);
         SportsList.ItemsSource = rows;
         FooterLabel.Text = $"{rows.Count} sports · {_bundle.Data.Conditioning.Count} protocols";
     }

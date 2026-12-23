@@ -170,6 +170,40 @@ public static class SportVisibility
     public static IReadOnlyList<ConditioningSportRow> FilterConditioningSportRows(IPreferences? prefs, IReadOnlyList<ConditioningSportRow> rows)
         => prefs is null ? rows : rows.Where(r => !IsSportHidden(prefs, r.Name)).ToList();
 
+    /// <summary>True when the complex still has at least one visible home: its own
+    /// sport and role, a visible also-suits sport, or a visible also-suits role.</summary>
+    public static bool IsComplexVisibleAnywhere(IPreferences? prefs, Complex complex)
+    {
+        var sportHidden = IsSportHidden(prefs, complex.Sport);
+        if (!sportHidden && !IsRoleHidden(prefs, complex.Sport, complex.Role)) return true;
+        if (complex.AlsoSuits?.Any(s => !IsSportHidden(prefs, s)) == true) return true;
+        return !sportHidden
+            && complex.AlsoSuitsRoles?.Any(r => !IsRoleHidden(prefs, complex.Sport, r)) == true;
+    }
+
+    /// <summary>True when the protocol's own sport or an also-suits sport is visible.</summary>
+    public static bool IsConditioningVisibleAnywhere(IPreferences? prefs, ConditioningProtocol protocol)
+        => !IsSportHidden(prefs, protocol.Sport)
+            || protocol.AlsoSuits?.Any(s => !IsSportHidden(prefs, s)) == true;
+
+    /// <summary>Sports and their named roles found in the bundle. Universal is always
+    /// visible and role "All" is not a toggle, so neither is listed.</summary>
+    public static IReadOnlyList<(string Sport, IReadOnlyList<string> Roles)> Catalog(Bundle? bundle)
+    {
+        if (bundle is null) return Array.Empty<(string, IReadOnlyList<string>)>();
+        var pairs = (bundle.Complexes ?? new()).Select(c => (c.Sport, c.Role))
+            .Concat((bundle.Programs ?? new()).Select(p => (p.Sport, p.Role)))
+            .Concat((bundle.Conditioning ?? new()).Select(p => (p.Sport, Role: AllKey)))
+            .Concat((bundle.DayWorkouts ?? new()).SelectMany(w => (w.Sports ?? new()).Select(s => (Sport: s, Role: AllKey))))
+            .Where(x => !string.IsNullOrWhiteSpace(x.Sport) && x.Sport != "Universal");
+        return pairs.GroupBy(x => x.Sport, StringComparer.Ordinal)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => (g.Key, (IReadOnlyList<string>)g.Select(x => x.Role)
+                .Where(r => !string.IsNullOrWhiteSpace(r) && r != AllKey)
+                .Distinct(StringComparer.Ordinal).OrderBy(r => r, StringComparer.Ordinal).ToList()))
+            .ToList();
+    }
+
     public const string AllKey = "All";
 
     /// <summary>Normalize a saved selection against current visible options.</summary>

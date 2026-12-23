@@ -15,7 +15,8 @@ public static class DayWorkoutSportNotes
     /// Returns "Sport: note" lines in fixed sport order for All, or only the
     /// selected sport's line, or nothing when there are no notes for that sport.
     /// </summary>
-    public static IReadOnlyList<string> TweakLines(DayWorkoutExercise? exercise, string? selectedSport)
+    public static IReadOnlyList<string> TweakLines(DayWorkoutExercise? exercise, string? selectedSport,
+        IReadOnlySet<string>? hiddenSports = null)
     {
         var notes = exercise?.SportNotes;
         if (notes is null || notes.Count == 0) return Array.Empty<string>();
@@ -31,6 +32,7 @@ public static class DayWorkoutSportNotes
         var lines = new List<string>();
         foreach (var key in keys)
         {
+            if (hiddenSports?.Contains(key) == true) continue;
             if (!notes.TryGetValue(key, out var text)) continue;
             var value = text?.Trim();
             if (!string.IsNullOrWhiteSpace(value))

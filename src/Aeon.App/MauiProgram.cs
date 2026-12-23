@@ -19,7 +19,6 @@ public static class MauiProgram
 
 		builder.Services.AddSingleton<BundleFetcher>();
 		builder.Services.AddSingleton<BundleService>();
-		builder.Services.AddSingleton<Aeon.Data.IPreferences, PreferencesAdapter>();
 		// First user-authored data in the app: loaded once, saved on every edit.
 		builder.Services.AddSingleton<WorkoutStore>();
 		builder.Services.AddSingleton(new PinStore(FileSystem.AppDataDirectory));

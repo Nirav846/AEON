@@ -96,7 +96,7 @@ public static class GlobalSearch
         foreach (var c in bundle.Complexes ?? new List<Complex>())
         {
             if (c is null) continue;
-            if (prefs is not null && !SportVisibility.IsComplexVisible(prefs, c, c.Sport, c.Role)) continue;
+            if (prefs is not null && !SportVisibility.IsComplexVisibleAnywhere(prefs, c)) continue;
             var matched = MatchComplexField(terms, c);
             if (matched is null) continue;
             var score = ScoreComplex(terms, c);
@@ -183,7 +183,7 @@ public static class GlobalSearch
         foreach (var p in bundle.Conditioning ?? new List<ConditioningProtocol>())
         {
             if (p is null) continue;
-            if (prefs is not null && !SportVisibility.IsConditioningVisible(prefs, p, p.Sport)) continue;
+            if (prefs is not null && !SportVisibility.IsConditioningVisibleAnywhere(prefs, p)) continue;
             if (!MatchesAllTerms(terms, p.Name, p.Modality, p.Sport, p.HowTo)) continue;
             var matched = FirstMatchedField(terms,
                 ("name", p.Name),

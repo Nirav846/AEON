@@ -1,6 +1,5 @@
-using Aeon.App.Controls;
-using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.App.Controls;
 using Aeon.Data;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
@@ -16,22 +15,20 @@ public partial class DayWorkoutDetailPage : ContentPage
     private readonly PinStore? _pins;
     private readonly FlagStore? _flags;
     private readonly DayWorkout _workout;
-    private readonly Aeon.Data.IPreferences _visibilityPrefs;
     private string _selectedSport = DayWorkoutSportNotes.AllKey;
 
-    public DayWorkoutDetailPage(DayWorkout workout, Aeon.Data.IPreferences? visibilityPrefs = null)
+    public DayWorkoutDetailPage(DayWorkout workout)
     {
         InitializeComponent();
         var services = Application.Current?.Handler?.MauiContext?.Services;
         _pins = services?.GetService<PinStore>();
         _flags = services?.GetService<FlagStore>();
-        _visibilityPrefs = visibilityPrefs ?? services?.GetService<Aeon.Data.IPreferences>() ?? new PreferencesAdapter();
         _workout = workout;
         var sports = workout.Sports;
         if (sports is { Count: > 0 })
         {
             var saved = Preferences.Default.Get(SportPrefKey, DayWorkoutSportNotes.AllKey);
-            var visibleOptions = SportVisibility.GetVisibleDayWorkoutSports(_visibilityPrefs, _workout).ToList();
+            var visibleOptions = VisibleChips();
             _selectedSport = visibleOptions.Contains(saved, StringComparer.Ordinal)
                 ? saved
                 : DayWorkoutSportNotes.AllKey;
@@ -114,14 +111,17 @@ public partial class DayWorkoutDetailPage : ContentPage
         Body.Add(footer);
     }
 
+    private List<string> VisibleChips()
+    {
+        var chips = new List<string> { DayWorkoutSportNotes.AllKey };
+        chips.AddRange((_workout.Sports ?? new()).Where(s => !SportVisibility.IsSportHidden(AppPrefs.Instance, s)));
+        return chips;
+    }
+
     private View BuildSportChipRow()
     {
         var row = new HorizontalStackLayout { Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
-        var allOptions = new List<string> { DayWorkoutSportNotes.AllKey };
-        allOptions.AddRange(_workout.Sports!);
-        // Filter out hidden sports
-        var visibleOptions = SportVisibility.GetVisibleDayWorkoutSports(_visibilityPrefs, _workout);
-        foreach (var option in allOptions.Where(o => visibleOptions.Contains(o)))
+        foreach (var option in VisibleChips())
         {
             var button = new Button
             {
@@ -200,7 +200,7 @@ public partial class DayWorkoutDetailPage : ContentPage
         }
         if (_workout.Sports is { Count: > 0 })
         {
-            foreach (var tweak in DayWorkoutSportNotes.TweakLines(ex, _selectedSport))
+            foreach (var tweak in DayWorkoutSportNotes.TweakLines(ex, _selectedSport, SportVisibility.GetHiddenSports(AppPrefs.Instance)))
             {
                 var line = new Label { Text = tweak, FontSize = 13, LineBreakMode = LineBreakMode.WordWrap };
                 BindThemeColor(line, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
@@ -212,80 +212,10 @@ public partial class DayWorkoutDetailPage : ContentPage
         return new Border { Style = (Style)Application.Current.Resources["CardBorder"], Content = stack };
     }
 
-    private async void OnAddToWorkout(object? sender, EventArgs e)
-    {
-        var store = Application.Current?.Handler?.MauiContext?.Services?.GetService<WorkoutStore>();
-        if (store is null) return;
-        var workout = new Workout
-        {
-            Name = _workout.Name,
-            Meta = _workout.MuscleGroup,
-            Entries = new List<WorkoutEntry>()
-        };
-
-        var blocks = _workout.Blocks ?? new List<DayWorkoutBlock>();
-        for (var bi = 0; bi < blocks.Count; bi++)
-        {
-            var block = blocks[bi];
-            var exercises = block.Exercises ?? new List<DayWorkoutExercise>();
-            for (var i = 0; i < exercises.Count; i++)
-            {
-                var ex = exercises[i];
-                workout.Entries.Add(new WorkoutEntry
-                {
-                    RefType = WorkoutEntry.RefComplex,
-                    RefId = 0, // day workout exercises don't map to a complex id
-                    NameSnapshot = ex.Name,
-                    Prescription = $"Rx: {ex.Rx}" + (!string.IsNullOrWhiteSpace(ex.Rest) ? $", Rest: {ex.Rest}" : "") + (!string.IsNullOrWhiteSpace(ex.Note) ? $", Note: {ex.Note}" : "")
-                });
-            }
-        }
-
-        await store.CreateAsync(workout.Name, workout.Meta);
-        // The CreateAsync adds a workout with empty entries; we need to add the entries
-        var created = store.Workouts.FirstOrDefault(w => w.Name == workout.Name && w.Meta == workout.Meta);
-        if (created is not null)
-        {
-            created.Entries = workout.Entries;
-            await store.ReplaceAllAsync(store.Workouts);
-        }
-        await DisplayAlertAsync("Copied", $"\"{_workout.Name}\" added to your workouts.", "OK");
-    }
-
     private async void OnCopy(object? sender, EventArgs e)
     {
-        var text = BuildShareText();
-        await Clipboard.SetTextAsync(text);
+        var text = ClipboardTextFormatter.ForDayWorkout(_workout, _selectedSport, SportVisibility.GetHiddenSports(AppPrefs.Instance));
+        await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(text);
         await DisplayAlertAsync("Copied", "Workout copied to clipboard.", "OK");
-    }
-
-    private string BuildShareText()
-    {
-        var lines = new List<string> { _workout.Name, _workout.MuscleGroup, "" };
-        var blocks = _workout.Blocks ?? new List<DayWorkoutBlock>();
-        for (var bi = 0; bi < blocks.Count; bi++)
-        {
-            var block = blocks[bi];
-            lines.Add($"{(block.Type ?? string.Empty).ToUpperInvariant()}:");
-            var exercises = block.Exercises ?? new List<DayWorkoutExercise>();
-            for (var i = 0; i < exercises.Count; i++)
-            {
-                var ex = exercises[i];
-                lines.Add($"  {i + 1}. {ex.Name} - {ex.Rx}");
-                if (!string.IsNullOrWhiteSpace(ex.Rest))
-                    lines.Add($"     Rest: {ex.Rest}");
-                if (!string.IsNullOrWhiteSpace(ex.Note))
-                    lines.Add($"     Note: {ex.Note}");
-            }
-            lines.Add("");
-        }
-        return string.Join("\n", lines);
-    }
-
-    private void BindPinImage(ToolbarItem item, bool pinned)
-    {
-        var light = pinned ? "pin_light.png" : "pin_outline_light.png";
-        var dark = pinned ? "pin_dark.png" : "pin_outline_dark.png";
-        ThemeBindings.BindThemeImage(item, ToolbarItem.IconImageSourceProperty, light, dark);
     }
 }

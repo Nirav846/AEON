@@ -275,7 +275,10 @@ def validate_program_supersede_end_state(inbox_records, selected, supersede_id, 
         tmp_live = Path(td) / "programs.jsonl"
         tmp_inbox = Path(td) / "inbox_programs.jsonl"
         _write_jsonl(tmp_live, live_records)
-        _write_jsonl(tmp_inbox, remaining_inbox)
+        # Records still waiting are not part of the end state, and the validator
+        # would read this temp filename as a complex inbox. They are validated
+        # when they are promoted themselves.
+        _write_jsonl(tmp_inbox, [])
         return run_validator_on_paths(tmp_live, tmp_inbox)
 
 

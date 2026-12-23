@@ -12,16 +12,14 @@ public partial class ProtocolsPage : ContentPage
     private readonly PinStore? _pins;
     private readonly string _sport;
     private readonly string _modality;
-    private readonly Aeon.Data.IPreferences _prefs;
 
-    public ProtocolsPage(BundleService bundle, string sport, string modality, Aeon.Data.IPreferences? prefs = null)
+    public ProtocolsPage(BundleService bundle, string sport, string modality)
     {
         InitializeComponent();
         _bundle = bundle;
         _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
         _sport = sport;
         _modality = modality;
-        _prefs = prefs ?? Application.Current?.Handler?.MauiContext?.Services?.GetService<Aeon.Data.IPreferences>() ?? new Aeon.App.Services.PreferencesAdapter();
         HeaderLabel.Text = $"{sport} - {modality}";
         Title = modality;
     }
@@ -35,7 +33,7 @@ public partial class ProtocolsPage : ContentPage
 
     private void Populate()
     {
-        var items = ConditioningBrowseQuery.Protocols(_bundle.Data!.Conditioning, _sport, _modality, _prefs, _pins?.Pins);
+        var items = ConditioningBrowseQuery.Protocols(_bundle.Data!.Conditioning, _sport, _modality, AppPrefs.Instance, _pins?.Pins);
         ProtocolsList.ItemsSource = items
             .Select(item => new ProtocolRow(item.Protocol, item.IsAlsoSuit, item.AlsoSuitsNote, item.IsPinned))
             .ToList();

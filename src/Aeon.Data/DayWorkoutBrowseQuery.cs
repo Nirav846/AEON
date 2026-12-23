@@ -77,7 +77,8 @@ public static class DayWorkoutBrowseQuery
         return chips;
     }
 
-    public static IReadOnlyList<BrowseChip> DropdownOptions(IEnumerable<DayWorkout>? workouts) => Chips(workouts);
+    public static IReadOnlyList<BrowseChip> DropdownOptions(IEnumerable<DayWorkout>? workouts, IPreferences? prefs = null)
+        => prefs is null ? Chips(workouts) : Chips(workouts, prefs);
 
     public static string DropdownButtonLabel(string? selectedKey, IReadOnlyList<BrowseChip> options)
     {

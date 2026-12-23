@@ -172,28 +172,26 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore src/Aeon.App/Aeon.App.csproj
 
-      - name: Check keystore for Release on main
-        if: env.CONFIG == 'Release' && github.ref == 'refs/heads/main'
+      - name: Require signing key for a release from main
+        if: env.CONFIG == 'Release' && github.ref == 'refs/heads/main' && env.KEYSTORE_B64 == ''
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then
-            echo "ERROR: Release build on main requires ANDROID_KEYSTORE_BASE64 secret to be set"
-            exit 1
-          fi
+          echo "ERROR: ANDROID_KEYSTORE_BASE64 is not set; refusing to publish an unsigned release."
+          exit 1
 
       - name: Decode keystore
-        if: env.CONFIG == 'Release'
+        if: env.CONFIG == 'Release' && env.KEYSTORE_B64 != ''
         run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/keystore.jks"
 
       - name: Publish signed Release
-        if: env.CONFIG == 'Release'
+        if: env.CONFIG == 'Release' && env.KEYSTORE_B64 != ''
         # ApplicationVersion (versionCode) must rise on every release or Android refuses
         # the sideloaded update; ApplicationDisplayVersion is what UpdateService compares
         # against the v1.0.<run_number> release tag.
         run: dotnet publish src/Aeon.App/Aeon.App.csproj -c Release -f net10.0-android -r android-arm64 -p:AndroidPackageFormat=apk -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=1.0.${{ github.run_number }} -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="$RUNNER_TEMP/keystore.jks" -p:AndroidSigningKeyAlias="$KEY_ALIAS" -p:AndroidSigningKeyPass="$KEY_PASS" -p:AndroidSigningStorePass="$STORE_PASS" -o ./artifacts
 
       - name: Publish unsigned / Debug
-        if: env.CONFIG == 'Debug'
-        run: dotnet publish src/Aeon.App/Aeon.App.csproj -c Debug -f net10.0-android -r android-arm64 -p:AndroidPackageFormat=apk -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=1.0.${{ github.run_number }} -o ./artifacts
+        if: env.CONFIG == 'Debug' || env.KEYSTORE_B64 == ''
+        run: dotnet publish src/Aeon.App/Aeon.App.csproj -c ${{ env.CONFIG }} -f net10.0-android -r android-arm64 -p:AndroidPackageFormat=apk -p:InstallAndroidDependencies=true -p:AcceptAndroidSDKLicenses=True -p:ApplicationVersion=${{ github.run_number }} -p:ApplicationDisplayVersion=1.0.${{ github.run_number }} -o ./artifacts
 
       - name: Keep only signed files when both exist
         run: if ls artifacts/*-Signed.apk >/dev/null 2>&1; then find artifacts -name '*.apk' ! -name '*-Signed.apk' -delete; fi
