@@ -7,14 +7,16 @@ namespace Aeon.App.Pages;
 public partial class SearchPage : ContentPage
 {
     private readonly BundleService _bundle;
+    private readonly Aeon.Data.IPreferences _prefs;
     private GlobalSearchResult _result = GlobalSearchResult.Empty;
     private string _query = string.Empty;
     private readonly Dictionary<string, int> _caps = new(StringComparer.Ordinal);
 
-    public SearchPage(BundleService bundle)
+    public SearchPage(BundleService bundle, Aeon.Data.IPreferences? prefs = null)
     {
         InitializeComponent();
         _bundle = bundle;
+        _prefs = prefs ?? Application.Current?.Handler?.MauiContext?.Services?.GetService<Aeon.Data.IPreferences>() ?? new Aeon.App.Services.PreferencesAdapter();
     }
 
     protected override async void OnAppearing()
@@ -45,7 +47,7 @@ public partial class SearchPage : ContentPage
     {
         _query = e.NewTextValue?.Trim() ?? string.Empty;
         _caps.Clear();
-        _result = GlobalSearch.Search(_bundle.Data, _query, Preferences.Default, capPerGroup: 500);
+        _result = GlobalSearch.Search(_bundle.Data, _query, _prefs, capPerGroup: 500);
         Render();
     }
 

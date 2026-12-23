@@ -8,12 +8,14 @@ public partial class ModalitiesPage : ContentPage
 {
     private readonly BundleService _bundle;
     private readonly string _sport;
+    private readonly Aeon.Data.IPreferences _prefs;
 
-    public ModalitiesPage(BundleService bundle, string sport)
+    public ModalitiesPage(BundleService bundle, string sport, Aeon.Data.IPreferences? prefs = null)
     {
         InitializeComponent();
         _bundle = bundle;
         _sport = sport;
+        _prefs = prefs ?? Application.Current?.Handler?.MauiContext?.Services?.GetService<Aeon.Data.IPreferences>() ?? new Aeon.App.Services.PreferencesAdapter();
         HeaderLabel.Text = sport;
         Title = sport;
         Populate();
@@ -21,7 +23,7 @@ public partial class ModalitiesPage : ContentPage
 
     private void Populate()
     {
-        ModalitiesList.ItemsSource = ConditioningBrowseQuery.Modalities(_bundle.Data!.Conditioning, _sport, Preferences.Default);
+        ModalitiesList.ItemsSource = ConditioningBrowseQuery.Modalities(_bundle.Data!.Conditioning, _sport, _prefs);
     }
 
     private async void OnModalitySelected(object? sender, SelectionChangedEventArgs e)

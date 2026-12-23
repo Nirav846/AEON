@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using System.Reflection;
 
 namespace Aeon.App.Controls;
 
@@ -6,9 +7,20 @@ namespace Aeon.App.Controls;
 /// Attached property to enable native text selection (long-press + copy menu)
 /// on Label and Editor controls. Only intended for reading/detail screens,
 /// never for interactive lists or buttons.
+/// Uses reflection for compatibility with MAUI versions that may not have
+/// TextSelectable/IsTextSelectionEnabled properties.
 /// </summary>
 public static class TextSelection
 {
+    private static readonly PropertyInfo LabelTextSelectableProp =
+        typeof(Label).GetProperty("TextSelectable", BindingFlags.Public | BindingFlags.Instance);
+
+    private static readonly PropertyInfo EditorIsTextSelectionEnabledProp =
+        typeof(Editor).GetProperty("IsTextSelectionEnabled", BindingFlags.Public | BindingFlags.Instance);
+
+    private static readonly PropertyInfo EntryIsTextSelectionEnabledProp =
+        typeof(Entry).GetProperty("IsTextSelectionEnabled", BindingFlags.Public | BindingFlags.Instance);
+
     public static readonly BindableProperty IsTextSelectableProperty =
         BindableProperty.CreateAttached(
             "IsTextSelectable",
@@ -25,17 +37,19 @@ public static class TextSelection
 
     private static void OnIsTextSelectableChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        if (bindable is Label label)
+        bool enabled = (bool)newValue;
+
+        if (bindable is Label label && LabelTextSelectableProp != null)
         {
-            label.TextSelectable = (bool)newValue;
+            LabelTextSelectableProp.SetValue(label, enabled);
         }
-        else if (bindable is Editor editor)
+        else if (bindable is Editor editor && EditorIsTextSelectionEnabledProp != null)
         {
-            editor.IsTextSelectionEnabled = (bool)newValue;
+            EditorIsTextSelectionEnabledProp.SetValue(editor, enabled);
         }
-        else if (bindable is Entry entry)
+        else if (bindable is Entry entry && EntryIsTextSelectionEnabledProp != null)
         {
-            entry.IsTextSelectionEnabled = (bool)newValue;
+            EntryIsTextSelectionEnabledProp.SetValue(entry, enabled);
         }
     }
 }

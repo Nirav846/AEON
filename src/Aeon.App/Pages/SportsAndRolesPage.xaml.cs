@@ -37,7 +37,10 @@ public partial class SportsAndRolesPage : ContentPage
         base.OnAppearing();
         if (_bundle?.Data is null)
         {
-            await _bundle?.LoadAsync();
+            if (_bundle is not null)
+            {
+                await _bundle.LoadAsync();
+            }
         }
         LoadHidden();
         Build();
@@ -186,7 +189,7 @@ public partial class SportsAndRolesPage : ContentPage
     {
         if (_bundle?.Data is not null)
         {
-            _bundle.ReloadAsync();
+            _ = _bundle.ReloadAsync();
         }
     }
 }

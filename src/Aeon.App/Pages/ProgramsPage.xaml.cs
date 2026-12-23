@@ -14,19 +14,26 @@ public partial class ProgramsPage : ContentPage
 
     private readonly BundleService _bundle;
     private readonly PinStore? _pins;
+    private readonly Aeon.Data.IPreferences _visibilityPrefs;
     private bool _showDayWorkouts = true;
 
-    private string _selectedDayMuscle = Preferences.Default.Get(DayMusclePrefKey, DayWorkoutBrowseQuery.AllKey);
-    private string _selectedProgramSport = Preferences.Default.Get(ProgramSportPrefKey, ProgramBrowseQuery.AllKey);
-    private string _selectedProgramDays = Preferences.Default.Get(ProgramDaysPrefKey, ProgramBrowseQuery.AllKey);
+    private string _selectedDayMuscle;
+    private string _selectedProgramSport;
+    private string _selectedProgramDays;
     private readonly Dictionary<string, bool> _dayExpandedOverrides = new(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _programExpandedOverrides = new(StringComparer.Ordinal);
 
-    public ProgramsPage(BundleService bundle)
+    public ProgramsPage(BundleService bundle, Aeon.Data.IPreferences? visibilityPrefs = null)
     {
         InitializeComponent();
         _bundle = bundle;
         _pins = Application.Current?.Handler?.MauiContext?.Services.GetService<PinStore>();
+        _visibilityPrefs = visibilityPrefs ?? Application.Current?.Handler?.MauiContext?.Services?.GetService<Aeon.Data.IPreferences>() ?? new Aeon.App.Services.PreferencesAdapter();
+
+        _selectedDayMuscle = Preferences.Default.Get(DayMusclePrefKey, DayWorkoutBrowseQuery.AllKey);
+        _selectedProgramSport = Preferences.Default.Get(ProgramSportPrefKey, ProgramBrowseQuery.AllKey);
+        _selectedProgramDays = Preferences.Default.Get(ProgramDaysPrefKey, ProgramBrowseQuery.AllKey);
+
         ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
         ThemeBindings.BindThemeImage(FavouritesItem, ToolbarItem.IconImageSourceProperty, "pin_outline_light.png", "pin_outline_dark.png");
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
@@ -61,12 +68,12 @@ public partial class ProgramsPage : ContentPage
         var dayWorkouts = _bundle.Data!.DayWorkouts ?? new List<DayWorkout>();
         var programs = _bundle.Data!.Programs ?? new List<Program>();
 
-        var dayOptions = DayWorkoutBrowseQuery.DropdownOptions(dayWorkouts, Preferences.Default);
+        var dayOptions = DayWorkoutBrowseQuery.Chips(dayWorkouts, _visibilityPrefs);
         _selectedDayMuscle = DayWorkoutBrowseQuery.NormalizeSelection(_selectedDayMuscle, dayOptions);
 
-        var sportOptions = ProgramBrowseQuery.SportOptions(programs, Preferences.Default);
+        var sportOptions = ProgramBrowseQuery.SportOptions(programs, _visibilityPrefs);
         _selectedProgramSport = ProgramBrowseQuery.NormalizeSelection(_selectedProgramSport, sportOptions);
-        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport, Preferences.Default);
+        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport, _visibilityPrefs);
         _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayChipOptions);
 
         ApplySection();
@@ -81,16 +88,16 @@ public partial class ProgramsPage : ContentPage
         var dayWorkouts = _bundle.Data?.DayWorkouts ?? new List<DayWorkout>();
         var programs = _bundle.Data?.Programs ?? new List<Program>();
 
-        var dayOptions = DayWorkoutBrowseQuery.DropdownOptions(dayWorkouts, Preferences.Default);
+        var dayOptions = DayWorkoutBrowseQuery.Chips(dayWorkouts, _visibilityPrefs);
         _selectedDayMuscle = DayWorkoutBrowseQuery.NormalizeSelection(_selectedDayMuscle, dayOptions);
 
-        var sportOptions = ProgramBrowseQuery.SportOptions(programs, Preferences.Default);
+        var sportOptions = ProgramBrowseQuery.SportOptions(programs, _visibilityPrefs);
         _selectedProgramSport = ProgramBrowseQuery.NormalizeSelection(_selectedProgramSport, sportOptions);
-        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport, Preferences.Default);
+        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport, _visibilityPrefs);
         _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayChipOptions);
 
-        DayWorkoutsList.ItemsSource = DayWorkoutBrowseQuery.GroupsForSelection(dayWorkouts, _selectedDayMuscle, Preferences.Default, _pins?.Pins, _dayExpandedOverrides);
-        ProgramsList.ItemsSource = ProgramBrowseQuery.GroupsForSelection(programs, _selectedProgramSport, _selectedProgramDays, Preferences.Default, _pins?.Pins, _programExpandedOverrides);
+        DayWorkoutsList.ItemsSource = DayWorkoutBrowseQuery.GroupsForSelection(dayWorkouts, _selectedDayMuscle, _visibilityPrefs, _pins?.Pins, _dayExpandedOverrides);
+        ProgramsList.ItemsSource = ProgramBrowseQuery.GroupsForSelection(programs, _selectedProgramSport, _selectedProgramDays, _visibilityPrefs, _pins?.Pins, _programExpandedOverrides);
 
         DayWorkoutsList.IsVisible = _showDayWorkouts;
         ProgramsList.IsVisible = !_showDayWorkouts;
@@ -145,7 +152,7 @@ public partial class ProgramsPage : ContentPage
 
         if (_showDayWorkouts)
         {
-            var options = DayWorkoutBrowseQuery.DropdownOptions(_bundle.Data.DayWorkouts ?? new List<DayWorkout>(), Preferences.Default);
+            var options = DayWorkoutBrowseQuery.Chips(_bundle.Data.DayWorkouts ?? new List<DayWorkout>(), _visibilityPrefs);
             var labels = options.Select(o => $"{o.Label} ({o.Count})").ToArray();
             var choice = await DisplayActionSheetAsync("Group", "Cancel", null, labels);
             if (string.IsNullOrWhiteSpace(choice) || choice == "Cancel") return;
@@ -157,14 +164,14 @@ public partial class ProgramsPage : ContentPage
             return;
         }
 
-        var sportOptions = ProgramBrowseQuery.SportOptions(_bundle.Data.Programs ?? new List<Program>(), Preferences.Default);
+        var sportOptions = ProgramBrowseQuery.SportOptions(_bundle.Data.Programs ?? new List<Program>(), _visibilityPrefs);
         var sportLabels = sportOptions.Select(o => $"{o.Label} ({o.Count})").ToArray();
         var sportChoice = await DisplayActionSheetAsync("Sport", "Cancel", null, sportLabels);
         if (string.IsNullOrWhiteSpace(sportChoice) || sportChoice == "Cancel") return;
         var sidx = Array.IndexOf(sportLabels, sportChoice);
         if (sidx < 0) return;
         _selectedProgramSport = sportOptions[sidx].Key;
-        var dayOptions = ProgramBrowseQuery.DayChipsForSport(_bundle.Data.Programs ?? new List<Program>(), _selectedProgramSport, Preferences.Default);
+        var dayOptions = ProgramBrowseQuery.DayChipsForSport(_bundle.Data.Programs ?? new List<Program>(), _selectedProgramSport, _visibilityPrefs);
         _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayOptions);
         _programExpandedOverrides.Clear();
         ApplySection();
@@ -204,83 +211,6 @@ public partial class ProgramsPage : ContentPage
         }
     }
 
-    private static Color ResColor(string key) => (Color)Application.Current!.Resources[key];
-
-    private void OnShowDayWorkouts(object? sender, EventArgs e)
-    {
-        _showDayWorkouts = true;
-        ApplySection();
-    }
-
-    private void OnShowWeeklyPrograms(object? sender, EventArgs e)
-    {
-        _showDayWorkouts = false;
-        ApplySection();
-    }
-
-    private async void OnDayWorkoutSelected(object? sender, SelectionChangedEventArgs e)
-    {
-        if (e.CurrentSelection.FirstOrDefault() is not DayWorkoutRow row)
-        {
-            return;
-        }
-        DayWorkoutsList.SelectedItem = null;
-        await Navigation.PushAsync(new DayWorkoutDetailPage(row.Workout));
-    }
-
-    private async void OnProgramSelected(object? sender, SelectionChangedEventArgs e)
-    {
-        if (e.CurrentSelection.FirstOrDefault() is not ProgramRow row)
-        {
-            return;
-        }
-
-        ProgramsList.SelectedItem = null;
-        await Navigation.PushAsync(new ProgramDetailPage(_bundle, row.Program));
-    }
-
-    private void OnDayWorkoutGroupTapped(object? sender, TappedEventArgs e)
-    {
-        if ((sender as BindableObject)?.BindingContext is not DayWorkoutGroup group) return;
-        if (string.Equals(group.Header, GroupCollapse.PinnedHeader, StringComparison.Ordinal)) return;
-        group.IsExpanded = !group.IsExpanded;
-        _dayExpandedOverrides[group.Header] = group.IsExpanded;
-        RefreshGroup(DayWorkoutsList);
-    }
-
-    private void OnProgramGroupTapped(object? sender, TappedEventArgs e)
-    {
-        if ((sender as BindableObject)?.BindingContext is not ProgramGroup group) return;
-        if (string.Equals(group.Header, GroupCollapse.PinnedHeader, StringComparison.Ordinal)) return;
-        group.IsExpanded = !group.IsExpanded;
-        _programExpandedOverrides[group.Header] = group.IsExpanded;
-        RefreshGroup(ProgramsList);
-    }
-
-    private static void RefreshGroup(CollectionView list)
-    {
-        // Re-assign ItemsSource to force grouped CollectionView to re-render header/items.
-        // (IsGrouped CollectionView doesn't observe group item changes.)
-        var source = list.ItemsSource;
-        list.ItemsSource = null;
-        list.ItemsSource = source;
-    }
-
-    private async void OnSearchClicked(object? sender, EventArgs e)
-    {
-        await Navigation.PushAsync(new SearchPage(_bundle));
-    }
-
-    private async void OnFavouritesClicked(object? sender, EventArgs e)
-    {
-        var services = Application.Current?.Handler?.MauiContext?.Services;
-        await Navigation.PushAsync(new FavouritesPage(_bundle,
-            services?.GetService<PinStore>() ?? new PinStore(FileSystem.AppDataDirectory),
-            services?.GetService<WorkoutStore>() ?? new WorkoutStore()));
-    }
-
-    private async void OnSettingsClicked(object? sender, EventArgs e)
-    {
-        await Navigation.PushAsync(new SettingsPage());
-    }
+    private static Color ResColor(string key)
+        => (Color)Application.Current!.Resources[key];
 }

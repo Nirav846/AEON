@@ -3,6 +3,7 @@ using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
 using static Aeon.App.Services.ThemeBindings;
 using Microsoft.Extensions.DependencyInjection;
+using Aeon.App.Services;
 
 namespace Aeon.App.Pages;
 
@@ -13,20 +14,22 @@ public partial class DayWorkoutDetailPage : ContentPage
     private readonly PinStore? _pins;
     private readonly FlagStore? _flags;
     private readonly DayWorkout _workout;
+    private readonly Aeon.Data.IPreferences _visibilityPrefs;
     private string _selectedSport = DayWorkoutSportNotes.AllKey;
 
-    public DayWorkoutDetailPage(DayWorkout workout)
+    public DayWorkoutDetailPage(DayWorkout workout, Aeon.Data.IPreferences? visibilityPrefs = null)
     {
         InitializeComponent();
         var services = Application.Current?.Handler?.MauiContext?.Services;
         _pins = services?.GetService<PinStore>();
         _flags = services?.GetService<FlagStore>();
+        _visibilityPrefs = visibilityPrefs ?? services?.GetService<Aeon.Data.IPreferences>() ?? new PreferencesAdapter();
         _workout = workout;
         var sports = workout.Sports;
         if (sports is { Count: > 0 })
         {
             var saved = Preferences.Default.Get(SportPrefKey, DayWorkoutSportNotes.AllKey);
-            var visibleOptions = SportVisibility.GetVisibleDayWorkoutSports(Preferences.Default, _workout).ToList();
+            var visibleOptions = SportVisibility.GetVisibleDayWorkoutSports(_visibilityPrefs, _workout).ToList();
             _selectedSport = visibleOptions.Contains(saved, StringComparer.Ordinal)
                 ? saved
                 : DayWorkoutSportNotes.AllKey;
@@ -115,7 +118,7 @@ public partial class DayWorkoutDetailPage : ContentPage
         var allOptions = new List<string> { DayWorkoutSportNotes.AllKey };
         allOptions.AddRange(_workout.Sports!);
         // Filter out hidden sports
-        var visibleOptions = SportVisibility.GetVisibleDayWorkoutSports(Preferences.Default, _workout);
+        var visibleOptions = SportVisibility.GetVisibleDayWorkoutSports(_visibilityPrefs, _workout);
         foreach (var option in allOptions.Where(o => visibleOptions.Contains(o)))
         {
             var button = new Button
@@ -207,10 +210,35 @@ public partial class DayWorkoutDetailPage : ContentPage
         return new Border { Style = (Style)Application.Current.Resources["CardBorder"], Content = stack };
     }
 
-    private async void OnCopy(object? sender, EventArgs e)
+    private async void OnAddToWorkout(object? sender, EventArgs e)
     {
-        var text = ClipboardTextFormatter.ForDayWorkout(_workout, _selectedSport);
-        await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(text);
-        await DisplayAlertAsync("Copied", "Workout copied to clipboard.", "OK");
+        var store = Application.Current?.Handler?.MauiContext?.Services?.GetService<WorkoutStore>();
+        if (store is null) return;
+        var workout = new Workout
+        {
+            Name = _workout.Name,
+            Created = DateTimeOffset.UtcNow,
+            Blocks = _workout.Blocks?.Select(b => new WorkoutBlock
+            {
+                Type = b.Type,
+                Exercises = b.Exercises?.Select(e => new WorkoutExercise
+                {
+                    Name = e.Name,
+                    Rx = e.Rx,
+                    Rest = e.Rest,
+                    Note = e.Note,
+                    SportNotes = e.SportNotes
+                }).ToList()
+            }).ToList()
+        };
+        await store.AddAsync(workout);
+        await DisplayAlert("Copied", $"\"{_workout.Name}\" added to your workouts.", "OK");
+    }
+
+    private void BindPinImage(ToolbarItem item, bool pinned)
+    {
+        var light = pinned ? "pin_light.png" : "pin_outline_light.png";
+        var dark = pinned ? "pin_dark.png" : "pin_outline_dark.png";
+        ThemeBindings.BindThemeImage(item, ToolbarItem.IconImageSourceProperty, light, dark);
     }
 }

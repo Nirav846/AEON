@@ -11,8 +11,9 @@ public partial class ComplexesPage : ContentPage
     private readonly string _sport;
     private readonly string _role;
     private readonly string _category;
+    private readonly Aeon.Data.IPreferences _prefs;
 
-    public ComplexesPage(BundleService bundle, string sport, string role, string category)
+    public ComplexesPage(BundleService bundle, string sport, string role, string category, Aeon.Data.IPreferences? prefs = null)
     {
         InitializeComponent();
         _bundle = bundle;
@@ -20,6 +21,7 @@ public partial class ComplexesPage : ContentPage
         _sport = sport;
         _role = role;
         _category = category;
+        _prefs = prefs ?? Application.Current?.Handler?.MauiContext?.Services?.GetService<Aeon.Data.IPreferences>() ?? new Aeon.App.Services.PreferencesAdapter();
         Title = category;
     }
 
@@ -28,7 +30,7 @@ public partial class ComplexesPage : ContentPage
         base.OnAppearing();
         if (_bundle.Data is null) return;
         if (_pins is not null) await _pins.LoadAsync();
-        IdeasList.ItemsSource = BrowseQuery.Ideas(_bundle.Data.Complexes, _sport, _role, _category, Preferences.Default, _pins?.Pins, _bundle.Data.ComplexRedirects).ToList();
+        IdeasList.ItemsSource = BrowseQuery.Ideas(_bundle.Data.Complexes, _sport, _role, _category, _prefs, _pins?.Pins, _bundle.Data.ComplexRedirects).ToList();
     }
 
     private async void OnIdeaSelected(object? sender, SelectionChangedEventArgs e)

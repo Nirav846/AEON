@@ -8,13 +8,15 @@ public partial class SportsPage : ContentPage
 {
     private readonly BundleService _bundle;
     private readonly BackupService? _backup;
+    private readonly Aeon.Data.IPreferences _prefs;
     private bool _restorePrompted;
 
-    public SportsPage(BundleService bundle, BackupService? backup = null)
+    public SportsPage(BundleService bundle, BackupService? backup = null, Aeon.Data.IPreferences? prefs = null)
     {
         InitializeComponent();
         _bundle = bundle;
         _backup = backup;
+        _prefs = prefs ?? Application.Current?.Handler?.MauiContext?.Services?.GetService<Aeon.Data.IPreferences>() ?? new Aeon.App.Services.PreferencesAdapter();
         ThemeBindings.BindThemeImage(SearchItem, ToolbarItem.IconImageSourceProperty, "search_light.png", "search_dark.png");
         ThemeBindings.BindThemeImage(FavouritesItem, ToolbarItem.IconImageSourceProperty, "pin_outline_light.png", "pin_outline_dark.png");
         ThemeBindings.BindThemeImage(SettingsItem, ToolbarItem.IconImageSourceProperty, "gear_light.png", "gear_dark.png");
@@ -56,7 +58,7 @@ public partial class SportsPage : ContentPage
 
     private void Populate()
     {
-        SportsList.ItemsSource = BrowseQuery.Sports(_bundle.Data!.Complexes, Preferences.Default).ToList();
+        SportsList.ItemsSource = BrowseQuery.Sports(_bundle.Data!.Complexes, _prefs).ToList();
 
         var source = _bundle.ServedFromEmbeddedFallback
             ? "bundled copy (cache unusable)"
