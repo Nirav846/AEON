@@ -1,9 +1,11 @@
+using Aeon.App.Controls;
+using Aeon.App.Models;
+using Aeon.App.Services;
 using Aeon.Data;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Storage;
 using static Aeon.App.Services.ThemeBindings;
 using Microsoft.Extensions.DependencyInjection;
-using Aeon.App.Services;
 
 namespace Aeon.App.Pages;
 
@@ -217,29 +219,44 @@ public partial class DayWorkoutDetailPage : ContentPage
         var workout = new Workout
         {
             Name = _workout.Name,
-            Created = DateTimeOffset.UtcNow,
-            Blocks = _workout.Blocks?.Select(b => new WorkoutBlock
-            {
-                Type = b.Type,
-                Exercises = b.Exercises?.Select(e => new WorkoutExercise
-                {
-                    Name = e.Name,
-                    Rx = e.Rx,
-                    Rest = e.Rest,
-                    Note = e.Note,
-                    SportNotes = e.SportNotes
-                }).ToList()
-            }).ToList()
+            Meta = _workout.MuscleGroup,
+            Entries = new List<WorkoutEntry>()
         };
-        await store.AddAsync(workout);
-        await DisplayAlert("Copied", $"\"{_workout.Name}\" added to your workouts.", "OK");
+
+        var blocks = _workout.Blocks ?? new List<DayWorkoutBlock>();
+        for (var bi = 0; bi < blocks.Count; bi++)
+        {
+            var block = blocks[bi];
+            var exercises = block.Exercises ?? new List<DayWorkoutExercise>();
+            for (var i = 0; i < exercises.Count; i++)
+            {
+                var ex = exercises[i];
+                workout.Entries.Add(new WorkoutEntry
+                {
+                    RefType = WorkoutEntry.RefComplex,
+                    RefId = 0, // day workout exercises don't map to a complex id
+                    NameSnapshot = ex.Name,
+                    Prescription = $"Rx: {ex.Rx}" + (!string.IsNullOrWhiteSpace(ex.Rest) ? $", Rest: {ex.Rest}" : "") + (!string.IsNullOrWhiteSpace(ex.Note) ? $", Note: {ex.Note}" : "")
+                });
+            }
+        }
+
+        await store.CreateAsync(workout.Name, workout.Meta);
+        // The CreateAsync adds a workout with empty entries; we need to add the entries
+        var created = store.Workouts.FirstOrDefault(w => w.Name == workout.Name && w.Meta == workout.Meta);
+        if (created is not null)
+        {
+            created.Entries = workout.Entries;
+            await store.ReplaceAllAsync(store.Workouts);
+        }
+        await DisplayAlertAsync("Copied", $"\"{_workout.Name}\" added to your workouts.", "OK");
     }
 
     private async void OnCopy(object? sender, EventArgs e)
     {
         var text = BuildShareText();
         await Clipboard.SetTextAsync(text);
-        await DisplayAlert("Copied", "Workout copied to clipboard.", "OK");
+        await DisplayAlertAsync("Copied", "Workout copied to clipboard.", "OK");
     }
 
     private string BuildShareText()

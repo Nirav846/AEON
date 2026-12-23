@@ -225,13 +225,12 @@ public partial class ProgramsPage : ContentPage
         var services = Application.Current?.Handler?.MauiContext?.Services;
         await Navigation.PushAsync(new FavouritesPage(_bundle,
             services?.GetService<PinStore>() ?? new PinStore(FileSystem.AppDataDirectory),
-            services?.GetService<FlagStore>() ?? new FlagStore(FileSystem.AppDataDirectory),
-            _visibilityPrefs));
+            services?.GetService<WorkoutStore>() ?? new WorkoutStore()));
     }
 
     private async void OnSettingsClicked(object? sender, EventArgs e)
     {
-        await Navigation.PushAsync(new SettingsPage(_bundle));
+        await Navigation.PushAsync(new SettingsPage());
     }
 
     // Tab handlers
@@ -269,7 +268,7 @@ public partial class ProgramsPage : ContentPage
     {
         if (e.CurrentSelection.FirstOrDefault() is not ProgramRow row) return;
         ((CollectionView)sender!).SelectedItem = null;
-        await Navigation.PushAsync(new ProgramDetailPage(_bundle, row.Program, _visibilityPrefs));
+        await Navigation.PushAsync(new ProgramDetailPage(_bundle, row.Program));
     }
 
     private void OnProgramGroupTapped(object? sender, TappedEventArgs e)
