@@ -42,9 +42,9 @@ public partial class ConditioningPage : ContentPage
 
     private void Populate()
     {
-        var rows = ConditioningBrowseQuery.Sports(_bundle.Data!.Conditioning);
+        var rows = ConditioningBrowseQuery.Sports(_bundle.Data!.Conditioning, Preferences.Default);
         SportsList.ItemsSource = rows;
-        FooterLabel.Text = $"{rows.Count} sports � {_bundle.Data.Conditioning.Count} protocols";
+        FooterLabel.Text = $"{rows.Count} sports · {_bundle.Data.Conditioning.Count} protocols";
     }
 
     private async void OnSportSelected(object? sender, SelectionChangedEventArgs e)

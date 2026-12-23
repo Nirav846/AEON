@@ -42,6 +42,10 @@ public static class ProgramBrowseQuery
         return options;
     }
 
+    /// <summary>Sport options with visibility filtering applied.</summary>
+    public static IReadOnlyList<BrowseChip> SportOptions(IEnumerable<Program>? programs, IPreferences? prefs)
+        => SportVisibility.FilterSportOptions(prefs, SportOptions(programs));
+
     public static string SportDropdownLabel(string? selectedKey, IReadOnlyList<BrowseChip> options)
     {
         var key = NormalizeSelection(selectedKey, options);
@@ -49,33 +53,36 @@ public static class ProgramBrowseQuery
         return $"Sport: {match.Label} ({match.Count})";
     }
 
-    public static IReadOnlyList<BrowseChip> DayChipsForSport(IEnumerable<Program>? programs, string? selectedSportKey)
+    public static IReadOnlyList<BrowseChip> DayChipsForSport(IEnumerable<Program>? programs, string? selectedSportKey, IPreferences? prefs = null)
     {
         var all = Normalize(programs);
-        var sportKey = NormalizeSelection(selectedSportKey, SportOptions(all));
+        var sportOptions = SportOptions(all, prefs);
+        var sportKey = NormalizeSelection(selectedSportKey, sportOptions);
         var scoped = IsAll(sportKey)
-            ? all
-            : all.Where(p => string.Equals(SportRoleKey(p.Sport, p.Role), sportKey, StringComparison.Ordinal)).ToList();
+            ? all.Where(p => prefs == null || SportVisibility.IsProgramVisible(prefs, p, p.Sport, p.Role)).ToList()
+            : all.Where(p => string.Equals(SportRoleKey(p.Sport, p.Role), sportKey, StringComparison.Ordinal)
+                && (prefs == null || SportVisibility.IsProgramVisible(prefs, p, p.Sport, p.Role))).ToList();
         return Chips(scoped);
     }
 
-    public static IReadOnlyList<ProgramGroup> GroupsForSelection(IEnumerable<Program>? programs, string? selectedSportKey, string? selectedDayKey, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
+    public static IReadOnlyList<ProgramGroup> GroupsForSelection(IEnumerable<Program>? programs, string? selectedSportKey, string? selectedDayKey, IPreferences? prefs = null, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
     {
         var all = Normalize(programs);
-        var sportOptions = SportOptions(all);
+        var sportOptions = SportOptions(all, prefs);
         var sportKey = NormalizeSelection(selectedSportKey, sportOptions);
         var scoped = IsAll(sportKey)
-            ? all
-            : all.Where(p => string.Equals(SportRoleKey(p.Sport, p.Role), sportKey, StringComparison.Ordinal)).ToList();
+            ? all.Where(p => prefs == null || SportVisibility.IsProgramVisible(prefs, p, p.Sport, p.Role)).ToList()
+            : all.Where(p => string.Equals(SportRoleKey(p.Sport, p.Role), sportKey, StringComparison.Ordinal)
+                && (prefs == null || SportVisibility.IsProgramVisible(prefs, p, p.Sport, p.Role))).ToList();
 
         var dayOptions = Chips(scoped);
         var dayKey = NormalizeSelection(selectedDayKey, dayOptions);
         if (IsAll(dayKey))
         {
-            return Groups(scoped, pins, isAllSelection: IsAll(sportKey), expandedOverrides);
+            return Groups(scoped, prefs, pins, isAllSelection: IsAll(sportKey), expandedOverrides);
         }
 
-        if (!int.TryParse(dayKey.Trim(), out var days)) return Groups(scoped, pins, isAllSelection: IsAll(sportKey), expandedOverrides);
+        if (!int.TryParse(dayKey.Trim(), out var days)) return Groups(scoped, prefs, pins, isAllSelection: IsAll(sportKey), expandedOverrides);
 
         var filtered = scoped.Where(p => (p.Sessions?.Count ?? 0) == days).ToList();
         var pinned = filtered.Where(p => PinRules.IsProgramPinned(pins, p, filtered))
@@ -96,19 +103,14 @@ public static class ProgramBrowseQuery
         return items.Count == 0 ? Array.Empty<ProgramGroup>() : new[] { new ProgramGroup(header, items, expanded) };
     }
 
-    public static string NormalizeSelection(string? selectedKey, IReadOnlyList<BrowseChip> options)
-    {
-        if (options.Count == 0) return AllKey;
-        if (options.Any(c => string.Equals(c.Key, selectedKey?.Trim(), StringComparison.Ordinal))) return selectedKey!.Trim();
-        return options[0].Key;
-    }
-
-    internal static string SportRoleKey(string? sport, string? role) => GroupHeader(sport, role);
-
-
-    public static IReadOnlyList<ProgramGroup> Groups(IEnumerable<Program>? programs, IReadOnlyList<PinEntry>? pins = null, bool isAllSelection = true, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
+    /// <summary>Groups (all) with optional visibility filtering.</summary>
+    public static IReadOnlyList<ProgramGroup> Groups(IEnumerable<Program>? programs, IPreferences? prefs = null, IReadOnlyList<PinEntry>? pins = null, bool isAllSelection = true, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
     {
         var all = Normalize(programs);
+        if (prefs is not null)
+        {
+            all = all.Where(p => SportVisibility.IsProgramVisible(prefs, p, p.Sport, p.Role)).ToList();
+        }
         var pinned = all.Where(p => PinRules.IsProgramPinned(pins, p, all)).ToList();
         var rest = all.Where(p => !PinRules.IsProgramPinned(pins, p, all)).ToList();
 
@@ -135,6 +137,15 @@ public static class ProgramBrowseQuery
         }
         return groups;
     }
+
+    public static string NormalizeSelection(string? selectedKey, IReadOnlyList<BrowseChip> options)
+    {
+        if (options.Count == 0) return AllKey;
+        if (options.Any(c => string.Equals(c.Key, selectedKey?.Trim(), StringComparison.Ordinal))) return selectedKey!.Trim();
+        return options[0].Key;
+    }
+
+    internal static string SportRoleKey(string? sport, string? role) => GroupHeader(sport, role);
 
     public static bool IsAll(string? key)
         => string.IsNullOrWhiteSpace(key) || string.Equals(key.Trim(), AllKey, StringComparison.Ordinal);

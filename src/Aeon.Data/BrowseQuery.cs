@@ -21,6 +21,10 @@ public static class BrowseQuery
             .ToList();
     }
 
+    /// <summary>Sports with visibility filtering applied.</summary>
+    public static IReadOnlyList<SportRow> Sports(IEnumerable<Complex> complexes, IPreferences prefs)
+        => SportVisibility.FilterSportRows(prefs, Sports(complexes));
+
     public static IReadOnlyList<RoleRow> Roles(IEnumerable<Complex> complexes, string sport)
     {
         var all = complexes?.ToList() ?? new List<Complex>();
@@ -60,6 +64,10 @@ public static class BrowseQuery
             .ToList();
     }
 
+    /// <summary>Roles with visibility filtering applied.</summary>
+    public static IReadOnlyList<RoleRow> Roles(IEnumerable<Complex> complexes, string sport, IPreferences prefs)
+        => SportVisibility.FilterRoleRows(prefs, sport, Roles(complexes, sport));
+
     public static IReadOnlyList<CategoryRow> Categories(IEnumerable<Complex> complexes, string sport, string role)
     {
         var (primary, also) = SplitForRole(complexes, sport, role);
@@ -77,6 +85,14 @@ public static class BrowseQuery
         return BrowseOrder.Categories(rows.Select(r => r.Category))
             .Select(cat => rows.First(r => string.Equals(r.Category, cat, StringComparison.Ordinal)))
             .ToList();
+    }
+
+    /// <summary>Categories with visibility filtering applied.</summary>
+    public static IReadOnlyList<CategoryRow> Categories(IEnumerable<Complex> complexes, string sport, string role, IPreferences prefs)
+    {
+        if (SportVisibility.IsSportHidden(prefs, sport)) return Array.Empty<CategoryRow>();
+        if (SportVisibility.IsRoleHidden(prefs, sport, role)) return Array.Empty<CategoryRow>();
+        return Categories(complexes, sport, role);
     }
 
     public static IReadOnlyList<IdeaRow> Ideas(IEnumerable<Complex> complexes, string sport, string role, string category, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, int>? redirects = null)
@@ -113,6 +129,14 @@ public static class BrowseQuery
             .OrderBy(r => r.Complex.Name, StringComparer.Ordinal)
             .ToList();
         return PinRules.PinnedFirst(rows, r => r.IsPinned);
+    }
+
+    /// <summary>Ideas with visibility filtering applied.</summary>
+    public static IReadOnlyList<IdeaRow> Ideas(IEnumerable<Complex> complexes, string sport, string role, string category, IPreferences prefs, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, int>? redirects = null)
+    {
+        if (SportVisibility.IsSportHidden(prefs, sport)) return Array.Empty<IdeaRow>();
+        if (SportVisibility.IsRoleHidden(prefs, sport, role)) return Array.Empty<IdeaRow>();
+        return Ideas(complexes, sport, role, category, pins, redirects);
     }
 
     private static (List<Complex> Primary, List<Complex> Also) SplitForRole(IEnumerable<Complex> complexes, string sport, string role)

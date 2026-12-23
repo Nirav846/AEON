@@ -21,7 +21,7 @@ public partial class ModalitiesPage : ContentPage
 
     private void Populate()
     {
-        ModalitiesList.ItemsSource = ConditioningBrowseQuery.Modalities(_bundle.Data!.Conditioning, _sport);
+        ModalitiesList.ItemsSource = ConditioningBrowseQuery.Modalities(_bundle.Data!.Conditioning, _sport, Preferences.Default);
     }
 
     private async void OnModalitySelected(object? sender, SelectionChangedEventArgs e)

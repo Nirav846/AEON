@@ -50,6 +50,33 @@ public static class DayWorkoutBrowseQuery
         return chips;
     }
 
+    /// <summary>Chips with visibility filtering applied.</summary>
+    public static IReadOnlyList<BrowseChip> Chips(IEnumerable<DayWorkout>? workouts, IPreferences prefs)
+    {
+        var visible = Normalize(workouts).Where(w => SportVisibility.IsDayWorkoutVisible(prefs, w)).ToList();
+        var byGroup = visible
+            .GroupBy(w => w.MuscleGroup ?? string.Empty, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+
+        var chips = new List<BrowseChip> { new(AllKey, AllKey, visible.Count) };
+
+        foreach (var key in ChipOrder)
+        {
+            if (byGroup.TryGetValue(key, out var count))
+            {
+                chips.Add(new BrowseChip(key, key, count));
+                byGroup.Remove(key);
+            }
+        }
+
+        foreach (var extra in byGroup.Keys.OrderBy(k => k, StringComparer.Ordinal))
+        {
+            chips.Add(new BrowseChip(extra, extra, byGroup[extra]));
+        }
+
+        return chips;
+    }
+
     public static IReadOnlyList<BrowseChip> DropdownOptions(IEnumerable<DayWorkout>? workouts) => Chips(workouts);
 
     public static string DropdownButtonLabel(string? selectedKey, IReadOnlyList<BrowseChip> options)
@@ -66,22 +93,28 @@ public static class DayWorkoutBrowseQuery
         return options[0].Key;
     }
 
-    public static IReadOnlyList<DayWorkoutGroup> GroupsForSelection(IEnumerable<DayWorkout>? workouts, string? selectedKey, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
+    public static IReadOnlyList<DayWorkoutGroup> GroupsForSelection(IEnumerable<DayWorkout>? workouts, string? selectedKey, IPreferences? prefs = null, IReadOnlyList<PinEntry>? pins = null, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
     {
+        var all = Normalize(workouts);
+        if (prefs is not null)
+        {
+            all = all.Where(w => SportVisibility.IsDayWorkoutVisible(prefs, w)).ToList();
+        }
+
         if (IsAll(selectedKey))
         {
-            return Groups(workouts, pins, isAllSelection: true, expandedOverrides);
+            return Groups(all, prefs, pins, isAllSelection: true, expandedOverrides);
         }
 
         var key = selectedKey!.Trim();
-        var all = Normalize(workouts)
+        var scoped = all
             .Where(w => string.Equals(w.MuscleGroup ?? string.Empty, key, StringComparison.Ordinal))
             .ToList();
 
-        var pinned = all.Where(w => PinRules.IsDayWorkoutPinned(pins, w.Id))
+        var pinned = scoped.Where(w => PinRules.IsDayWorkoutPinned(pins, w.Id))
             .OrderBy(w => w.Name ?? string.Empty, StringComparer.Ordinal)
             .Select(w => new DayWorkoutRow(w, true));
-        var rest = all.Where(w => !PinRules.IsDayWorkoutPinned(pins, w.Id))
+        var rest = scoped.Where(w => !PinRules.IsDayWorkoutPinned(pins, w.Id))
             .OrderBy(w => w.Name ?? string.Empty, StringComparer.Ordinal)
             .Select(w => new DayWorkoutRow(w, false));
 
@@ -90,9 +123,14 @@ public static class DayWorkoutBrowseQuery
         return items.Count == 0 ? Array.Empty<DayWorkoutGroup>() : new[] { new DayWorkoutGroup(key, items, expanded) };
     }
 
-    public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts, IReadOnlyList<PinEntry>? pins = null, bool isAllSelection = true, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
+    public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts, IPreferences? prefs = null, IReadOnlyList<PinEntry>? pins = null, bool isAllSelection = true, IReadOnlyDictionary<string, bool>? expandedOverrides = null)
     {
         var all = Normalize(workouts);
+        if (prefs is not null)
+        {
+            all = all.Where(w => SportVisibility.IsDayWorkoutVisible(prefs, w)).ToList();
+        }
+
         var pinned = all.Where(w => PinRules.IsDayWorkoutPinned(pins, w.Id)).ToList();
         var rest = all.Where(w => !PinRules.IsDayWorkoutPinned(pins, w.Id)).ToList();
 

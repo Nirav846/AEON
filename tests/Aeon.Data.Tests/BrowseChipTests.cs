@@ -54,7 +54,7 @@ public class BrowseChipTests
         };
         var pins = new List<PinEntry> { PinEntry.ForInt(PinType.DayWorkout, 2, "B Push") };
 
-        var groups = DayWorkoutBrowseQuery.GroupsForSelection(items, "Chest", pins);
+        var groups = DayWorkoutBrowseQuery.GroupsForSelection(items, "Chest", null, pins);
 
         var group = Assert.Single(groups);
         Assert.Equal("Chest", group.Header);
@@ -90,7 +90,7 @@ public class BrowseChipTests
             Prog(2, "B", 5, sport: "Tennis"),
         };
 
-        var groups = ProgramBrowseQuery.GroupsForSelection(programs, "All", "All", null);
+        var groups = ProgramBrowseQuery.GroupsForSelection(programs, "All", "All", null, null);
 
         Assert.Equal(2, groups.Count);
     }
@@ -103,7 +103,7 @@ public class BrowseChipTests
         var p3 = Prog(3, "C Plan", 5, sport: "Cricket");
         var pins = new List<PinEntry> { PinEntry.ForInt(PinType.Program, 2, "B Plan") };
 
-        var groups = ProgramBrowseQuery.GroupsForSelection(new[] { p1, p2, p3 }, "All", "4", pins);
+        var groups = ProgramBrowseQuery.GroupsForSelection(new[] { p1, p2, p3 }, "All", "4", null, pins);
 
         var group = Assert.Single(groups);
         Assert.Equal("4 days", group.Header);
@@ -199,7 +199,7 @@ public class BrowseChipTests
         var p3 = Prog(3, "C Plan", 3, sport: "Pickleball");
         var pins = new List<PinEntry> { PinEntry.ForInt(PinType.Program, 2, "B Plan") };
 
-        var groups = ProgramBrowseQuery.GroupsForSelection(new[] { p1, p2, p3 }, "Tennis", "4", pins);
+        var groups = ProgramBrowseQuery.GroupsForSelection(new[] { p1, p2, p3 }, "Tennis", "4", null, pins);
 
         var group = Assert.Single(groups);
         Assert.Equal("4 days", group.Header);

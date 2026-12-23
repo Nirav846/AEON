@@ -77,7 +77,7 @@ public class GroupCollapseTests
         };
         var pins = new List<PinEntry> { PinEntry.ForInt(PinType.DayWorkout, 4, "D") };
 
-        var groups = DayWorkoutBrowseQuery.Groups(items, pins, isAllSelection: true);
+        var groups = DayWorkoutBrowseQuery.Groups(items, null, pins, isAllSelection: true);
 
         Assert.Equal("Pinned", groups[0].Header);
         Assert.True(groups[0].IsExpanded);
@@ -95,12 +95,12 @@ public class GroupCollapseTests
     {
         var items = new[] { DW(1, "A", "Chest"), DW(2, "B", "Chest") };
 
-        var group = Assert.Single(DayWorkoutBrowseQuery.GroupsForSelection(items, "Chest"));
+        var group = Assert.Single(DayWorkoutBrowseQuery.GroupsForSelection(items, "Chest", null));
         Assert.True(group.IsExpanded);
         Assert.Equal(2, group.Items.Count);
 
         var overrides = new Dictionary<string, bool> { ["Chest"] = false };
-        var collapsed = Assert.Single(DayWorkoutBrowseQuery.GroupsForSelection(items, "Chest", null, overrides));
+        var collapsed = Assert.Single(DayWorkoutBrowseQuery.GroupsForSelection(items, "Chest", null, null, overrides));
         Assert.False(collapsed.IsExpanded);
         Assert.Empty(collapsed.Items);
     }
@@ -116,7 +116,7 @@ public class GroupCollapseTests
         };
         var pins = new List<PinEntry> { PinEntry.ForInt(PinType.Program, 2, "B") };
 
-        var groups = ProgramBrowseQuery.Groups(programs, pins, isAllSelection: true);
+        var groups = ProgramBrowseQuery.Groups(programs, null, pins, isAllSelection: true);
 
         Assert.Equal("Pinned", groups[0].Header);
         Assert.True(groups[0].IsExpanded);
@@ -134,13 +134,13 @@ public class GroupCollapseTests
     {
         var programs = new[] { P(1, "A", "Tennis", "All", 2), P(2, "B", "Tennis", "All", 2) };
 
-        var group = Assert.Single(ProgramBrowseQuery.GroupsForSelection(programs, "Tennis", "2"));
+        var group = Assert.Single(ProgramBrowseQuery.GroupsForSelection(programs, "Tennis", "2", null));
         Assert.True(group.IsExpanded);
         Assert.Equal(2, group.Items.Count);
         Assert.Equal("2 days (2)", group.DisplayHeader);
 
         var overrides = new Dictionary<string, bool> { ["2 days"] = false };
-        var collapsed = Assert.Single(ProgramBrowseQuery.GroupsForSelection(programs, "Tennis", "2", null, overrides));
+        var collapsed = Assert.Single(ProgramBrowseQuery.GroupsForSelection(programs, "Tennis", "2", null, null, overrides));
         Assert.False(collapsed.IsExpanded);
         Assert.Empty(collapsed.Items);
     }

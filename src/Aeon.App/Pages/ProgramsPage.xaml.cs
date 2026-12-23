@@ -61,12 +61,12 @@ public partial class ProgramsPage : ContentPage
         var dayWorkouts = _bundle.Data!.DayWorkouts ?? new List<DayWorkout>();
         var programs = _bundle.Data!.Programs ?? new List<Program>();
 
-        var dayOptions = DayWorkoutBrowseQuery.DropdownOptions(dayWorkouts);
+        var dayOptions = DayWorkoutBrowseQuery.DropdownOptions(dayWorkouts, Preferences.Default);
         _selectedDayMuscle = DayWorkoutBrowseQuery.NormalizeSelection(_selectedDayMuscle, dayOptions);
 
-        var sportOptions = ProgramBrowseQuery.SportOptions(programs);
+        var sportOptions = ProgramBrowseQuery.SportOptions(programs, Preferences.Default);
         _selectedProgramSport = ProgramBrowseQuery.NormalizeSelection(_selectedProgramSport, sportOptions);
-        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport);
+        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport, Preferences.Default);
         _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayChipOptions);
 
         ApplySection();
@@ -81,16 +81,16 @@ public partial class ProgramsPage : ContentPage
         var dayWorkouts = _bundle.Data?.DayWorkouts ?? new List<DayWorkout>();
         var programs = _bundle.Data?.Programs ?? new List<Program>();
 
-        var dayOptions = DayWorkoutBrowseQuery.DropdownOptions(dayWorkouts);
+        var dayOptions = DayWorkoutBrowseQuery.DropdownOptions(dayWorkouts, Preferences.Default);
         _selectedDayMuscle = DayWorkoutBrowseQuery.NormalizeSelection(_selectedDayMuscle, dayOptions);
 
-        var sportOptions = ProgramBrowseQuery.SportOptions(programs);
+        var sportOptions = ProgramBrowseQuery.SportOptions(programs, Preferences.Default);
         _selectedProgramSport = ProgramBrowseQuery.NormalizeSelection(_selectedProgramSport, sportOptions);
-        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport);
+        var dayChipOptions = ProgramBrowseQuery.DayChipsForSport(programs, _selectedProgramSport, Preferences.Default);
         _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayChipOptions);
 
-        DayWorkoutsList.ItemsSource = DayWorkoutBrowseQuery.GroupsForSelection(dayWorkouts, _selectedDayMuscle, _pins?.Pins, _dayExpandedOverrides);
-        ProgramsList.ItemsSource = ProgramBrowseQuery.GroupsForSelection(programs, _selectedProgramSport, _selectedProgramDays, _pins?.Pins, _programExpandedOverrides);
+        DayWorkoutsList.ItemsSource = DayWorkoutBrowseQuery.GroupsForSelection(dayWorkouts, _selectedDayMuscle, Preferences.Default, _pins?.Pins, _dayExpandedOverrides);
+        ProgramsList.ItemsSource = ProgramBrowseQuery.GroupsForSelection(programs, _selectedProgramSport, _selectedProgramDays, Preferences.Default, _pins?.Pins, _programExpandedOverrides);
 
         DayWorkoutsList.IsVisible = _showDayWorkouts;
         ProgramsList.IsVisible = !_showDayWorkouts;
@@ -145,7 +145,7 @@ public partial class ProgramsPage : ContentPage
 
         if (_showDayWorkouts)
         {
-            var options = DayWorkoutBrowseQuery.DropdownOptions(_bundle.Data.DayWorkouts ?? new List<DayWorkout>());
+            var options = DayWorkoutBrowseQuery.DropdownOptions(_bundle.Data.DayWorkouts ?? new List<DayWorkout>(), Preferences.Default);
             var labels = options.Select(o => $"{o.Label} ({o.Count})").ToArray();
             var choice = await DisplayActionSheetAsync("Group", "Cancel", null, labels);
             if (string.IsNullOrWhiteSpace(choice) || choice == "Cancel") return;
@@ -157,14 +157,14 @@ public partial class ProgramsPage : ContentPage
             return;
         }
 
-        var sportOptions = ProgramBrowseQuery.SportOptions(_bundle.Data.Programs ?? new List<Program>());
+        var sportOptions = ProgramBrowseQuery.SportOptions(_bundle.Data.Programs ?? new List<Program>(), Preferences.Default);
         var sportLabels = sportOptions.Select(o => $"{o.Label} ({o.Count})").ToArray();
         var sportChoice = await DisplayActionSheetAsync("Sport", "Cancel", null, sportLabels);
         if (string.IsNullOrWhiteSpace(sportChoice) || sportChoice == "Cancel") return;
         var sidx = Array.IndexOf(sportLabels, sportChoice);
         if (sidx < 0) return;
         _selectedProgramSport = sportOptions[sidx].Key;
-        var dayOptions = ProgramBrowseQuery.DayChipsForSport(_bundle.Data.Programs ?? new List<Program>(), _selectedProgramSport);
+        var dayOptions = ProgramBrowseQuery.DayChipsForSport(_bundle.Data.Programs ?? new List<Program>(), _selectedProgramSport, Preferences.Default);
         _selectedProgramDays = ProgramBrowseQuery.NormalizeSelection(_selectedProgramDays, dayOptions);
         _programExpandedOverrides.Clear();
         ApplySection();

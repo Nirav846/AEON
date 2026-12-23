@@ -56,7 +56,7 @@ public partial class SportsPage : ContentPage
 
     private void Populate()
     {
-        SportsList.ItemsSource = BrowseQuery.Sports(_bundle.Data!.Complexes).ToList();
+        SportsList.ItemsSource = BrowseQuery.Sports(_bundle.Data!.Complexes, Preferences.Default).ToList();
 
         var source = _bundle.ServedFromEmbeddedFallback
             ? "bundled copy (cache unusable)"

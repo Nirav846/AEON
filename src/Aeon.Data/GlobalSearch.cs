@@ -8,6 +8,11 @@ public static class GlobalSearch
 
     public static GlobalSearchResult Search(Bundle? bundle, string? query, int capPerGroup = DefaultCapPerGroup)
     {
+        return Search(bundle, query, (IPreferences?)null, capPerGroup);
+    }
+
+    public static GlobalSearchResult Search(Bundle? bundle, string? query, IPreferences? prefs, int capPerGroup = DefaultCapPerGroup)
+    {
         if (bundle is null) return GlobalSearchResult.Empty;
         var terms = Terms(query);
         if (terms.Count == 0) return GlobalSearchResult.Empty;
@@ -15,11 +20,11 @@ public static class GlobalSearch
 
         var groups = new List<GlobalSearchGroup>();
 
-        Add(groups, GlobalSearchKind.Complex, "Complexes", SearchComplexes(bundle, terms), capPerGroup);
-        Add(groups, GlobalSearchKind.Conditioning, "Conditioning", SearchConditioning(bundle, terms), capPerGroup);
-        Add(groups, GlobalSearchKind.Program, "Programs", SearchPrograms(bundle, terms), capPerGroup);
-        Add(groups, GlobalSearchKind.DayWorkout, "Day workouts", SearchDayWorkouts(bundle, terms), capPerGroup);
-        Add(groups, GlobalSearchKind.CareCard, "Care cards", SearchCareCards(bundle, terms), capPerGroup);
+        Add(groups, GlobalSearchKind.Complex, "Complexes", SearchComplexes(bundle, terms, prefs), capPerGroup);
+        Add(groups, GlobalSearchKind.Conditioning, "Conditioning", SearchConditioning(bundle, terms, prefs), capPerGroup);
+        Add(groups, GlobalSearchKind.Program, "Programs", SearchPrograms(bundle, terms, prefs), capPerGroup);
+        Add(groups, GlobalSearchKind.DayWorkout, "Day workouts", SearchDayWorkouts(bundle, terms, prefs), capPerGroup);
+        Add(groups, GlobalSearchKind.CareCard, "Care cards", SearchCareCards(bundle, terms, prefs), capPerGroup);
 
         return groups.Count == 0 ? GlobalSearchResult.Empty : new GlobalSearchResult(groups);
     }
@@ -82,10 +87,16 @@ public static class GlobalSearch
 
     private static List<GlobalSearchHit> SearchComplexes(Bundle bundle, IReadOnlyList<string> terms)
     {
+        return SearchComplexes(bundle, terms, (IPreferences?)null);
+    }
+
+    private static List<GlobalSearchHit> SearchComplexes(Bundle bundle, IReadOnlyList<string> terms, IPreferences? prefs)
+    {
         var list = new List<GlobalSearchHit>();
         foreach (var c in bundle.Complexes ?? new List<Complex>())
         {
             if (c is null) continue;
+            if (prefs is not null && !SportVisibility.IsComplexVisible(prefs, c, c.Sport, c.Role)) continue;
             var matched = MatchComplexField(terms, c);
             if (matched is null) continue;
             var score = ScoreComplex(terms, c);
@@ -163,10 +174,16 @@ public static class GlobalSearch
 
     private static List<GlobalSearchHit> SearchConditioning(Bundle bundle, IReadOnlyList<string> terms)
     {
+        return SearchConditioning(bundle, terms, (IPreferences?)null);
+    }
+
+    private static List<GlobalSearchHit> SearchConditioning(Bundle bundle, IReadOnlyList<string> terms, IPreferences? prefs)
+    {
         var list = new List<GlobalSearchHit>();
         foreach (var p in bundle.Conditioning ?? new List<ConditioningProtocol>())
         {
             if (p is null) continue;
+            if (prefs is not null && !SportVisibility.IsConditioningVisible(prefs, p, p.Sport)) continue;
             if (!MatchesAllTerms(terms, p.Name, p.Modality, p.Sport, p.HowTo)) continue;
             var matched = FirstMatchedField(terms,
                 ("name", p.Name),
@@ -182,10 +199,16 @@ public static class GlobalSearch
 
     private static List<GlobalSearchHit> SearchPrograms(Bundle bundle, IReadOnlyList<string> terms)
     {
+        return SearchPrograms(bundle, terms, (IPreferences?)null);
+    }
+
+    private static List<GlobalSearchHit> SearchPrograms(Bundle bundle, IReadOnlyList<string> terms, IPreferences? prefs)
+    {
         var list = new List<GlobalSearchHit>();
         foreach (var p in bundle.Programs ?? new List<Program>())
         {
             if (p is null) continue;
+            if (prefs is not null && !SportVisibility.IsProgramVisible(prefs, p, p.Sport, p.Role)) continue;
             var goalText = p.Goals is null ? null : string.Join(" ", p.Goals);
             var weekRules = p.WeekRules is null ? null : string.Join(" ", p.WeekRules);
             var exerciseNames = (p.Sessions ?? new List<ProgramSession>())
@@ -211,10 +234,16 @@ public static class GlobalSearch
 
     private static List<GlobalSearchHit> SearchDayWorkouts(Bundle bundle, IReadOnlyList<string> terms)
     {
+        return SearchDayWorkouts(bundle, terms, (IPreferences?)null);
+    }
+
+    private static List<GlobalSearchHit> SearchDayWorkouts(Bundle bundle, IReadOnlyList<string> terms, IPreferences? prefs)
+    {
         var list = new List<GlobalSearchHit>();
         foreach (var w in bundle.DayWorkouts ?? new List<DayWorkout>())
         {
             if (w is null) continue;
+            if (prefs is not null && !SportVisibility.IsDayWorkoutVisible(prefs, w)) continue;
             var exercises = (w.Blocks ?? new List<DayWorkoutBlock>())
                 .SelectMany(b => b.Exercises ?? new List<DayWorkoutExercise>())
                 .Where(e => e is not null)
@@ -241,6 +270,11 @@ public static class GlobalSearch
     }
 
     private static List<GlobalSearchHit> SearchCareCards(Bundle bundle, IReadOnlyList<string> terms)
+    {
+        return SearchCareCards(bundle, terms, (IPreferences?)null);
+    }
+
+    private static List<GlobalSearchHit> SearchCareCards(Bundle bundle, IReadOnlyList<string> terms, IPreferences? prefs)
     {
         var list = new List<GlobalSearchHit>();
         var areaNames = (bundle.Care?.BodyAreas ?? new List<CareBodyArea>())

@@ -26,8 +26,8 @@ public partial class DayWorkoutDetailPage : ContentPage
         if (sports is { Count: > 0 })
         {
             var saved = Preferences.Default.Get(SportPrefKey, DayWorkoutSportNotes.AllKey);
-            var options = new[] { DayWorkoutSportNotes.AllKey }.Concat(sports).ToArray();
-            _selectedSport = options.Contains(saved, StringComparer.Ordinal)
+            var visibleOptions = SportVisibility.GetVisibleDayWorkoutSports(Preferences.Default, _workout).ToList();
+            _selectedSport = visibleOptions.Contains(saved, StringComparer.Ordinal)
                 ? saved
                 : DayWorkoutSportNotes.AllKey;
         }
@@ -112,9 +112,11 @@ public partial class DayWorkoutDetailPage : ContentPage
     private View BuildSportChipRow()
     {
         var row = new HorizontalStackLayout { Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
-        var options = new List<string> { DayWorkoutSportNotes.AllKey };
-        options.AddRange(_workout.Sports!);
-        foreach (var option in options)
+        var allOptions = new List<string> { DayWorkoutSportNotes.AllKey };
+        allOptions.AddRange(_workout.Sports!);
+        // Filter out hidden sports
+        var visibleOptions = SportVisibility.GetVisibleDayWorkoutSports(Preferences.Default, _workout);
+        foreach (var option in allOptions.Where(o => visibleOptions.Contains(o)))
         {
             var button = new Button
             {
@@ -159,28 +161,36 @@ public partial class DayWorkoutDetailPage : ContentPage
     private View BuildExerciseCard(DayWorkoutExercise ex, int number)
     {
         var stack = new VerticalStackLayout { Spacing = 3 };
-        stack.Add(new Label
+        var nameLabel = new Label
         {
             Text = $"{number}. {ex.Name}",
             Style = (Style)Application.Current!.Resources["CardTitle"],
             LineBreakMode = LineBreakMode.WordWrap,
-        });
-        stack.Add(new Label
+        };
+        TextSelection.SetIsTextSelectable(nameLabel, true);
+        stack.Add(nameLabel);
+
+        var rxLabel = new Label
         {
             Text = ex.Rx,
             FontSize = 15,
             LineBreakMode = LineBreakMode.WordWrap,
-        });
+        };
+        TextSelection.SetIsTextSelectable(rxLabel, true);
+        stack.Add(rxLabel);
+
         if (!string.IsNullOrWhiteSpace(ex.Rest))
         {
             var rest = new Label { Text = $"Rest: {ex.Rest}", FontSize = 13, LineBreakMode = LineBreakMode.WordWrap };
             BindThemeColor(rest, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(rest, true);
             stack.Add(rest);
         }
         if (!string.IsNullOrWhiteSpace(ex.Note))
         {
             var note = new Label { Text = ex.Note, FontSize = 13, LineBreakMode = LineBreakMode.WordWrap };
             BindThemeColor(note, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(note, true);
             stack.Add(note);
         }
         if (_workout.Sports is { Count: > 0 })
@@ -189,6 +199,7 @@ public partial class DayWorkoutDetailPage : ContentPage
             {
                 var line = new Label { Text = tweak, FontSize = 13, LineBreakMode = LineBreakMode.WordWrap };
                 BindThemeColor(line, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+                TextSelection.SetIsTextSelectable(line, true);
                 stack.Add(line);
             }
         }
