@@ -1,5 +1,6 @@
 ﻿using Aeon.Data;
 using Aeon.App.Services;
+using Aeon.App.Resources.Styles;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Storage;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,11 @@ public partial class App : Application
 	{
 		InitializeComponent();
 		ApplySavedTheme();
+		// Load Styles after the dark palette is finalized. Styles.xaml uses
+		// AppThemeBinding + StaticResource, so its color values are resolved when
+		// this dictionary is constructed; applying True black after that would only
+		// mutate dictionary keys, not the already-resolved bindings.
+		Resources.MergedDictionaries.Add(new Styles());
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)

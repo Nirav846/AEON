@@ -229,7 +229,7 @@ public static class GlobalSearch
             if (!MatchesAllTerms(terms, w.Name, w.MuscleGroup, exerciseText, sportsText, sportNotesText)) continue;
             var matched = FirstMatchedField(terms,
                 ("name", w.Name),
-                ("muscle group", w.MuscleGroup),
+                ("group", w.MuscleGroup),
                 ("exercise", exerciseText),
                 ("sport", sportsText),
                 ("sport note", sportNotesText)) ?? "match";

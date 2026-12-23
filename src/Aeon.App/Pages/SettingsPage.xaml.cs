@@ -8,8 +8,10 @@ namespace Aeon.App.Pages;
 public partial class SettingsPage : ContentPage
 {
     private bool _syncing;
+    private bool _checkingData;
     private readonly BackupService? _backup;
     private readonly FlagStore? _flags;
+    private readonly BundleService? _bundle;
 
     public SettingsPage()
     {
@@ -17,15 +19,18 @@ public partial class SettingsPage : ContentPage
         var services = Application.Current?.Handler?.MauiContext?.Services;
         _backup = services?.GetService<BackupService>();
         _flags = services?.GetService<FlagStore>();
+        _bundle = services?.GetService<BundleService>();
         _backup?.EnsureSubscribed();
         SetCurrentChoice();
         RefreshBackup();
+        RefreshDataStatus();
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         RefreshBackup();
+        RefreshDataStatus();
         if (_flags is not null)
         {
             await _flags.LoadAsync();
@@ -116,6 +121,65 @@ public partial class SettingsPage : ContentPage
     private async void OnCheckForUpdates(object? sender, EventArgs e)
     {
         await UpdateService.PromptIfAvailableAsync(this, force: true);
+    }
+
+    private async void OnCheckForData(object? sender, EventArgs e)
+    {
+        if (_checkingData || _bundle is null)
+        {
+            return;
+        }
+
+        _checkingData = true;
+        CheckDataButton.IsEnabled = false;
+        DataStatusLabel.Text = "Checking for new data...";
+
+        try
+        {
+            var result = await _bundle.ReloadAsync();
+            DataStatusLabel.Text = result.UserMessage;
+            RefreshDataStatus();
+            if (result.Outcome == BundleReloadOutcome.Updated)
+            {
+                await DisplayAlertAsync("Data", result.UserMessage, "OK");
+                RebuildShell();
+            }
+        }
+        catch
+        {
+            DataStatusLabel.Text = "Could not check. Try again in a few minutes.";
+        }
+        finally
+        {
+            _checkingData = false;
+            CheckDataButton.IsEnabled = true;
+        }
+    }
+
+    private void RefreshDataStatus()
+    {
+        if (_bundle is null)
+        {
+            DataVersionLabel.Text = "Data version unavailable.";
+            return;
+        }
+
+        if (!_bundle.IsLoaded)
+        {
+            DataVersionLabel.Text = "Data not loaded yet.";
+            return;
+        }
+
+        var built = _bundle.Data?.GeneratedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "unknown";
+        DataVersionLabel.Text = $"Current version: {_bundle.Version} (built {built})";
+    }
+
+    private static void RebuildShell()
+    {
+        if (Application.Current?.Windows.Count > 0)
+        {
+            Application.Current.Windows[0].Page = new AppShell();
+        }
     }
 
     private void RefreshBackup()

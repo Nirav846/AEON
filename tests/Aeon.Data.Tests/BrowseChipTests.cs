@@ -134,8 +134,23 @@ public class BrowseChipTests
         var options = DayWorkoutBrowseQuery.DropdownOptions(items);
 
         Assert.Equal(new[] { "All", "Chest", "Legs" }, options.Select(o => o.Key).ToArray());
-        Assert.Equal("Muscle group: Chest (1)", DayWorkoutBrowseQuery.DropdownButtonLabel("Chest", options));
-        Assert.Equal("Muscle group: All (3)", DayWorkoutBrowseQuery.DropdownButtonLabel("missing", options));
+        Assert.Equal("Group: Chest (1)", DayWorkoutBrowseQuery.DropdownButtonLabel("Chest", options));
+        Assert.Equal("Group: All (3)", DayWorkoutBrowseQuery.DropdownButtonLabel("missing", options));
+    }
+
+    [Fact]
+    public void DayWorkoutGroups_Order_FatLossAfterCourt()
+    {
+        var workouts = new[]
+        {
+            new DayWorkout { Id = 1, Name = "C1", MuscleGroup = "Conditioning", Status = "approved" },
+            new DayWorkout { Id = 2, Name = "F1", MuscleGroup = "Fat Loss", Status = "approved" },
+            new DayWorkout { Id = 3, Name = "Court1", MuscleGroup = "Court", Status = "approved" },
+            new DayWorkout { Id = 4, Name = "Full1", MuscleGroup = "Full Body", Status = "approved" },
+        };
+
+        var groups = DayWorkoutBrowseQuery.Groups(workouts);
+        Assert.Equal(new[] { "Full Body", "Court", "Fat Loss", "Conditioning" }, groups.Select(g => g.Header).ToArray());
     }
 
     [Fact]

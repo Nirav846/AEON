@@ -20,6 +20,7 @@ public static class DayWorkoutBrowseQuery
         "Upper Body",
         "Full Body",
         "Court",
+        "Fat Loss",
         "Conditioning",
     };
 
@@ -55,7 +56,7 @@ public static class DayWorkoutBrowseQuery
     {
         var key = NormalizeSelection(selectedKey, options);
         var match = options.FirstOrDefault(o => string.Equals(o.Key, key, StringComparison.Ordinal)) ?? options.First();
-        return $"Muscle group: {match.Label} ({match.Count})";
+        return $"Group: {match.Label} ({match.Count})";
     }
 
     public static string NormalizeSelection(string? selectedKey, IReadOnlyList<BrowseChip> options)
@@ -131,16 +132,17 @@ public static class DayWorkoutBrowseQuery
     {
         "Full Body" => 0,
         "Court" => 1,
-        "Upper Body" => 2,
-        "Chest" => 3,
-        "Back" => 4,
-        "Chest & Back" => 5,
-        "Shoulders" => 6,
-        "Arms" => 7,
-        "Arms & Shoulders" => 8,
-        "Legs" => 9,
-        "Abs" => 10,
-        "Conditioning" => 11,
+        "Fat Loss" => 2,
+        "Upper Body" => 3,
+        "Chest" => 4,
+        "Back" => 5,
+        "Chest & Back" => 6,
+        "Shoulders" => 7,
+        "Arms" => 8,
+        "Arms & Shoulders" => 9,
+        "Legs" => 10,
+        "Abs" => 11,
+        "Conditioning" => 12,
         _ => 50
     };
 }

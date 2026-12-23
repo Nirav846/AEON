@@ -27,12 +27,12 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IBackupFileService, BackupFileService>();
 #endif
 		builder.Services.AddSingleton<BackupService>();
-		builder.Services.AddSingleton<SportsPage>();
-		builder.Services.AddSingleton<ConditioningPage>();
-		builder.Services.AddSingleton<ProgramsPage>();
-		builder.Services.AddSingleton<CarePage>();
-		builder.Services.AddSingleton<SearchPage>();
-		builder.Services.AddSingleton<WorkoutsPage>();
+		builder.Services.AddTransient<SportsPage>();
+		builder.Services.AddTransient<ConditioningPage>();
+		builder.Services.AddTransient<ProgramsPage>();
+		builder.Services.AddTransient<CarePage>();
+		builder.Services.AddTransient<SearchPage>();
+		builder.Services.AddTransient<WorkoutsPage>();
 
 		return builder.Build();
 	}

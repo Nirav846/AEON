@@ -40,33 +40,62 @@ public sealed class BundleService
     /// </summary>
     public bool ServedFromEmbeddedFallback { get; private set; }
 
-    public async Task LoadAsync()
+    public async Task LoadAsync() => await LoadCoreAsync(force: false);
+
+    /// <summary>
+    /// Re-checks for new data and reloads into memory when a newer bundle is available.
+    /// Existing data is preserved on failure or when the cache is already current.
+    /// </summary>
+    public async Task<BundleReloadResult> ReloadAsync() => await LoadCoreAsync(force: true);
+
+    private async Task<BundleReloadResult> LoadCoreAsync(bool force)
     {
-        if (Data is not null)
+        if (Data is not null && !force)
         {
-            return;
+            return new BundleReloadResult(BundleReloadOutcome.AlreadyLoaded, Data);
         }
 
+        var previous = Data;
         await SeedCacheFromEmbeddedIfMissingAsync();
 
         var result = await _fetcher.LoadAsync();
+        var decision = BundleReloadResult.Evaluate(force, previous, result);
+
+        if (decision.Outcome == BundleReloadOutcome.Failed && previous is not null)
+        {
+            Status = result.Status;
+            Error = result.Error;
+            return decision;
+        }
+
         Status = result.Status;
         Error = result.Error;
-        Data = result.Bundle;
 
-        if (Data is null)
+        if (result.Bundle is not null)
         {
-            // Last resort. Reached only when the cache is unusable and there is no
-            // network. Repairing the cache here as well means the app does not stay
-            // degraded on every subsequent offline launch.
-            var embedded = await TryLoadEmbeddedAsync();
-            if (embedded is not null)
-            {
-                Data = embedded.Value.Bundle;
-                ServedFromEmbeddedFallback = true;
-                TryWriteCache(embedded.Value.Bytes, embedded.Value.Bundle.Version);
-            }
+            Data = result.Bundle;
+            ServedFromEmbeddedFallback = false;
+            return decision;
         }
+
+        if (previous is not null)
+        {
+            return decision;
+        }
+
+        // Last resort. Reached only when the cache is unusable and there is no
+        // network. Repairing the cache here as well means the app does not stay
+        // degraded on every subsequent offline launch.
+        var embedded = await TryLoadEmbeddedAsync();
+        if (embedded is not null)
+        {
+            Data = embedded.Value.Bundle;
+            ServedFromEmbeddedFallback = true;
+            TryWriteCache(embedded.Value.Bytes, embedded.Value.Bundle.Version);
+            return new BundleReloadResult(BundleReloadOutcome.Updated, Data, Error);
+        }
+
+        return decision;
     }
 
     /// <summary>
