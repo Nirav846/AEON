@@ -1,4 +1,5 @@
 using Aeon.App.Services;
+using Aeon.App.Controls;
 using Aeon.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.ApplicationModel.DataTransfer;
@@ -82,18 +83,23 @@ public partial class CareCardDetailPage : ContentPage
     private void Build()
     {
         Body.Clear();
-        Body.Add(new Label
+        var titleLabel = new Label
         {
             Text = _card.Title,
             FontSize = 22,
             FontAttributes = FontAttributes.Bold,
-        });
-        Body.Add(new Label
+        };
+        TextSelection.SetIsTextSelectable(titleLabel, true);
+        Body.Add(titleLabel);
+
+        var summaryLabel = new Label
         {
             Text = _card.Summary,
             Style = (Style)Application.Current!.Resources["CardSubtitle"],
             LineBreakMode = LineBreakMode.WordWrap,
-        });
+        };
+        TextSelection.SetIsTextSelectable(summaryLabel, true);
+        Body.Add(summaryLabel);
 
         // Collapsed by default. A Button + Stack is used instead of Expander so
         // the page compiles against the MAUI controls actually referenced here.
@@ -107,16 +113,20 @@ public partial class CareCardDetailPage : ContentPage
         _backOffDetails.Clear();
         foreach (var line in _card.BackOff?.ReferIf ?? new List<string>())
         {
-            _backOffDetails.Add(new Label { Text = "• " + line, LineBreakMode = LineBreakMode.WordWrap });
+            var label = new Label { Text = "• " + line, LineBreakMode = LineBreakMode.WordWrap };
+            TextSelection.SetIsTextSelectable(label, true);
+            _backOffDetails.Add(label);
         }
         if (!string.IsNullOrWhiteSpace(_card.BackOff?.Note))
         {
-            _backOffDetails.Add(new Label
+            var label = new Label
             {
                 Text = _card.BackOff!.Note,
                 Style = (Style)Application.Current.Resources["CardSubtitle"],
                 LineBreakMode = LineBreakMode.WordWrap,
-            });
+            };
+            TextSelection.SetIsTextSelectable(label, true);
+            _backOffDetails.Add(label);
         }
         _backOffDetails.IsVisible = _backOffExpanded;
         Body.Add(_backOffDetails);
@@ -176,7 +186,9 @@ public partial class CareCardDetailPage : ContentPage
         AddHeading(title.ToUpperInvariant());
         foreach (var line in items)
         {
-            Body.Add(new Label { Text = "• " + line, LineBreakMode = LineBreakMode.WordWrap });
+            var label = new Label { Text = "• " + line, LineBreakMode = LineBreakMode.WordWrap };
+            TextSelection.SetIsTextSelectable(label, true);
+            Body.Add(label);
         }
     }
 
@@ -222,15 +234,18 @@ public partial class CareCardDetailPage : ContentPage
                     });
                 }
             }
+            TextSelection.SetIsTextSelectable(name, true);
             row.Add(name);
             if (!string.IsNullOrWhiteSpace(item.Cue))
             {
-                row.Add(new Label
+                var cueLabel = new Label
                 {
                     Text = item.Cue,
                     Style = (Style)Application.Current.Resources["CardSubtitle"],
                     LineBreakMode = LineBreakMode.WordWrap,
-                });
+                };
+                TextSelection.SetIsTextSelectable(cueLabel, true);
+                row.Add(cueLabel);
             }
             var tags = new List<string>();
             if (!string.IsNullOrWhiteSpace(item.Tag)) tags.Add(item.Tag!.Trim());
@@ -243,6 +258,7 @@ public partial class CareCardDetailPage : ContentPage
                     Style = (Style)Application.Current.Resources["CardSubtitle"],
                 };
                 ThemeBindings.BindThemeColor(tagLabel, Label.TextColorProperty, "AccentTextLight", "AccentDark");
+                TextSelection.SetIsTextSelectable(tagLabel, true);
                 row.Add(tagLabel);
             }
             stack.Add(row);

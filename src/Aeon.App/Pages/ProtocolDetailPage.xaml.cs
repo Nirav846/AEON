@@ -1,5 +1,6 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.App.Controls;
 using Aeon.Data;
 using Microsoft.Maui.Controls;
 using static Aeon.App.Services.ThemeBindings;
@@ -55,12 +56,14 @@ public partial class ProtocolDetailPage : ContentPage
 
     private void Build()
     {
-        Body.Add(new Label
+        var nameLabel = new Label
         {
             Text = _protocol.Name,
             FontSize = 22,
             FontAttributes = FontAttributes.Bold,
-        });
+        };
+        TextSelection.SetIsTextSelectable(nameLabel, true);
+        Body.Add(nameLabel);
 
         var chips = new Label
         {
@@ -89,12 +92,14 @@ public partial class ProtocolDetailPage : ContentPage
     private void AddSection(string header, string body)
     {
         Body.Add(Header(header));
-        Body.Add(new Label
+        var bodyLabel = new Label
         {
             Text = body,
             FontSize = 15,
             LineBreakMode = LineBreakMode.WordWrap,
-        });
+        };
+        TextSelection.SetIsTextSelectable(bodyLabel, true);
+        Body.Add(bodyLabel);
     }
 
     private static Label Header(string text)
@@ -123,6 +128,7 @@ public partial class ProtocolDetailPage : ContentPage
             FontSize = 15,
             LineBreakMode = LineBreakMode.WordWrap,
         };
+        TextSelection.SetIsTextSelectable(label, true);
         BindThemeColor(label, Label.TextColorProperty, raw is null ? "TextSecondaryLight" : "TextPrimaryLight", raw is null ? "TextSecondaryDark" : "TextPrimaryDark");
         return label;
     }
