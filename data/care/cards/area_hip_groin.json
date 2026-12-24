@@ -131,5 +131,266 @@
         "complex_id": 301
       }
     ]
+  },
+  {
+    "card_id": "care_hip_outer_ache",
+    "area_id": "area_hip_groin",
+    "display_order": 2,
+    "title": "Outer Hip Ache (Walking, Stairs, Side-Lying)",
+    "summary": "Ache over the side of the hip with walking, stairs, standing on one leg or lying on it. Avoid squashing it, then build the side hip muscles.",
+    "keywords": [
+      "outer hip",
+      "lateral hip",
+      "side hip",
+      "glute med",
+      "stairs",
+      "lying on side",
+      "walking"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Pain after a fall, or cannot take weight",
+        "Night pain that does not ease with position",
+        "Fever, or a hot red area",
+        "Numbness or pain running down the leg",
+        "Deep groin pain with clicking or locking",
+        "Unexplained weight loss with the pain"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Single-leg stand, 30s: note pain or hip drop",
+      "5 step-ups: compare sides",
+      "Lying on each side: note which is sore"
+    ],
+    "swaps": [
+      {
+        "when": "Lying on the sore side",
+        "swap_to": "Other side with a pillow between the knees"
+      },
+      {
+        "when": "Crossing legs or hanging on one hip",
+        "swap_to": "Stand and sit with weight even"
+      },
+      {
+        "when": "Stairs or hills flare it",
+        "swap_to": "Flat walking or bike"
+      },
+      {
+        "when": "Deep cross-body stretches",
+        "swap_to": "Skip them for now"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Leg swings, front to back",
+        "dose": "2 x 10 each leg",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Half-kneeling hip flexor stretch",
+        "dose": "2 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Wall-press hip abduction hold",
+        "dose": "4 x 20-30s each side",
+        "cue": "Push the knee into the wall, stand tall",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Glute bridge hold",
+        "dose": "3 x 20-30s",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "cue": "Band above the knees",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Single-leg balance reach",
+        "dose": "3 x 6 each side",
+        "cue": "Keep the hips level",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Sit-to-stand",
+        "dose": "3 x 8-10",
+        "cue": "Weight even on both feet",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Leg press",
+        "dose": "3 x 10",
+        "cue": "Comfortable range",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg glute bridge",
+        "dose": "3 x 8-10 each side",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Low step-up with dumbbells",
+        "dose": "3 x 8 each side",
+        "cue": "Do not let the hip drop",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Dumbbell Romanian deadlift",
+        "dose": "3 x 8-10",
+        "cue": "Hips back, flat back",
+        "equipment": "gym",
+        "tag": "full"
+      }
+    ]
+  },
+  {
+    "card_id": "care_hip_front_pinch",
+    "area_id": "area_hip_groin",
+    "display_order": 3,
+    "title": "Front Hip Pinch (Deep Squats, Sitting)",
+    "summary": "Pinch at the front of the hip in deep squats, lunges, high knees or long sitting. Work outside the pinch and build hip and trunk control.",
+    "keywords": [
+      "front hip",
+      "hip pinch",
+      "hip flexor",
+      "deep squat",
+      "sitting",
+      "high knees",
+      "lunge"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Clicking, locking or giving way with pain",
+        "Cannot take weight or walks with a limp",
+        "Child or teenager with hip, groin or knee pain and a limp",
+        "Lump or swelling in the groin",
+        "Pain at rest or at night",
+        "Fever"
+      ],
+      "note": "Do not push into the pinch. If it builds, lingers or starts to click or catch, get it assessed."
+    },
+    "checks": [
+      "Bodyweight squat: note the depth where the pinch starts",
+      "Lying knee-to-chest: compare sides",
+      "March on the spot: note pain lifting the knee"
+    ],
+    "swaps": [
+      {
+        "when": "Deep squats pinch",
+        "swap_to": "Box squat above the pinch"
+      },
+      {
+        "when": "Narrow squat stance pinches",
+        "swap_to": "Slightly wider stance, toes turned out a little"
+      },
+      {
+        "when": "Deep leg press",
+        "swap_to": "Stop before the pinch"
+      },
+      {
+        "when": "Sit-ups or hanging knee raises",
+        "swap_to": "Dead bug or Pallof press"
+      },
+      {
+        "when": "Long sitting",
+        "swap_to": "Stand up and walk briefly every 30-45 minutes"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Quadruped rock-backs, short range",
+        "dose": "2 x 8-10",
+        "cue": "Stop before the pinch",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Half-kneeling hip flexor stretch",
+        "dose": "2 x 30s each side",
+        "cue": "Gentle, tuck the pelvis",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Dead bug with heel touch",
+        "dose": "2-3 x 6-8 each side",
+        "cue": "Low back stays still",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg balance",
+        "dose": "3 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Tall-kneeling Pallof press",
+        "dose": "3 x 10 each side",
+        "equipment": "gym",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Glute bridge",
+        "dose": "3 x 12",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Standing march hold",
+        "dose": "3 x 10s each side",
+        "cue": "Lift only to a comfortable height",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Box squat",
+        "dose": "3 x 8-10",
+        "cue": "Box set above the pinch",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Dumbbell Romanian deadlift",
+        "dose": "3 x 8-10",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Split squat, short range",
+        "dose": "3 x 8 each side",
+        "cue": "Upright trunk",
+        "equipment": "no_equip",
+        "tag": "full"
+      }
+    ]
   }
 ]

@@ -275,5 +275,270 @@
         "complex_id": 229
       }
     ]
+  },
+  {
+    "card_id": "care_heel_sole_pain",
+    "area_id": "area_ankle_foot",
+    "display_order": 3,
+    "title": "Heel or Sole Pain (First Steps, Standing)",
+    "summary": "Pain under the heel or arch, often worst on the first steps of the day or after long standing. Ease the load, then strengthen the foot and calf.",
+    "keywords": [
+      "heel",
+      "sole",
+      "arch",
+      "plantar",
+      "first steps",
+      "standing",
+      "foot pain",
+      "plantar fasciitis"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Cannot take weight",
+        "Pain after a fall or jump from height",
+        "Numbness, burning or tingling in the foot",
+        "Swelling, redness or heat",
+        "A sore or wound on the foot, especially with diabetes",
+        "Pain at rest or at night"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "First steps in the morning: note how sore",
+      "10 single-leg heel raises: compare sides",
+      "Knee-to-wall ankle distance: compare sides"
+    ],
+    "swaps": [
+      {
+        "when": "Running flares it",
+        "swap_to": "Bike, rower or swim"
+      },
+      {
+        "when": "Jumping or skipping flares it",
+        "swap_to": "Sled push or bike intervals"
+      },
+      {
+        "when": "Long standing",
+        "swap_to": "Supportive shoes and short sitting breaks"
+      },
+      {
+        "when": "Barefoot training",
+        "swap_to": "Wear supportive shoes"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Ankle rocks",
+        "dose": "2 x 10 each side",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Calf stretch, knee straight",
+        "dose": "2 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "static"
+      },
+      {
+        "name": "Calf stretch, knee bent",
+        "dose": "2 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "static"
+      },
+      {
+        "name": "Big-toe and sole stretch",
+        "dose": "2 x 30s each side",
+        "cue": "Gently draw the toes back",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Short-foot hold",
+        "dose": "3 x 10s each foot",
+        "cue": "Lift the arch without curling the toes",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg balance",
+        "dose": "3 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band ankle turns in and out",
+        "dose": "2 x 12 each way",
+        "equipment": "gym",
+        "tag": "early"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Towel toe curls",
+        "dose": "2 x 12 each foot",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Seated calf raise",
+        "dose": "3 x 10-12",
+        "cue": "3 seconds down",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Heel raise with towel under the toes",
+        "dose": "3 x 8-12",
+        "cue": "3 up, 2 hold, 3 down",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Standing calf raise",
+        "dose": "3 x 8-10",
+        "cue": "Full range, controlled",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Calf Load & Pogo",
+        "dose": "as written",
+        "cue": "Only once first steps are comfortable",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 229
+      }
+    ]
+  },
+  {
+    "card_id": "care_shin_pain",
+    "area_id": "area_ankle_foot",
+    "display_order": 4,
+    "title": "Shin Pain (Running, Walking, Jumping)",
+    "summary": "Spread-out ache along the inner or front shin with running, brisk walking or jumping. Cut impact, strengthen calf and shin, then rebuild gradually.",
+    "keywords": [
+      "shin",
+      "shin splints",
+      "running",
+      "walking",
+      "jumping",
+      "tibia",
+      "lower leg"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Pain in one small spot on the bone",
+        "Pain at rest or at night",
+        "Cannot hop on that leg because of pain",
+        "Swelling over the bone",
+        "Numbness, weakness or tight swelling during exercise",
+        "Missed periods or low food intake with bone pain"
+      ],
+      "note": "A wide ache may be trained if it settles by the next day. One sore spot on the bone, or night pain, needs assessment before more impact."
+    },
+    "checks": [
+      "Press along the shin: note a wide ache or one sharp spot",
+      "10 single-leg heel raises: compare sides",
+      "Recent change: note new mileage, surface or shoes"
+    ],
+    "swaps": [
+      {
+        "when": "Running flares it",
+        "swap_to": "Bike, swim or rower"
+      },
+      {
+        "when": "Brisk walking flares it",
+        "swap_to": "Cycling; shorter flat walks"
+      },
+      {
+        "when": "Jumping or skipping flares it",
+        "swap_to": "Sled push"
+      },
+      {
+        "when": "Hard surfaces",
+        "swap_to": "Softer surface and less volume"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Ankle circles",
+        "dose": "2 x 10 each way",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Calf stretch, knee straight",
+        "dose": "2 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "static"
+      },
+      {
+        "name": "Calf stretch, knee bent",
+        "dose": "2 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Single-leg balance",
+        "dose": "3 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band ankle turns in and out",
+        "dose": "2 x 12 each way",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Distal Foot/Ankle Stiffness",
+        "dose": "as written",
+        "cue": "Only when walking is comfortable",
+        "equipment": "gym",
+        "tag": "build",
+        "complex_id": 165
+      }
+    ],
+    "strength": [
+      {
+        "name": "Wall tibialis raise",
+        "dose": "2-3 x 12-15",
+        "cue": "Back to wall, lift the toes",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Seated calf raise",
+        "dose": "3 x 10-12",
+        "cue": "Slow lowering",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg heel raise",
+        "dose": "3 x 8-12 each side",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Standing calf raise",
+        "dose": "3 x 8-10",
+        "cue": "Pause at the bottom",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Calf Load & Pogo",
+        "dose": "as written",
+        "cue": "Only when hopping is pain-free",
+        "equipment": "gym",
+        "tag": "full",
+        "complex_id": 229
+      }
+    ]
   }
 ]

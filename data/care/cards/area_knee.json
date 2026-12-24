@@ -135,5 +135,141 @@
         "complex_id": 353
       }
     ]
+  },
+  {
+    "card_id": "care_knee_outer_ache",
+    "area_id": "area_knee",
+    "display_order": 2,
+    "title": "Outer Knee Ache (Running, Cycling, Walking)",
+    "summary": "Ache on the outside of the knee that builds with running, long walks, stairs or cycling. Trim the trigger, then build hip and single-leg strength.",
+    "keywords": [
+      "outer knee",
+      "lateral knee",
+      "IT band",
+      "ITB",
+      "running",
+      "cycling",
+      "downhill",
+      "stairs"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Knee locks, catches or gives way",
+        "Swelling inside the knee",
+        "Pain began with a twist, fall or collision",
+        "Cannot take weight",
+        "Fever, or a hot red joint",
+        "Calf pain or swelling"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it builds or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "10 low step-downs: note when the ache starts and any knee wobble",
+      "Single-leg squat to a chair: compare control",
+      "Recent change: note new mileage, hills, shoes or saddle height"
+    ],
+    "swaps": [
+      {
+        "when": "Running flares it",
+        "swap_to": "Shorter runs that stop before the ache, or incline walk"
+      },
+      {
+        "when": "Downhill running or stairs",
+        "swap_to": "Flat or gentle uphill"
+      },
+      {
+        "when": "Cycling flares it",
+        "swap_to": "Check saddle height; easier gear and shorter rides"
+      },
+      {
+        "when": "Deep lunges aggravate",
+        "swap_to": "Low step-ups in a pain-free range"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Leg swings, side to side",
+        "dose": "2 x 10 each leg",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Half-kneeling hip flexor stretch",
+        "dose": "2 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "static"
+      },
+      {
+        "name": "Figure-four glute stretch",
+        "dose": "2 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Side-lying hip abduction",
+        "dose": "2-3 x 12 each side",
+        "cue": "Toes forward, do not roll back",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg balance reach",
+        "dose": "3 x 6 each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "cue": "Band above the knees",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Slow step-down",
+        "dose": "3 x 8 each side",
+        "cue": "Knee tracks over the middle toes",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Glute bridge",
+        "dose": "3 x 12",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Hip abduction machine",
+        "dose": "3 x 12",
+        "cue": "Slow return",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg glute bridge",
+        "dose": "3 x 8-10 each side",
+        "cue": "Keep the pelvis level",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Dumbbell Romanian deadlift",
+        "dose": "3 x 8-10",
+        "cue": "Hips back, flat back",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Rear-foot elevated split squat",
+        "dose": "3 x 6-8 each side",
+        "cue": "Only in a pain-free range",
+        "equipment": "gym",
+        "tag": "full"
+      }
+    ]
   }
 ]
