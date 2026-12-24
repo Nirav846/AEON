@@ -12,25 +12,29 @@
     TabBarUnselectedColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">
 
     <TabBar>
-        <Tab Title="Complexes" Icon="tab_complexes.png">
-            <ShellContent
-                ContentTemplate="{DataTemplate pages:SportsPage}"
-                Route="browse" />
-        </Tab>
-        <Tab Title="Conditioning" Icon="tab_conditioning.png">
-            <ShellContent
-                ContentTemplate="{DataTemplate pages:ConditioningPage}"
-                Route="conditioning" />
-        </Tab>
-        <Tab Title="Programs" Icon="tab_programs.png">
-            <ShellContent
-                ContentTemplate="{DataTemplate pages:ProgramsPage}"
-                Route="programs" />
-        </Tab>
-        <Tab Title="Care" Icon="care_light.png">
-            <ShellContent
-                ContentTemplate="{DataTemplate pages:CarePage}"
-                Route="care" />
-        </Tab>
+        <ShellContent
+            x:Name="ComplexesTab"
+            Title="Complexes"
+            Icon="tab_complexes_light.png"
+            ContentTemplate="{DataTemplate pages:SportsPage}"
+            Route="browse" />
+        <ShellContent
+            x:Name="ConditioningTab"
+            Title="Conditioning"
+            Icon="tab_conditioning_light.png"
+            ContentTemplate="{DataTemplate pages:ConditioningPage}"
+            Route="conditioning" />
+        <ShellContent
+            x:Name="ProgramsTab"
+            Title="Programs"
+            Icon="tab_programs_light.png"
+            ContentTemplate="{DataTemplate pages:ProgramsPage}"
+            Route="programs" />
+        <ShellContent
+            x:Name="CareShellContent"
+            Title="Care"
+            Icon="care_light.png"
+            ContentTemplate="{DataTemplate pages:CarePage}"
+            Route="care" />
     </TabBar>
 </Shell>
