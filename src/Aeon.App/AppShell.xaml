@@ -12,25 +12,23 @@
     TabBarUnselectedColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}">
 
     <TabBar>
-        <Tab Title="Complexes">
+        <Tab Title="Complexes" Icon="tab_complexes.png">
             <ShellContent
                 ContentTemplate="{DataTemplate pages:SportsPage}"
                 Route="browse" />
         </Tab>
-        <Tab Title="Conditioning">
+        <Tab Title="Conditioning" Icon="tab_conditioning.png">
             <ShellContent
                 ContentTemplate="{DataTemplate pages:ConditioningPage}"
                 Route="conditioning" />
         </Tab>
-        <Tab Title="Programs">
+        <Tab Title="Programs" Icon="tab_programs.png">
             <ShellContent
                 ContentTemplate="{DataTemplate pages:ProgramsPage}"
                 Route="programs" />
         </Tab>
-        <Tab Title="Care">
+        <Tab Title="Care" Icon="care_light.png">
             <ShellContent
-                x:Name="CareShellContent"
-                Icon="care_light.png"
                 ContentTemplate="{DataTemplate pages:CarePage}"
                 Route="care" />
         </Tab>
