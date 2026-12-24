@@ -1,5 +1,6 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.App.Controls;
 using Aeon.Data;
 using Microsoft.Maui.ApplicationModel;
 using static Aeon.App.Services.ThemeBindings;
@@ -53,29 +54,35 @@ public partial class ProgramDayPage : ContentPage
             FontSize = 13,
         };
         BindThemeColor(dayLabel, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+        TextSelection.SetIsTextSelectable(dayLabel, true);
         Body.Add(dayLabel);
 
-        Body.Add(new Label
+        var nameLabel = new Label
         {
             Text = session.Name,
             FontSize = 22,
             FontAttributes = FontAttributes.Bold,
-        });
+        };
+        TextSelection.SetIsTextSelectable(nameLabel, true);
+        Body.Add(nameLabel);
 
         if (!string.IsNullOrWhiteSpace(session.Focus))
         {
-            Body.Add(new Label
+            var focusLabel = new Label
             {
                 Text = session.Focus,
                 FontSize = 15,
                 LineBreakMode = LineBreakMode.WordWrap,
-            });
+            };
+            TextSelection.SetIsTextSelectable(focusLabel, true);
+            Body.Add(focusLabel);
         }
 
         if (session.DurationMin.HasValue)
         {
             var dur = new Label { Text = $"Duration: {session.DurationMin.Value} min", FontSize = 13 };
             BindThemeColor(dur, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(dur, true);
             Body.Add(dur);
         }
 
@@ -83,16 +90,19 @@ public partial class ProgramDayPage : ContentPage
         {
             var wk = new Label { Text = ProgramWeekSelection.Label(_program, SelectedWeek()), FontSize = 13 };
             BindThemeColor(wk, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(wk, true);
             Body.Add(wk);
         }
 
-        Body.Add(new Label
+        var copyLabel = new Label
         {
             Text = "Copy to Workouts to make this editable.",
             FontSize = 13,
             LineBreakMode = LineBreakMode.WordWrap,
             Margin = new Thickness(0, 4, 0, 4),
-        });
+        };
+        TextSelection.SetIsTextSelectable(copyLabel, true);
+        Body.Add(copyLabel);
 
         string? currentSection = null;
         for (var i = 0; i < (session.Entries?.Count ?? 0); i++)
@@ -122,15 +132,19 @@ public partial class ProgramDayPage : ContentPage
     private View BuildEntryCard(int index, ResolvedProgramEntry resolved)
     {
         var stack = new VerticalStackLayout { Spacing = 3 };
-        stack.Add(new Label
+        var nameLabel = new Label
         {
             Text = $"{index}. {resolved.Name}",
             Style = (Style)Application.Current!.Resources["CardTitle"],
-        });
+        };
+        TextSelection.SetIsTextSelectable(nameLabel, true);
+        stack.Add(nameLabel);
 
         if (!string.IsNullOrWhiteSpace(resolved.Meta))
         {
-            stack.Add(new Label { Text = resolved.Meta, Style = (Style)Application.Current.Resources["CardSubtitle"] });
+            var metaLabel = new Label { Text = resolved.Meta, Style = (Style)Application.Current.Resources["CardSubtitle"] };
+            TextSelection.SetIsTextSelectable(metaLabel, true);
+            stack.Add(metaLabel);
         }
 
         var rx = new Label
@@ -140,12 +154,14 @@ public partial class ProgramDayPage : ContentPage
             LineBreakMode = LineBreakMode.WordWrap,
         };
         BindThemeColor(rx, Label.TextColorProperty, "TextPrimaryLight", "TextPrimaryDark");
+        TextSelection.SetIsTextSelectable(rx, true);
         stack.Add(rx);
 
         if (!string.IsNullOrWhiteSpace(resolved.Rest))
         {
             var rest = new Label { Text = $"Rest: {resolved.Rest}", FontSize = 13, LineBreakMode = LineBreakMode.WordWrap };
             BindThemeColor(rest, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(rest, true);
             stack.Add(rest);
         }
 
@@ -153,6 +169,7 @@ public partial class ProgramDayPage : ContentPage
         {
             var note = new Label { Text = $"Note: {resolved.Note}", FontSize = 13, LineBreakMode = LineBreakMode.WordWrap };
             BindThemeColor(note, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(note, true);
             stack.Add(note);
         }
 
@@ -160,6 +177,7 @@ public partial class ProgramDayPage : ContentPage
         {
             var badge = new Label { Text = "Updated", FontSize = 11, FontAttributes = FontAttributes.Italic };
             BindThemeColor(badge, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(badge, true);
             stack.Add(badge);
         }
 
@@ -167,6 +185,7 @@ public partial class ProgramDayPage : ContentPage
         {
             var missing = new Label { Text = "Not in the current bundle", FontSize = 12, FontAttributes = FontAttributes.Italic };
             BindThemeColor(missing, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(missing, true);
             stack.Add(missing);
         }
 

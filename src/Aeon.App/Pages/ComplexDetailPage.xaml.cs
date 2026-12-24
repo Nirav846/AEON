@@ -1,5 +1,6 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.App.Controls;
 using Microsoft.Maui.Controls;
 using Aeon.Data;
 using static Aeon.App.Services.ThemeBindings;
@@ -61,6 +62,7 @@ public partial class ComplexDetailPage : ContentPage
             FontSize = 22,
             FontAttributes = FontAttributes.Bold,
         };
+        TextSelection.SetIsTextSelectable(name, true);
         Body.Add(name);
 
         var chips = new Label
@@ -134,6 +136,7 @@ public partial class ComplexDetailPage : ContentPage
                 FontSize = 12,
             };
             BindThemeColor(footerLabel, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+            TextSelection.SetIsTextSelectable(footerLabel, true);
             Body.Add(footerLabel);
         }
     }
@@ -151,12 +154,14 @@ public partial class ComplexDetailPage : ContentPage
         BindThemeColor(headerLabel, Label.TextColorProperty, "AccentTextLight", "AccentDark");
         Body.Add(headerLabel);
 
-        Body.Add(new Label
+        var bodyLabel = new Label
         {
             Text = body,
             FontSize = 15,
             LineBreakMode = LineBreakMode.WordWrap,
-        });
+        };
+        TextSelection.SetIsTextSelectable(bodyLabel, true);
+        Body.Add(bodyLabel);
     }
 
     /// <summary>Send this complex to a workout. The entry stores only ref_type +

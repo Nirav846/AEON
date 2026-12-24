@@ -33,7 +33,7 @@ public partial class ProtocolsPage : ContentPage
 
     private void Populate()
     {
-        var items = ConditioningBrowseQuery.Protocols(_bundle.Data!.Conditioning, _sport, _modality, _pins?.Pins);
+        var items = ConditioningBrowseQuery.Protocols(_bundle.Data!.Conditioning, _sport, _modality, AppPrefs.Instance, _pins?.Pins);
         ProtocolsList.ItemsSource = items
             .Select(item => new ProtocolRow(item.Protocol, item.IsAlsoSuit, item.AlsoSuitsNote, item.IsPinned))
             .ToList();

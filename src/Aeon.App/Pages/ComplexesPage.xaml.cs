@@ -28,7 +28,7 @@ public partial class ComplexesPage : ContentPage
         base.OnAppearing();
         if (_bundle.Data is null) return;
         if (_pins is not null) await _pins.LoadAsync();
-        IdeasList.ItemsSource = BrowseQuery.Ideas(_bundle.Data.Complexes, _sport, _role, _category, _pins?.Pins, _bundle.Data.ComplexRedirects).ToList();
+        IdeasList.ItemsSource = BrowseQuery.Ideas(_bundle.Data.Complexes, _sport, _role, _category, AppPrefs.Instance, _pins?.Pins, _bundle.Data.ComplexRedirects).ToList();
     }
 
     private async void OnIdeaSelected(object? sender, SelectionChangedEventArgs e)

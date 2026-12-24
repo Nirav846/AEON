@@ -1,5 +1,6 @@
 using Aeon.App.Models;
 using Aeon.App.Services;
+using Aeon.App.Controls;
 using Aeon.Data;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Extensions.DependencyInjection;
@@ -65,12 +66,14 @@ public partial class ProgramDetailPage : ContentPage
     {
         Body.Clear();
 
-        Body.Add(new Label
+        var nameLabel = new Label
         {
             Text = _program.Name,
             FontSize = 22,
             FontAttributes = FontAttributes.Bold,
-        });
+        };
+        TextSelection.SetIsTextSelectable(nameLabel, true);
+        Body.Add(nameLabel);
 
         var chips = new Label
         {
@@ -135,6 +138,7 @@ public partial class ProgramDetailPage : ContentPage
             Margin = new Thickness(0, 10, 0, 8),
         };
         BindThemeColor(footer, Label.TextColorProperty, "TextSecondaryLight", "TextSecondaryDark");
+        TextSelection.SetIsTextSelectable(footer, true);
         Body.Add(footer);
     }
 
@@ -172,12 +176,14 @@ public partial class ProgramDetailPage : ContentPage
         BindThemeColor(heading, Label.TextColorProperty, "AccentTextLight", "AccentDark");
         Body.Add(heading);
 
-        Body.Add(new Label
+        var bodyLabel = new Label
         {
             Text = content,
             FontSize = 15,
             LineBreakMode = LineBreakMode.WordWrap,
-        });
+        };
+        TextSelection.SetIsTextSelectable(bodyLabel, true);
+        Body.Add(bodyLabel);
     }
 
     private async void OnCopyProgram(object? sender, EventArgs e)
@@ -263,7 +269,9 @@ public partial class ProgramDetailPage : ContentPage
         var details = new VerticalStackLayout { Spacing = 4, IsVisible = false, Margin = new Thickness(0, 6, 0, 0) };
         foreach (var rule in rules)
         {
-            details.Add(new Label { Text = $"• {rule.Trim()}", FontSize = 14, LineBreakMode = LineBreakMode.WordWrap });
+            var label = new Label { Text = $"• {rule.Trim()}", FontSize = 14, LineBreakMode = LineBreakMode.WordWrap };
+            TextSelection.SetIsTextSelectable(label, true);
+            details.Add(label);
         }
 
         var toggle = new Button

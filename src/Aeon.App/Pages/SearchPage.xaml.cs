@@ -45,7 +45,7 @@ public partial class SearchPage : ContentPage
     {
         _query = e.NewTextValue?.Trim() ?? string.Empty;
         _caps.Clear();
-        _result = GlobalSearch.Search(_bundle.Data, _query, capPerGroup: 500);
+        _result = GlobalSearch.Search(_bundle.Data, _query, AppPrefs.Instance, capPerGroup: 500);
         Render();
     }
 

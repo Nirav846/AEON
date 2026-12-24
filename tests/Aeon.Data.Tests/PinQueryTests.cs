@@ -14,7 +14,7 @@ public class PinQueryTests
             new DayWorkout{ Id=2, Name="B", MuscleGroup="Legs", Blocks=new(), Status="approved"},
             new DayWorkout{ Id=3, Name="C", MuscleGroup="Chest", Blocks=new(), Status="approved"},
         };
-        var groups = DayWorkoutBrowseQuery.Groups(items, pins);
+        var groups = DayWorkoutBrowseQuery.Groups(items, null, pins);
         Assert.Equal("Pinned", groups[0].Header);
         Assert.Single(groups[0].Items);
         Assert.Equal(2, groups[0].Items[0].Workout.Id);
@@ -29,7 +29,7 @@ public class PinQueryTests
         var p4 = new Program { Id = 4, Name = "New", Sport = "Bodybuilding", Role = "All", Status = "approved", Supersedes = 2, Sessions = new(){ new ProgramSession{ Name="D1", Focus="f", Entries=new()} } };
         var all = new[] { p2, p4 };
         var pins = new List<PinEntry> { PinEntry.ForInt(PinType.Program, 2, "Old") };
-        var groups = ProgramBrowseQuery.Groups(new[] { p4 }, pins); // only approved shown
+        var groups = ProgramBrowseQuery.Groups(new[] { p4 }, null, pins); // only approved shown
         Assert.Equal("Pinned", groups[0].Header);
         Assert.Equal(4, groups[0].Items[0].Program.Id);
         Assert.True(groups[0].Items[0].IsPinned);

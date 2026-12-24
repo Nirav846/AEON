@@ -24,7 +24,7 @@ public partial class RolesPage : ContentPage
             return;
         }
 
-        RolesList.ItemsSource = BrowseQuery.Roles(_bundle.Data.Complexes, _sport).ToList();
+        RolesList.ItemsSource = BrowseQuery.Roles(_bundle.Data.Complexes, _sport, AppPrefs.Instance).ToList();
     }
 
     private async void OnRoleSelected(object? sender, SelectionChangedEventArgs e)

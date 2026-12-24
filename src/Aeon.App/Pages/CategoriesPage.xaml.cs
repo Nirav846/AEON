@@ -26,7 +26,7 @@ public partial class CategoriesPage : ContentPage
             return;
         }
 
-        CategoriesList.ItemsSource = BrowseQuery.Categories(_bundle.Data.Complexes, _sport, _role).ToList();
+        CategoriesList.ItemsSource = BrowseQuery.Categories(_bundle.Data.Complexes, _sport, _role, AppPrefs.Instance).ToList();
     }
 
     private async void OnCategorySelected(object? sender, SelectionChangedEventArgs e)

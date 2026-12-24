@@ -21,13 +21,13 @@ Usage:
   python3 scripts/promote.py "Exact Complex Name From Inbox"
   python3 scripts/promote.py badminton "Exact Complex Name From Inbox"
   python3 scripts/promote.py --all-approved     # everything marked approved,
-                                                 # across every sport inbox
+                                                  # across every sport inbox
   python3 scripts/promote.py badminton --all-approved   # one sport only
   python3 scripts/promote.py badminton "New Name" --supersede 21 --confirm
-                                                 # promote AND mark the old
-                                                 # approved record (id 21) as
-                                                 # "superseded" — kept for
-                                                 # history, not deleted
+                                                  # promote AND mark the old
+                                                  # approved record (id 21) as
+                                                  # "superseded" - kept for
+                                                  # history, not deleted
 
   python3 scripts/promote.py                     # list everything pending
   python3 scripts/promote.py --list             # same, explicit
@@ -37,8 +37,8 @@ Usage:
   python3 scripts/promote.py programs "Exact Program Name" --confirm
   python3 scripts/promote.py programs --all-approved --confirm
   python3 scripts/promote.py programs "New Name" --supersede 1 --confirm
-                                                 # promote AND mark approved
-                                                 # program id 1 as "superseded"
+                                                  # promote AND mark approved
+                                                  # program id 1 as "superseded"
   # Programs live in data/programs.jsonl with their own inbox
   # (data/inbox/proposed/programs.jsonl). Same --confirm invariant: preview is
   # the default and a write always needs an explicit --confirm.
@@ -57,8 +57,51 @@ Omitting the sport searches every data/inbox/proposed/*.jsonl, which is fine
 when the name is unique. Pass the sport when it is not, or when you want to be
 explicit about which inbox is being read.
 """
-import json, sys, glob, subprocess
+import json
+import sys
+import glob
+import subprocess
 from pathlib import Path
+
+
+def _json_error_exit(msg, path=None, line_no=None, exc=None):
+    """Print a helpful JSON/BOM error and exit non-zero."""
+    parts = [msg]
+    if path:
+        parts.append(f"  file: {path}")
+    if line_no is not None:
+        parts.append(f"  line: {line_no}")
+    if exc:
+        parts.append(f"  detail: {exc}")
+    print("ERROR: " + "\n".join(parts), file=sys.stderr)
+    sys.exit(1)
+
+
+def load_jsonl_safe(path):
+    """Load JSONL file with BOM/bad-line handling. Returns list of (line_no, record) or exits."""
+    if not path.exists():
+        return []
+    records = []
+    try:
+        text = path.read_text(encoding="utf-8-sig")  # utf-8-sig strips BOM
+    except UnicodeDecodeError as exc:
+        _json_error_exit(f"Failed to decode {path.name} as UTF-8", path, exc=exc)
+    for i, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+            records.append((i, rec))
+        except json.JSONDecodeError as exc:
+            _json_error_exit(f"Invalid JSON in {path.name}", path, i, exc)
+    return records
+
+
+def save_jsonl_safe(path, records):
+    """Write JSONL file with explicit LF endings."""
+    body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
+    path.write_bytes(body.encode("utf-8"))
+
 
 ROOT = Path(__file__).resolve().parent.parent
 INBOX_DIR = ROOT / "data/inbox/proposed"
@@ -74,9 +117,8 @@ CONDITIONING_FILE = ROOT / "data/conditioning.jsonl"
 def next_id():
     max_id = 0
     for path in glob.glob(str(ROOT / "data/complexes/*.jsonl")):
-        for line in open(path):
-            r = json.loads(line)
-            max_id = max(max_id, r.get("id", 0))
+        for line_no, rec in load_jsonl_safe(Path(path)):
+            max_id = max(max_id, rec.get("id", 0))
     return max_id + 1
 
 
@@ -89,24 +131,19 @@ def next_conditioning_id():
     conditioning file, exactly as next_id() does for complexes."""
     max_id = 0
     if CONDITIONING_FILE.exists():
-        for line in CONDITIONING_FILE.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                max_id = max(max_id, json.loads(line).get("id", 0))
+        for line_no, rec in load_jsonl_safe(CONDITIONING_FILE):
+            max_id = max(max_id, rec.get("id", 0))
     return max_id + 1
 
 
 def load_conditioning_inbox():
-    if not CONDITIONING_INBOX.exists():
-        return []
-    return [json.loads(line) for line in
-            CONDITIONING_INBOX.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [rec for _, rec in load_jsonl_safe(CONDITIONING_INBOX)]
 
 
 def save_conditioning_inbox(records):
     if not CONDITIONING_INBOX.exists() and not records:
         return
-    body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
-    CONDITIONING_INBOX.write_bytes(body.encode("utf-8"))
+    save_jsonl_safe(CONDITIONING_INBOX, records)
 
 
 def append_conditioning(record):
@@ -130,24 +167,19 @@ def next_program_id():
     ignored, exactly as they are for conditioning."""
     max_id = 0
     if PROGRAMS_FILE.exists():
-        for line in PROGRAMS_FILE.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                max_id = max(max_id, json.loads(line).get("id", 0))
+        for line_no, rec in load_jsonl_safe(PROGRAMS_FILE):
+            max_id = max(max_id, rec.get("id", 0))
     return max_id + 1
 
 
 def load_program_inbox():
-    if not PROGRAMS_INBOX.exists():
-        return []
-    return [json.loads(line) for line in
-            PROGRAMS_INBOX.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [rec for _, rec in load_jsonl_safe(PROGRAMS_INBOX)]
 
 
 def save_program_inbox(records):
     if not PROGRAMS_INBOX.exists() and not records:
         return
-    body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
-    PROGRAMS_INBOX.write_bytes(body.encode("utf-8"))
+    save_jsonl_safe(PROGRAMS_INBOX, records)
 
 
 def append_program(record):
@@ -159,16 +191,15 @@ def find_program_supersede_target(target_id):
     """Locate the approved program to supersede. Returns ((path, raw_line, rec), error)."""
     if not PROGRAMS_FILE.exists():
         return None, "data/programs.jsonl does not exist"
-    for line in PROGRAMS_FILE.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        rec = json.loads(line)
+    for line_no, rec in load_jsonl_safe(PROGRAMS_FILE):
         if rec.get("id") == target_id:
             st = rec.get("status")
             if st != "approved":
                 return None, (f"program id {target_id} ('{rec.get('name')}') has status "
-                              f"'{st}', not 'approved' — nothing to supersede")
-            return (PROGRAMS_FILE, line, rec), None
+                              f"'{st}', not 'approved' - nothing to supersede")
+            # Re-read the raw line for precise replacement
+            raw_line = PROGRAMS_FILE.read_text(encoding="utf-8-sig").splitlines()[line_no - 1]
+            return (PROGRAMS_FILE, raw_line, rec), None
     return None, f"no program with id {target_id} in data/programs.jsonl"
 
 
@@ -176,10 +207,10 @@ def apply_program_supersede(target):
     """Flip only the old record's status. Returns nothing; the caller reports it."""
     path, old_line, rec = target
     new_line = old_line.replace('"status": "approved"', '"status": "superseded"', 1)
-    if new_line == old_line:          # formatting differed, fall back to a clean dump
+    if new_line == old_line:  # formatting differed, fall back to a clean dump
         new_line = json.dumps({**rec, "status": "superseded"}, ensure_ascii=False)
-    json.loads(new_line)              # must still be valid JSON before we overwrite
-    lines = path.read_text(encoding="utf-8").splitlines()
+    json.loads(new_line)  # must still be valid JSON before we overwrite
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
     out = []
     for line in lines:
         if line.strip() and json.loads(line).get("id") == rec["id"]:
@@ -204,6 +235,7 @@ def run_validator_on_paths(*paths):
                           capture_output=True, text=True)
     return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
 
+
 def _write_jsonl(path, records):
     body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
     path.write_bytes(body.encode("utf-8"))
@@ -217,8 +249,7 @@ def validate_program_supersede_end_state(inbox_records, selected, supersede_id, 
     at once (the inbox is still pending) and report a false duplicate-name error.
     We build the intended post-write state in temp files and validate those instead:
     the old record is marked superseded, the replacement is appended as approved, and
-    the promoted inbox record is removed. Returns (rc, output).
-    """
+    the promoted inbox record is removed. Returns (rc, output)."""
     import tempfile
 
     selected_ids = {id(r) for r in selected}
@@ -226,10 +257,7 @@ def validate_program_supersede_end_state(inbox_records, selected, supersede_id, 
 
     live_records = []
     if PROGRAMS_FILE.exists():
-        for line in PROGRAMS_FILE.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            rec = json.loads(line)
+        for line_no, rec in load_jsonl_safe(PROGRAMS_FILE):
             if rec.get("id") == supersede_id and rec.get("status") == "approved":
                 rec = {**rec, "status": "superseded"}
             live_records.append(rec)
@@ -247,9 +275,11 @@ def validate_program_supersede_end_state(inbox_records, selected, supersede_id, 
         tmp_live = Path(td) / "programs.jsonl"
         tmp_inbox = Path(td) / "inbox_programs.jsonl"
         _write_jsonl(tmp_live, live_records)
-        _write_jsonl(tmp_inbox, remaining_inbox)
+        # Records still waiting are not part of the end state, and the validator
+        # would read this temp filename as a complex inbox. They are validated
+        # when they are promoted themselves.
+        _write_jsonl(tmp_inbox, [])
         return run_validator_on_paths(tmp_live, tmp_inbox)
-
 
 
 def promote_programs_main(argv):
@@ -276,31 +306,27 @@ def promote_programs_main(argv):
         if a == "--supersede":
             i += 1
             if i >= len(args):
-                print("ERROR: --supersede requires an id, e.g. --supersede 1")
-                return
+                _json_error_exit("--supersede requires an id, e.g. --supersede 1")
             try:
                 supersede = int(args[i])
             except ValueError:
-                print(f"ERROR: --supersede expects a numeric id, got '{args[i]}'")
-                return
+                _json_error_exit(f"--supersede expects a numeric id, got '{args[i]}'")
         elif a in ("--list", "--all-approved", "--confirm", "--dry-run", "--preview"):
             pass
         elif a.startswith("--"):
-            print(f"ERROR: unknown flag '{a}'")
-            return
+            _json_error_exit(f"unknown flag '{a}'")
         else:
             cleaned.append(a)
         i += 1
 
     if len(cleaned) > 1:
-        print(f"ERROR: expected at most one name, got {cleaned}")
-        return
+        _json_error_exit(f"expected at most one name, got {cleaned}")
     name = cleaned[0] if cleaned else None
 
     inbox = load_program_inbox()
     if listing or not inbox:
         if not inbox:
-            print("programs inbox is empty — nothing pending")
+            print("programs inbox is empty - nothing pending")
             return
         for r in sorted(inbox, key=lambda x: x.get("id", 0)):
             print(f"  id {r.get('id'):>4}  [{r.get('status'):9s}] {r.get('name')}")
@@ -312,8 +338,7 @@ def promote_programs_main(argv):
         selected = [r for r in inbox if r.get("name") == name]
         if not selected:
             names = sorted(r.get("name", "") for r in inbox)
-            print(f"no program entry named '{name}'. Pending: {names}")
-            return
+            _json_error_exit(f"no program entry named '{name}'. Pending: {names}")
     else:
         print("pending in data/inbox/proposed/programs.jsonl:")
         for r in sorted(inbox, key=lambda x: x.get("id", 0)):
@@ -322,7 +347,7 @@ def promote_programs_main(argv):
         return
 
     if not selected:
-        print("nothing matches — 0 record(s) would be promoted. Nothing written.")
+        print("nothing matches - 0 record(s) would be promoted. Nothing written.")
         return
 
     # Pre-flight the supersede target before any write: the target must exist and be
@@ -330,13 +355,10 @@ def promote_programs_main(argv):
     sup_target = sup_err = None
     if supersede is not None:
         if len(selected) != 1:
-            print("REFUSING TO RUN: --supersede applies to exactly one program, but "
-                  f"{len(selected)} would be promoted.")
-            return
+            _json_error_exit(f"--supersede applies to exactly one program, but {len(selected)} would be promoted.")
         sup_target, sup_err = find_program_supersede_target(supersede)
         if sup_err:
-            print(f"REFUSING TO RUN: {sup_err}")
-            return
+            _json_error_exit(sup_err)
 
     nid = next_program_id()
     for r in selected:
@@ -348,7 +370,7 @@ def promote_programs_main(argv):
               f"            status 'approved' -> 'superseded' (record kept, not deleted)")
 
     if not confirm:
-        print(f"\nPREVIEW ONLY — nothing written. {len(selected)} record(s) would be promoted"
+        print(f"\nPREVIEW ONLY - nothing written. {len(selected)} record(s) would be promoted"
               + (", 1 program superseded" if sup_target else "")
               + f", {len(inbox) - len(selected)} would remain in the inbox.")
         print("Re-run with --confirm to apply: add --confirm to this exact command.")
@@ -367,7 +389,7 @@ def promote_programs_main(argv):
         print("\nREFUSING TO WRITE: the validator reports errors, so this promotion would")
         print("publish a program whose references do not resolve:")
         print("\n".join("  " + l for l in out.strip().splitlines()[:40]))
-        return
+        sys.exit(1)
 
     nid = next_program_id()
     for r in selected:
@@ -418,9 +440,8 @@ def load_inbox(sport=None):
     for path in paths:
         if not path.exists():
             continue
-        for line in open(path, encoding="utf-8"):
-            if line.strip():
-                out.append((path, json.loads(line)))
+        for line_no, rec in load_jsonl_safe(path):
+            out.append((path, rec))
     return out
 
 
@@ -432,8 +453,7 @@ def save_inbox(records_by_path):
     for path, records in records_by_path.items():
         if not path.exists() and not records:
             continue
-        body = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records)
-        path.write_bytes(body.encode("utf-8"))
+        save_jsonl_safe(path, records)
 
 
 def promote_one(record, new_id):
@@ -465,13 +485,13 @@ def parse_args(argv):
         elif a == "--supersede":
             i += 1
             if i >= len(argv):
-                raise SystemExit("ERROR: --supersede requires an id, e.g. --supersede 21")
+                _json_error_exit("--supersede requires an id, e.g. --supersede 21")
             try:
                 supersede = int(argv[i])
             except ValueError:
-                raise SystemExit(f"ERROR: --supersede expects a numeric id, got '{argv[i]}'")
+                _json_error_exit(f"--supersede expects a numeric id, got '{argv[i]}'")
         elif a.startswith("--"):
-            raise SystemExit(f"ERROR: unknown flag '{a}'")
+            _json_error_exit(f"unknown flag '{a}'")
         elif a.capitalize() in VALID_SPORTS and sport is None:
             sport = a.capitalize()
         elif name is None:
@@ -492,16 +512,14 @@ def find_supersede_target(target_id, records):
     path = ROOT / f"data/complexes/{sport}.jsonl"
     if not path.exists():
         return None, f"{path.name} does not exist"
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        rec = json.loads(line)
+    for line_no, rec in load_jsonl_safe(path):
         if rec.get("id") == target_id:
             st = rec.get("status")
             if st != "approved":
                 return None, (f"id {target_id} ('{rec.get('name')}') has status "
-                              f"'{st}', not 'approved' — nothing to supersede")
-            return (path, line, rec), None
+                              f"'{st}', not 'approved' - nothing to supersede")
+            raw_line = path.read_text(encoding="utf-8-sig").splitlines()[line_no - 1]
+            return (path, raw_line, rec), None
     return None, f"no record with id {target_id} in {path.name}"
 
 
@@ -512,7 +530,7 @@ def apply_supersede(target):
     if new_line == old_line:  # formatting differed, fall back to a clean dump
         new_line = json.dumps({**rec, "status": "superseded"}, ensure_ascii=False)
     json.loads(new_line)  # must still be valid JSON before we overwrite anything
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8-sig").splitlines()
     out = []
     for line in lines:
         if line.strip() and json.loads(line).get("id") == rec["id"]:
@@ -559,7 +577,7 @@ def rebuild_bundle():
     try:
         proc = subprocess.run([sys.executable, str(script)],
                               capture_output=True, text=True)
-    except Exception as exc:                      # noqa: BLE001 - never mask the promotion
+    except Exception as exc:  # noqa: BLE001 - never mask the promotion
         print(f"\nBUNDLE REBUILD FAILED to launch: {exc}")
         print("  The promotion above SUCCEEDED and is safely written.")
         print("  The published bundle is now STALE - run scripts/build_bundle.py by hand.")
@@ -610,23 +628,21 @@ def promote_conditioning_main(argv):
     confirm = "--confirm" in args
 
     if any(a == "--supersede" for a in args):
-        print("REFUSING TO RUN: --supersede is not supported for conditioning.\n"
+        _json_error_exit("--supersede is not supported for conditioning.\n"
               "  Conditioning records have no supersede lineage, so there is no "
               "predecessor to flip.\n"
               "  Edit the record deliberately instead, or add lineage support first.")
-        return
 
     unknown = [a for a in args
                if a not in ("--list", "--all-approved", "--confirm", "--dry-run", "--preview")]
     name = unknown[0] if unknown else None
     if len(unknown) > 1:
-        print(f"ERROR: expected at most one name, got {unknown}")
-        return
+        _json_error_exit(f"expected at most one name, got {unknown}")
 
     inbox = load_conditioning_inbox()
     if listing or not inbox:
         if not inbox:
-            print("conditioning inbox is empty — nothing pending")
+            print("conditioning inbox is empty - nothing pending")
             return
         for r in sorted(inbox, key=lambda x: x.get("id", 0)):
             print(f"  id {r.get('id'):>4}  [{r.get('status'):9s}] {r.get('name')}")
@@ -638,8 +654,7 @@ def promote_conditioning_main(argv):
         selected = [r for r in inbox if r.get("name") == name]
         if not selected:
             names = sorted(r.get("name", "") for r in inbox)
-            print(f"no conditioning entry named '{name}'. Pending: {names}")
-            return
+            _json_error_exit(f"no conditioning entry named '{name}'. Pending: {names}")
     else:
         print("pending in data/inbox/proposed/conditioning.jsonl:")
         for r in sorted(inbox, key=lambda x: x.get("id", 0)):
@@ -648,7 +663,7 @@ def promote_conditioning_main(argv):
         return
 
     if not selected:
-        print("nothing matches — 0 record(s) would be promoted. Nothing written.")
+        print("nothing matches - 0 record(s) would be promoted. Nothing written.")
         return
 
     # --- preview first, always ---
@@ -661,7 +676,7 @@ def promote_conditioning_main(argv):
         nid += 1
 
     if not confirm:
-        print(f"\nPREVIEW ONLY — nothing written. {len(selected)} record(s) would be promoted, "
+        print(f"\nPREVIEW ONLY - nothing written. {len(selected)} record(s) would be promoted, "
               f"{len(inbox) - len(selected)} would remain in the inbox.")
         print("Re-run with --confirm to apply: add --confirm to this exact command.")
         return
@@ -702,7 +717,7 @@ def main():
     if "--list" in argv:
         rows = load_inbox()
         if not rows:
-            print("inbox is empty — nothing pending")
+            print("inbox is empty - nothing pending")
             return
         for path, r in rows:
             print(f"  {path.name:20s} id {r['id']:>4}  [{r.get('status'):9s}] {r['name']}")
@@ -713,16 +728,15 @@ def main():
     inbox = load_inbox(sport)
     if not inbox:
         scope = f"data/inbox/proposed/{sport.lower()}.jsonl" if sport else "the inbox"
-        print(f"{scope} is empty — nothing to promote")
+        print(f"{scope} is empty - nothing to promote")
         return
 
     to_promote, error = select(inbox, sport, all_approved, name)
     if error:
-        print(error)
-        return
+        _json_error_exit(error)
 
     if not all_approved and not name:
-        # no selector given — listing mode, never writes
+        # no selector given - listing mode, never writes
         print(f"pending in {'data/inbox/proposed/' if not sport else sport.lower() + '.jsonl'}:")
         for path, r in inbox:
             mark = "would promote (--all-approved)" if r.get("status") == "approved" else ""
@@ -734,7 +748,7 @@ def main():
         return
 
     if not to_promote:
-        print("nothing matches — 0 record(s) would be promoted. Nothing written.")
+        print("nothing matches - 0 record(s) would be promoted. Nothing written.")
         return
 
     # --- pre-flight: resolve the supersede target BEFORE any write happens ---
@@ -742,8 +756,7 @@ def main():
     if supersede is not None:
         sup_target, sup_err = find_supersede_target(supersede, [r for _, r in to_promote])
         if sup_err:
-            print(f"REFUSING TO RUN: {sup_err}")
-            return
+            _json_error_exit(sup_err)
 
     # --- preview (always printed, so a --confirm run is auditable) ---
     #
@@ -798,7 +811,7 @@ def main():
 
     if not confirm:
         # SAFETY INVARIANT: no --confirm means no write, regardless of other flags.
-        print(f"\nPREVIEW ONLY — nothing written. {len(to_promote)} record(s) would be promoted"
+        print(f"\nPREVIEW ONLY - nothing written. {len(to_promote)} record(s) would be promoted"
               + (", 1 record superseded" if sup_target else "")
               + f", {len(inbox) - len(to_promote)} would remain in the inbox.")
         print(f"Re-run with --confirm to apply: add --confirm to this exact command.")

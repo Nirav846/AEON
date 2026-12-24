@@ -172,6 +172,12 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore src/Aeon.App/Aeon.App.csproj
 
+      - name: Require signing key for a release from main
+        if: env.CONFIG == 'Release' && github.ref == 'refs/heads/main' && env.KEYSTORE_B64 == ''
+        run: |
+          echo "ERROR: ANDROID_KEYSTORE_BASE64 is not set; refusing to publish an unsigned release."
+          exit 1
+
       - name: Decode keystore
         if: env.CONFIG == 'Release' && env.KEYSTORE_B64 != ''
         run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/keystore.jks"

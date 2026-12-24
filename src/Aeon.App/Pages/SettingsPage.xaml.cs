@@ -12,6 +12,8 @@ public partial class SettingsPage : ContentPage
     private readonly BackupService? _backup;
     private readonly FlagStore? _flags;
     private readonly BundleService? _bundle;
+    private readonly PinStore? _pins;
+    private readonly WorkoutStore? _workoutStore;
 
     public SettingsPage()
     {
@@ -20,10 +22,14 @@ public partial class SettingsPage : ContentPage
         _backup = services?.GetService<BackupService>();
         _flags = services?.GetService<FlagStore>();
         _bundle = services?.GetService<BundleService>();
+        _pins = services?.GetService<PinStore>();
+        _workoutStore = services?.GetService<WorkoutStore>();
         _backup?.EnsureSubscribed();
         SetCurrentChoice();
         RefreshBackup();
         RefreshDataStatus();
+        RefreshYourDataSummary();
+        RefreshVisibilitySummary();
     }
 
     protected override async void OnAppearing()
@@ -31,11 +37,12 @@ public partial class SettingsPage : ContentPage
         base.OnAppearing();
         RefreshBackup();
         RefreshDataStatus();
+        RefreshYourDataSummary();
+        RefreshVisibilitySummary();
         if (_flags is not null)
         {
             await _flags.LoadAsync();
-            var count = _flags.Flags.Count;
-            FlaggedCountLabel.Text = count == 1 ? "1 flagged item saved on this device." : $"{count} flagged items saved on this device.";
+            RefreshFlaggedCount();
         }
     }
 
@@ -70,9 +77,6 @@ public partial class SettingsPage : ContentPage
 
         if (Application.Current is not null)
         {
-            // True black swaps dark semantic resource values before first window.
-            // Switching to/from it at runtime cannot fully recolor already-loaded pages,
-            // so we apply the theme mode now and ask for restart only for that transition.
             if (choice == ThemeChoice.TrueBlack || previous == ThemeChoice.TrueBlack)
             {
                 App.ApplyTrueBlackPalette(choice);
@@ -95,6 +99,11 @@ public partial class SettingsPage : ContentPage
         }
 
         ThemeRestartHint.IsVisible = false;
+    }
+
+    private async void OnOpenSportsAndRoles(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SportsAndRolesPage());
     }
 
     private async void OnOpenFavourites(object? sender, EventArgs e)
@@ -172,6 +181,58 @@ public partial class SettingsPage : ContentPage
 
         var built = _bundle.Data?.GeneratedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "unknown";
         DataVersionLabel.Text = $"Current version: {_bundle.Version} (built {built})";
+    }
+
+    private void RefreshYourDataSummary()
+    {
+        int favouritesCount = 0;
+        int workoutsCount = 0;
+        int flaggedCount = 0;
+
+        if (_pins is not null)
+        {
+            favouritesCount = _pins.Pins.Count;
+        }
+        if (_workoutStore is not null)
+        {
+            workoutsCount = _workoutStore.Workouts.Count;
+        }
+        if (_flags is not null)
+        {
+            flaggedCount = _flags.Flags.Count;
+        }
+
+        YourDataSummaryLabel.Text = $"{favouritesCount} pinned · {flaggedCount} flagged · {workoutsCount} saved workouts";
+    }
+
+    private void RefreshFlaggedCount()
+    {
+        if (_flags is not null)
+        {
+            var count = _flags.Flags.Count;
+            // Flagged items summary is now in YourDataSummaryLabel
+        }
+    }
+
+    private void RefreshVisibilitySummary()
+    {
+        var hiddenSportsCsv = Preferences.Default.Get("visibility.hidden_sports", string.Empty);
+        var hiddenRolesCsv = Preferences.Default.Get("visibility.hidden_roles", string.Empty);
+
+        var hiddenSports = string.IsNullOrWhiteSpace(hiddenSportsCsv) ? 0 : hiddenSportsCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length;
+        var hiddenRoles = string.IsNullOrWhiteSpace(hiddenRolesCsv) ? 0 : hiddenRolesCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length;
+
+        if (hiddenSports == 0 && hiddenRoles == 0)
+        {
+            VisibilitySummaryLabel.Text = "All sports and roles are visible.";
+        }
+        else
+        {
+            var parts = new List<string>();
+            if (hiddenSports > 0) parts.Add($"{hiddenSports} sport{(hiddenSports == 1 ? "" : "s")} hidden");
+            if (hiddenRoles > 0) parts.Add($"{hiddenRoles} role{(hiddenRoles == 1 ? "" : "s")} hidden");
+            VisibilitySummaryLabel.Text = string.Join(" · ", parts);
+        }
     }
 
     private static void RebuildShell()
