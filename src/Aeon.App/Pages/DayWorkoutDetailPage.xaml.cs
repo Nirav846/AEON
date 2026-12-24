@@ -120,7 +120,11 @@ public partial class DayWorkoutDetailPage : ContentPage
 
     private View BuildSportChipRow()
     {
-        var row = new HorizontalStackLayout { Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
+        var row = new FlexLayout
+        {
+            Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap,
+            Margin = new Thickness(0, 8, 0, 0),
+        };
         foreach (var option in VisibleChips())
         {
             var button = new Button
@@ -132,6 +136,7 @@ public partial class DayWorkoutDetailPage : ContentPage
                 HeightRequest = 34,
                 MinimumHeightRequest = 34,
                 BorderWidth = 0,
+                Margin = new Thickness(0, 0, 8, 8),
             };
             ApplyChipTheme(button, string.Equals(option, _selectedSport, StringComparison.Ordinal));
             var key = option;

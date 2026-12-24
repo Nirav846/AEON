@@ -50,11 +50,11 @@
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Your data" Style="{StaticResource CardTitle}" />
                     <Label x:Name="YourDataSummaryLabel" Style="{StaticResource CardSubtitle}" />
-                    <HorizontalStackLayout Spacing="8">
-                        <Button Text="Favourites" Clicked="OnOpenFavourites" HorizontalOptions="Start" />
-                        <Button Text="Flagged items" Clicked="OnOpenFlaggedItems" HorizontalOptions="Start" />
-                        <Button Text="My workouts" Clicked="OnOpenWorkouts" HorizontalOptions="Start" />
-                    </HorizontalStackLayout>
+                    <FlexLayout Wrap="Wrap" AlignItems="Center">
+                        <Button Margin="0,0,8,8" Text="Favourites" Clicked="OnOpenFavourites" />
+                        <Button Margin="0,0,8,8" Text="Flagged items" Clicked="OnOpenFlaggedItems" />
+                        <Button Margin="0,0,8,8" Text="My workouts" Clicked="OnOpenWorkouts" />
+                    </FlexLayout>
                 </VerticalStackLayout>
             </Border>
 
@@ -67,14 +67,14 @@
                     <Label x:Name="BackupStatusLabel" Style="{StaticResource CardSubtitle}" />
                     <Label x:Name="BackupLocationLabel" Style="{StaticResource CardSubtitle}" />
                     <Label x:Name="BackupLastLabel" Style="{StaticResource CardSubtitle}" />
-                    <HorizontalStackLayout Spacing="8">
-                        <Button x:Name="AutoBackupButton" Text="Choose backup file" Clicked="OnChooseBackupFile" />
-                        <Button Text="Back up now" Clicked="OnBackupNow" />
-                    </HorizontalStackLayout>
-                    <HorizontalStackLayout Spacing="8">
-                        <Button Text="Restore from file" Clicked="OnRestoreFromFile" />
-                        <Button x:Name="TurnOffBackupButton" Text="Turn off" Clicked="OnTurnOffBackup" />
-                    </HorizontalStackLayout>
+                    <FlexLayout Wrap="Wrap" AlignItems="Center">
+                        <Button Margin="0,0,8,8" x:Name="AutoBackupButton" Text="Choose backup file" Clicked="OnChooseBackupFile" />
+                        <Button Margin="0,0,8,8" Text="Back up now" Clicked="OnBackupNow" />
+                    </FlexLayout>
+                    <FlexLayout Wrap="Wrap" AlignItems="Center">
+                        <Button Margin="0,0,8,8" Text="Restore from file" Clicked="OnRestoreFromFile" />
+                        <Button Margin="0,0,8,8" x:Name="TurnOffBackupButton" Text="Turn off" Clicked="OnTurnOffBackup" />
+                    </FlexLayout>
                 </VerticalStackLayout>
             </Border>
 
@@ -85,15 +85,13 @@
                     <Label x:Name="DataVersionLabel" Style="{StaticResource CardSubtitle}" />
                     <Label x:Name="DataStatusLabel" Text="Data is stored on this device and can be refreshed when new content is published."
                            Style="{StaticResource CardSubtitle}" />
-                    <HorizontalStackLayout Spacing="8">
-                        <Button x:Name="CheckDataButton"
+                    <FlexLayout Wrap="Wrap" AlignItems="Center">
+                        <Button Margin="0,0,8,8" x:Name="CheckDataButton"
                                 Text="Check for new data"
-                                Clicked="OnCheckForData"
-                                HorizontalOptions="Start" />
-                        <Button Text="Check for updates"
-                                Clicked="OnCheckForUpdates"
-                                HorizontalOptions="Start" />
-                    </HorizontalStackLayout>
+                                Clicked="OnCheckForData" />
+                        <Button Margin="0,0,8,8" Text="Check for updates"
+                                Clicked="OnCheckForUpdates" />
+                    </FlexLayout>
                 </VerticalStackLayout>
             </Border>
         </VerticalStackLayout>
