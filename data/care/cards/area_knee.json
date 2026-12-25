@@ -302,7 +302,35 @@
         "equipment": "gym",
         "tag": "full"
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Hip strength",
+        "test": "Side-lying leg raise: compare effort and reps"
+      },
+      {
+        "area": "Hip control",
+        "test": "Step-down: does the pelvis drop or knee drift in?"
+      },
+      {
+        "area": "Ankle",
+        "test": "Knee-to-wall reach: compare sides"
+      }
+    ],
+    "warm_up": [
+      "Bike, 3 minutes easy",
+      "Glute bridge, 10 reps",
+      "Band lateral walks, 10 steps each way"
+    ],
+    "stage_tests": {
+      "build": "10 step-downs each side with level hips, pain green",
+      "full": "Short easy run or brisk walk with no ache during or next day"
+    }
   },
   {
     "card_id": "care_knee_after_acl",
@@ -433,6 +461,25 @@
         "equipment": "gym",
         "tag": "full"
       }
+    ],
+    "check_nearby": [
+      {
+        "area": "Hip",
+        "test": "Single-leg balance: does the pelvis drop or knee drift in?"
+      },
+      {
+        "area": "Ankle",
+        "test": "Knee-to-wall reach: compare sides"
+      },
+      {
+        "area": "Trunk",
+        "test": "Side plank: compare hold time"
+      }
+    ],
+    "warm_up": [
+      "Bike, 5 minutes easy",
+      "Heel slides, 10 reps",
+      "Glute bridge, 10 reps"
     ]
   },
   {
@@ -556,6 +603,25 @@
         "equipment": "no_equip",
         "tag": "full"
       }
+    ],
+    "check_nearby": [
+      {
+        "area": "Hip",
+        "test": "Single-leg balance: does the knee drift in?"
+      },
+      {
+        "area": "Ankle",
+        "test": "Knee-to-wall reach: compare sides"
+      },
+      {
+        "area": "Trunk",
+        "test": "Side plank: compare hold time"
+      }
+    ],
+    "warm_up": [
+      "Bike, 5 minutes easy, cleared range",
+      "Straight-leg raise, 8 each side",
+      "Band lateral walks, 10 steps each way"
     ]
   }
 ]

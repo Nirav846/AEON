@@ -130,7 +130,35 @@
         "tag": "build",
         "complex_id": 301
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Hip",
+        "test": "Knee-to-chest and gentle rotation: pinch or stiffness?"
+      },
+      {
+        "area": "Trunk",
+        "test": "Side plank: compare hold time"
+      },
+      {
+        "area": "Low back",
+        "test": "Pain or symptoms from the back into the groin: refer"
+      }
+    ],
+    "warm_up": [
+      "Bike, 3 minutes easy",
+      "Side-to-side rock-backs, 8 each side",
+      "Glute bridge with ball squeeze, 10 reps"
+    ],
+    "stage_tests": {
+      "build": "Short-lever Copenhagen 3 x 15s each side, pain green",
+      "full": "Full Copenhagen and side shuffles, no worse next morning"
+    }
   },
   {
     "card_id": "care_hip_outer_ache",
@@ -259,7 +287,35 @@
         "equipment": "gym",
         "tag": "full"
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Low back",
+        "test": "Bend and arch: does it change the hip pain?"
+      },
+      {
+        "area": "Knee",
+        "test": "Step-down: does the knee drift in?"
+      },
+      {
+        "area": "Foot",
+        "test": "Single-leg stance: does the arch collapse?"
+      }
+    ],
+    "warm_up": [
+      "Walk or bike, 3 minutes",
+      "Glute bridge, 10 reps",
+      "Wall-press hip hold, 20s each side"
+    ],
+    "stage_tests": {
+      "build": "30s single-leg stand with level hips, pain green",
+      "full": "10 controlled step-ups each side, no worse next morning"
+    }
   },
   {
     "card_id": "care_hip_front_pinch",
@@ -391,6 +447,34 @@
         "equipment": "no_equip",
         "tag": "full"
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Low back",
+        "test": "Does arching or bending change the pinch?"
+      },
+      {
+        "area": "Ankle",
+        "test": "Knee-to-wall reach: stiff ankles change squat shape"
+      },
+      {
+        "area": "Trunk",
+        "test": "Dead bug: can the low back stay still?"
+      }
+    ],
+    "warm_up": [
+      "Quadruped rock-backs, 8 reps",
+      "Glute bridge, 10 reps",
+      "Dead bug, 6 each side"
+    ],
+    "stage_tests": {
+      "build": "Box squat above the pinch, 3 x 10, pain green",
+      "full": "Squat to your working depth with no pinch or next-day ache"
+    }
   }
 ]

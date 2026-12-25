@@ -394,7 +394,35 @@
         "equipment": "gym",
         "tag": "full"
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Hips",
+        "test": "Push hips back to a wall without rounding"
+      },
+      {
+        "area": "Hamstrings",
+        "test": "Straight-leg raise: pain down the leg means refer"
+      },
+      {
+        "area": "Upper back",
+        "test": "Seated rotation: compare range"
+      }
+    ],
+    "warm_up": [
+      "Walk, 3 minutes",
+      "Cat-cow in a comfortable range, 8 reps",
+      "Bird dog, 6 each side"
+    ],
+    "stage_tests": {
+      "build": "Hinge to knee height with a light weight, pain green",
+      "full": "Lift from the floor with a light bar, no worse next morning"
+    }
   },
   {
     "card_id": "care_low_back_arching",
@@ -636,6 +664,20 @@
         "dose": "3 x 20s each side",
         "equipment": "no_equip",
         "tag": "full"
+      }
+    ],
+    "check_nearby": [
+      {
+        "area": "Upper back",
+        "test": "Seated rotation: compare range, stay pain-free"
+      },
+      {
+        "area": "Hips",
+        "test": "Stiff hip rotation can load the trunk: compare sides"
+      },
+      {
+        "area": "Shoulder",
+        "test": "Reach overhead: note any pull down the side"
       }
     ]
   }

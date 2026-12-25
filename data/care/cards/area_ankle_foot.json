@@ -140,7 +140,35 @@
         "tag": "full",
         "complex_id": 229
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Hip",
+        "test": "Single-leg stance: does the pelvis drop or the knee drift in?"
+      },
+      {
+        "area": "Calf",
+        "test": "Single-leg heel raises: compare reps"
+      },
+      {
+        "area": "Foot",
+        "test": "Short-foot hold: can the arch lift on both sides?"
+      }
+    ],
+    "warm_up": [
+      "Ankle circles, 10 each way",
+      "Ankle rocks, 10 each side",
+      "Single-leg balance, 20s each side"
+    ],
+    "stage_tests": {
+      "build": "30s steady single-leg balance, no swelling next day",
+      "full": "10 single-leg hops each side, stick the last, no swelling next day"
+    }
   },
   {
     "card_id": "care_achilles_calf_ache",
@@ -274,7 +302,35 @@
         "tag": "full",
         "complex_id": 229
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Ankle",
+        "test": "Knee-to-wall reach: compare sides"
+      },
+      {
+        "area": "Foot",
+        "test": "Short-foot hold: compare arch control"
+      },
+      {
+        "area": "Hip",
+        "test": "Single-leg bridge: compare strength and cramping"
+      }
+    ],
+    "warm_up": [
+      "Bike, 3 minutes easy",
+      "Calf raises on two legs, 10 slow reps",
+      "Ankle rocks, 10 each side"
+    ],
+    "stage_tests": {
+      "build": "20 single-leg heel raises each side, no worse next morning",
+      "full": "Hopping on the spot for 20s with no next-morning stiffness increase"
+    }
   },
   {
     "card_id": "care_heel_sole_pain",
@@ -410,7 +466,35 @@
         "tag": "full",
         "complex_id": 229
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Calf",
+        "test": "Knee-to-wall reach and heel raises: compare sides"
+      },
+      {
+        "area": "Big toe",
+        "test": "Pull the big toe back: compare range"
+      },
+      {
+        "area": "Hip",
+        "test": "Single-leg balance: does the knee drift in?"
+      }
+    ],
+    "warm_up": [
+      "Seated sole and toe stretch, 30s",
+      "Ankle rocks, 10 each side",
+      "Calf raises, 10 slow reps"
+    ],
+    "stage_tests": {
+      "build": "Walk 20 minutes with no rise in first-step pain next morning",
+      "full": "3 x 10 single-leg heel raises with first steps still comfortable"
+    }
   },
   {
     "card_id": "care_shin_pain",
@@ -539,6 +623,29 @@
         "tag": "full",
         "complex_id": 229
       }
-    ]
+    ],
+    "check_nearby": [
+      {
+        "area": "Calf",
+        "test": "Single-leg heel raises: compare reps"
+      },
+      {
+        "area": "Ankle",
+        "test": "Knee-to-wall reach: compare sides"
+      },
+      {
+        "area": "Hip",
+        "test": "Single-leg squat: does the knee drift in?"
+      }
+    ],
+    "warm_up": [
+      "Ankle circles, 10 each way",
+      "Wall tibialis raise, 12 reps",
+      "Calf raises, 10 slow reps"
+    ],
+    "stage_tests": {
+      "build": "30 minutes brisk walking, no pain during or next day, no sore spot",
+      "full": "10 pain-free hops each side and no tender spot on the bone"
+    }
   }
 ]

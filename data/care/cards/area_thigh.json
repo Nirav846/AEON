@@ -130,7 +130,35 @@
         "tag": "full",
         "complex_id": 147
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Low back",
+        "test": "Bend and arch: does it change the hamstring feeling?"
+      },
+      {
+        "area": "Glutes",
+        "test": "Single-leg bridge: does the hamstring cramp early?"
+      },
+      {
+        "area": "Hip flexors",
+        "test": "Half-kneeling stretch: compare sides"
+      }
+    ],
+    "warm_up": [
+      "Bike, 3 minutes easy",
+      "Leg swings, 10 each leg",
+      "Glute bridge walk-outs, 6 reps"
+    ],
+    "stage_tests": {
+      "build": "Single-leg bridge 3 x 10 each side, pain green",
+      "full": "Nordic lowering and fast strides, no tightness next morning"
+    }
   },
   {
     "card_id": "care_thigh_quad",
@@ -253,6 +281,34 @@
         "equipment": "gym",
         "tag": "full"
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Hip flexors",
+        "test": "Half-kneeling stretch: compare sides"
+      },
+      {
+        "area": "Knee",
+        "test": "Sit-to-stand: note any knee pain or shift"
+      },
+      {
+        "area": "Low back",
+        "test": "Front-thigh pain with back symptoms: refer"
+      }
+    ],
+    "warm_up": [
+      "Bike, 3 minutes easy",
+      "Leg swings, 10 each leg",
+      "Bodyweight squat, 10 reps"
+    ],
+    "stage_tests": {
+      "build": "Spanish squat hold 4 x 30s, pain green",
+      "full": "Easy sprint strides and jumps, no worse next morning"
+    }
   }
 ]

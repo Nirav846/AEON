@@ -374,7 +374,35 @@
         "equipment": "no_equip",
         "tag": "full"
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Upper back",
+        "test": "Arms overhead at a wall: do the ribs flare?"
+      },
+      {
+        "area": "Shoulder blade",
+        "test": "Scapular push-up: compare both sides"
+      },
+      {
+        "area": "Neck",
+        "test": "Symptoms into the arm mean refer"
+      }
+    ],
+    "warm_up": [
+      "Open book, 6 each side",
+      "Band external rotation, 15 each arm",
+      "Scapular push-up, 10 reps"
+    ],
+    "stage_tests": {
+      "build": "3 x 10 incline push-ups, pain green",
+      "full": "Neutral-grip dumbbell press 3 x 8, no worse next morning"
+    }
   },
   {
     "card_id": "care_shoulder_layoff",
@@ -518,6 +546,34 @@
         "tag": "full",
         "complex_id": 357
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Upper back",
+        "test": "Seated rotation: compare range"
+      },
+      {
+        "area": "Shoulder blade",
+        "test": "Wall slide: compare movement"
+      },
+      {
+        "area": "Neck",
+        "test": "Symptoms into the arm mean refer"
+      }
+    ],
+    "warm_up": [
+      "Arm circles, 10 each way",
+      "Band external rotation, 15 each arm",
+      "Wall slide, 10 reps"
+    ],
+    "stage_tests": {
+      "build": "Full reach overhead and 3 x 12 light raises, pain green",
+      "full": "Press and pull 3 x 8 at moderate load, no worse next morning"
+    }
   }
 ]
