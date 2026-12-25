@@ -271,5 +271,259 @@
         "tag": "full"
       }
     ]
+  },
+  {
+    "card_id": "care_knee_after_acl",
+    "area_id": "area_knee",
+    "display_order": 3,
+    "title": "Knee After ACL Injury (Cleared to Train)",
+    "summary": "For an ACL injury or reconstruction already cleared for gym training. Rebuild thigh, hamstring and hip strength and control. Not a rehab plan.",
+    "keywords": [
+      "ACL",
+      "anterior cruciate",
+      "reconstruction",
+      "ligament",
+      "return to training",
+      "unstable knee"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Knee gives way or feels unstable",
+        "Swelling returns after training",
+        "Locking or catching",
+        "Cannot fully straighten it, or has lost bend",
+        "New pop or twist with pain",
+        "Calf pain, swelling or heat"
+      ],
+      "note": "Only for people already cleared by a surgeon or physio. Follow their limits first."
+    },
+    "checks": [
+      "Confirm what the surgeon or physio has cleared",
+      "Compare thigh and knee swelling side to side",
+      "Single-leg squat to a box: compare control"
+    ],
+    "swaps": [
+      {
+        "when": "Jumping or cutting not yet cleared",
+        "swap_to": "Sled push, bike and controlled step work"
+      },
+      {
+        "when": "Running flares swelling",
+        "swap_to": "Bike, rower or incline walk"
+      },
+      {
+        "when": "Deep squats uncomfortable",
+        "swap_to": "Box squat in a comfortable range"
+      },
+      {
+        "when": "Leg extension not cleared",
+        "swap_to": "Leg press and step-ups"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Heel slides",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Standing calf stretch",
+        "dose": "2 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Single-leg balance",
+        "dose": "3 x 30s each side",
+        "cue": "Soft knee, knee over foot",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Single-leg balance reach",
+        "dose": "3 x 6 each side",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Slow step-down",
+        "dose": "3 x 8 each side",
+        "cue": "No inward knee collapse",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Glute bridge",
+        "dose": "3 x 12",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Leg press",
+        "dose": "3 x 10",
+        "cue": "Cleared range only",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Split squat",
+        "dose": "3 x 8 each side",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Seated or lying leg curl",
+        "dose": "3 x 10",
+        "cue": "Hamstring graft: wait for clearance",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Dumbbell Romanian deadlift",
+        "dose": "3 x 8",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Rear-foot elevated split squat",
+        "dose": "3 x 6 each side",
+        "equipment": "gym",
+        "tag": "full"
+      }
+    ]
+  },
+  {
+    "card_id": "care_knee_after_pcl",
+    "area_id": "area_knee",
+    "display_order": 4,
+    "title": "Knee After PCL Injury (Cleared to Train)",
+    "summary": "For a PCL injury already cleared for gym training. Lead with the front thigh; keep hamstring curls and deep bending out until cleared. Not a rehab plan.",
+    "keywords": [
+      "PCL",
+      "posterior cruciate",
+      "ligament",
+      "back of knee",
+      "return to training",
+      "dashboard injury"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Knee gives way, especially downhill or on stairs",
+        "Swelling returns after training",
+        "New pain at the back of the knee",
+        "Locking or catching",
+        "Cannot take weight",
+        "Calf pain, swelling or heat"
+      ],
+      "note": "Only for people already cleared by a surgeon or physio. Follow their limits first."
+    },
+    "checks": [
+      "Confirm the cleared bend range and whether curls are allowed",
+      "Compare swelling side to side",
+      "Step down from a low step: note control and pain"
+    ],
+    "swaps": [
+      {
+        "when": "Hamstring curls not yet cleared",
+        "swap_to": "Leg press in the cleared range"
+      },
+      {
+        "when": "Deep squats or lunges",
+        "swap_to": "Box squat to a high box"
+      },
+      {
+        "when": "Downhill or fast deceleration",
+        "swap_to": "Flat incline walk, uphill or bike"
+      },
+      {
+        "when": "Kneeling on the knee hurts",
+        "swap_to": "Standing or half-kneeling on the other knee"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Heel slides, cleared range",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Front-thigh stretch, gentle range",
+        "dose": "2 x 30s each side",
+        "cue": "Stop before the cleared limit",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Single-leg balance",
+        "dose": "3 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "cue": "Band above the knees",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Low step-down",
+        "dose": "3 x 8 each side",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Straight-leg raise",
+        "dose": "3 x 10 each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Short-range leg press",
+        "dose": "3 x 10",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Sit-to-stand from a high seat",
+        "dose": "3 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Leg extension, cleared range",
+        "dose": "3 x 10-12",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Low step-up with dumbbells",
+        "dose": "3 x 8 each side",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Split squat, short range",
+        "dose": "3 x 8 each side",
+        "equipment": "no_equip",
+        "tag": "full"
+      }
+    ]
   }
 ]
