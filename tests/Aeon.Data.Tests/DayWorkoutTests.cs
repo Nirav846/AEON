@@ -6,14 +6,14 @@ namespace Aeon.Data.Tests;
 public class DayWorkoutTests
 {
     [Fact]
-    public void Bundle_Contains81ApprovedDayWorkouts()
+    public void Bundle_Contains84ApprovedDayWorkouts()
     {
         var json = File.ReadAllText(Path.Combine(RepoRoot(), "build", "app-bundle.json"));
         var bundle = System.Text.Json.JsonSerializer.Deserialize<Bundle>(json, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
-        Assert.Equal(81, bundle.DayWorkouts.Count);
+        Assert.Equal(84, bundle.DayWorkouts.Count);
         Assert.All(bundle.DayWorkouts, d => Assert.Equal("approved", d.Status));
-        Assert.Equal(81, bundle.DayWorkouts.Select(d => d.Id).Distinct().Count());
-        Assert.Equal(81, bundle.DayWorkouts.Select(d => d.Name.Trim().ToLowerInvariant()).Distinct().Count());
+        Assert.Equal(84, bundle.DayWorkouts.Select(d => d.Id).Distinct().Count());
+        Assert.Equal(84, bundle.DayWorkouts.Select(d => d.Name.Trim().ToLowerInvariant()).Distinct().Count());
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class DayWorkoutTests
         // An installed older app has models without sports/sport_notes. System.Text.Json
         // skips unmapped members by default, so the new bundle still deserializes for it.
         var legacy = System.Text.Json.JsonSerializer.Deserialize<LegacyBundle>(json, opts)!;
-        Assert.Equal(81, legacy.DayWorkouts.Count);
+        Assert.Equal(84, legacy.DayWorkouts.Count);
         Assert.Equal("Court", legacy.DayWorkouts.Single(w => w.Id == 73).MuscleGroup);
 
         // Likewise, an unknown future field does not break today's model.

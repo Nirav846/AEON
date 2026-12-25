@@ -131,5 +131,128 @@
         "complex_id": 147
       }
     ]
+  },
+  {
+    "card_id": "care_thigh_quad",
+    "area_id": "area_thigh",
+    "display_order": 2,
+    "title": "Front Thigh (Quad Strain, After Clearance)",
+    "summary": "A front-thigh strain that is cleared for loading. Rebuild strength through range before sprinting or kicking.",
+    "keywords": [
+      "quad",
+      "front thigh",
+      "strain",
+      "sprint",
+      "kicking",
+      "rectus femoris"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Felt a pop, or see a gap or lump",
+        "Cannot walk without a limp",
+        "Large bruise or fast swelling",
+        "Cannot bend the knee much after a knock",
+        "Thigh is hard, tight and very painful",
+        "Young athlete with front-of-hip pain on kicking"
+      ],
+      "note": "Train to mild discomfort that settles by the next day. If it sharpens or lingers, back off and get it assessed."
+    },
+    "checks": [
+      "Gentle heel-to-buttock: compare range",
+      "Sit-to-stand: compare sides",
+      "Easy march then jog: note pain"
+    ],
+    "swaps": [
+      {
+        "when": "Sprinting",
+        "swap_to": "Bike, then tempo runs when cleared"
+      },
+      {
+        "when": "Jumping",
+        "swap_to": "Sled push at easy load"
+      },
+      {
+        "when": "Deep squats",
+        "swap_to": "Box squat above pain"
+      },
+      {
+        "when": "Kicking",
+        "swap_to": "Rest from it until strength matches"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Leg swings, front to back",
+        "dose": "2 x 10 each leg",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Gentle front-thigh stretch",
+        "dose": "2 x 20s each side",
+        "cue": "No pain",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Single-leg balance",
+        "dose": "3 x 30s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Slow step-down",
+        "dose": "3 x 8 each side",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Band lateral walks",
+        "dose": "3 x 12 steps each way",
+        "equipment": "gym",
+        "tag": "early"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Straight-leg raise",
+        "dose": "3 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Spanish squat or wall sit",
+        "dose": "4 x 20-30s",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Leg press",
+        "dose": "3 x 10",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Leg extension",
+        "dose": "3 x 10",
+        "cue": "Comfortable range",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Reverse Nordic, short range",
+        "dose": "3 x 5",
+        "equipment": "no_equip",
+        "tag": "full"
+      },
+      {
+        "name": "Rear-foot elevated split squat",
+        "dose": "3 x 6 each side",
+        "equipment": "gym",
+        "tag": "full"
+      }
+    ]
   }
 ]

@@ -430,5 +430,115 @@
         "complex_id": 346
       }
     ]
+  },
+  {
+    "card_id": "care_finger_thumb_jam",
+    "area_id": "area_elbow_wrist",
+    "display_order": 4,
+    "title": "Jammed Finger or Thumb (Catching, Keeping)",
+    "summary": "A finger or thumb jammed by a ball. Rule out a break or tendon injury first, then restore movement and grip.",
+    "keywords": [
+      "finger",
+      "thumb",
+      "jammed",
+      "catching",
+      "wicketkeeper",
+      "slips",
+      "ball impact"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Finger looks bent, crooked or out of place",
+        "Cannot straighten the fingertip",
+        "Cannot bend or grip with it",
+        "Large swelling or deep bruising",
+        "Numb or pale finger",
+        "Thumb base is loose or very painful"
+      ],
+      "note": "Get an X-ray or assessment when in doubt. Do not tape over an unchecked injury and keep playing."
+    },
+    "checks": [
+      "Make a full fist and open fully: compare hands",
+      "Straighten and bend each joint on its own",
+      "Note swelling and where it is sore"
+    ],
+    "swaps": [
+      {
+        "when": "Catching or keeping hurts",
+        "swap_to": "Fitness and throwing with the other drills until cleared"
+      },
+      {
+        "when": "Heavy grip pulls",
+        "swap_to": "Lifting straps or machine rows"
+      },
+      {
+        "when": "Barbell pressing",
+        "swap_to": "Neutral-grip dumbbells"
+      },
+      {
+        "when": "Push-ups on the fingers or palm",
+        "swap_to": "Cable or machine press"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Finger bend and straighten",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Thumb to each fingertip",
+        "dose": "2 x 5",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Gentle fist hold",
+        "dose": "3 x 10s",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Soft ball squeeze",
+        "dose": "2 x 10",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Finger spread and hold",
+        "dose": "3 x 10s",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Towel squeeze",
+        "dose": "3 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Band finger opening",
+        "dose": "3 x 12",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Plate pinch hold",
+        "dose": "3 x 15s",
+        "equipment": "gym",
+        "tag": "full"
+      },
+      {
+        "name": "Farmer carry",
+        "dose": "3 x 20m",
+        "equipment": "gym",
+        "tag": "full"
+      }
+    ]
   }
 ]
