@@ -166,6 +166,34 @@
         "equipment": "gym",
         "tag": "full"
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Upper back",
+        "test": "Seated rotation: compare range"
+      },
+      {
+        "area": "Shoulder blade",
+        "test": "Wall slide: compare how each side moves"
+      },
+      {
+        "area": "Arm",
+        "test": "Pain, tingling or weakness down the arm: refer"
+      }
+    ],
+    "warm_up": [
+      "Shoulder circles, 10 each way",
+      "Open book, 6 each side",
+      "Gentle chin tucks, 8 reps"
+    ],
+    "stage_tests": {
+      "build": "Turn the head comfortably both ways and row light, pain green",
+      "full": "Carry and press at normal loads with no next-day headache or ache"
+    }
   }
 ]

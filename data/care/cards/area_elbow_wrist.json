@@ -129,7 +129,35 @@
         "tag": "full",
         "complex_id": 235
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Shoulder",
+        "test": "Side-lying external rotation: compare strength"
+      },
+      {
+        "area": "Wrist",
+        "test": "Bend and straighten: compare range and pain"
+      },
+      {
+        "area": "Neck",
+        "test": "Turn and look up: symptoms into the arm mean refer"
+      }
+    ],
+    "warm_up": [
+      "Wrist circles, 10 each way",
+      "Band external rotation, 15 each arm",
+      "Light grip squeezes, 10 reps"
+    ],
+    "stage_tests": {
+      "build": "Lift a full water bottle palm down, arm straight, pain green",
+      "full": "3 x 10 heavy farmer carry and rows, no worse next morning"
+    }
   },
   {
     "card_id": "care_elbow_inner_ache",
@@ -291,7 +319,35 @@
         "tag": "full",
         "complex_id": 245
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Shoulder",
+        "test": "Compare internal and external rotation range"
+      },
+      {
+        "area": "Wrist",
+        "test": "Wrist curl with light weight: compare pain"
+      },
+      {
+        "area": "Neck",
+        "test": "Tingling in ring or little finger: get it assessed"
+      }
+    ],
+    "warm_up": [
+      "Wrist circles, 10 each way",
+      "Forearm turns, 10 each way",
+      "Band external rotation, 15 each arm"
+    ],
+    "stage_tests": {
+      "build": "3 x 12 light wrist curls, pain green",
+      "full": "Chin-up or pulldown 3 x 8 with no next-morning increase"
+    }
   },
   {
     "card_id": "care_wrist_pushup_pain",
@@ -429,7 +485,35 @@
         "tag": "build",
         "complex_id": 346
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Elbow",
+        "test": "Grip squeeze with arm straight: note elbow pain"
+      },
+      {
+        "area": "Shoulder",
+        "test": "Wall push-up: do the shoulder blades move well?"
+      },
+      {
+        "area": "Upper back",
+        "test": "Seated rotation: compare range"
+      }
+    ],
+    "warm_up": [
+      "Wrist circles, 10 each way",
+      "Finger spreads, 10 reps",
+      "Scapular push-up on a wall, 10 reps"
+    ],
+    "stage_tests": {
+      "build": "10 incline push-ups on handles, pain green",
+      "full": "3 x 8 floor push-ups on flat hands, no worse next morning"
+    }
   },
   {
     "card_id": "care_finger_thumb_jam",
@@ -539,6 +623,29 @@
         "equipment": "gym",
         "tag": "full"
       }
-    ]
+    ],
+    "check_nearby": [
+      {
+        "area": "Wrist",
+        "test": "Bend and straighten: pain at the thumb base means assess"
+      },
+      {
+        "area": "Other fingers",
+        "test": "Make a full fist and open: compare both hands"
+      },
+      {
+        "area": "Grip",
+        "test": "Squeeze a towel: compare sides"
+      }
+    ],
+    "warm_up": [
+      "Finger bends, 10 reps",
+      "Thumb to each fingertip, 5 rounds",
+      "Wrist circles, 10 each way"
+    ],
+    "stage_tests": {
+      "build": "Cleared after assessment, full fist and full straightening",
+      "full": "Grip matches the other hand and soft catches are comfortable"
+    }
   }
 ]
