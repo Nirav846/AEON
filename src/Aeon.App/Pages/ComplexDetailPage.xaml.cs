@@ -25,6 +25,7 @@ public partial class ComplexDetailPage : ContentPage
         _complex = complex;
         Title = complex.Name;
         Build();
+        GlossarySection.Show(Body);
     }
 
     protected override async void OnAppearing()

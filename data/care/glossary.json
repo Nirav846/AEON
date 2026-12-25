@@ -1,0 +1,217 @@
+[
+  {
+    "name": "Lunge and Push Back",
+    "aliases": [],
+    "cue": "Step into a lunge, land heel first, push back to the start in one move."
+  },
+  {
+    "name": "Lateral Bound to Stick",
+    "aliases": [
+      "Lateral Bound"
+    ],
+    "cue": "Jump sideways off one leg, land on the other, hold still."
+  },
+  {
+    "name": "Split-Step",
+    "aliases": [
+      "Split-Step to Partner Call"
+    ],
+    "cue": "Small hop, land on both feet, then move where the ball or your partner sends you."
+  },
+  {
+    "name": "Crossover Step into Sprint",
+    "aliases": [
+      "Crossover Step"
+    ],
+    "cue": "Turn the hips, cross the far leg over, then run."
+  },
+  {
+    "name": "Band-Resisted Shuffle",
+    "aliases": [],
+    "cue": "Shuffle low against a band; the feet never cross."
+  },
+  {
+    "name": "Copenhagen Adduction",
+    "aliases": [
+      "Copenhagen Plank",
+      "Copenhagen"
+    ],
+    "cue": "Side plank with the top leg on a bench; lift the hips using that leg."
+  },
+  {
+    "name": "Short-Lever Copenhagen",
+    "aliases": [
+      "Short-Lever Copenhagen Plank"
+    ],
+    "cue": "Copenhagen with the knee on the bench instead of the foot."
+  },
+  {
+    "name": "Spanish Squat Hold",
+    "aliases": [
+      "Spanish Squat"
+    ],
+    "cue": "Strap behind the knees, sit back with shins upright, hold."
+  },
+  {
+    "name": "Nordic Hamstring Curl",
+    "aliases": [
+      "Nordic Lowering",
+      "Nordic"
+    ],
+    "cue": "Kneel with ankles held, lower your body slowly, catch with your hands."
+  },
+  {
+    "name": "Pallof Press",
+    "aliases": [
+      "Pallof"
+    ],
+    "cue": "Stand side-on to a cable or band, press the hands straight out and resist turning."
+  },
+  {
+    "name": "Suitcase Carry",
+    "aliases": [],
+    "cue": "Walk with a weight in one hand without leaning."
+  },
+  {
+    "name": "Bottoms-Up Carry",
+    "aliases": [
+      "Bottoms-Up Kettlebell Carry"
+    ],
+    "cue": "Hold the kettlebell upside down by the handle and walk."
+  },
+  {
+    "name": "Open Book",
+    "aliases": [],
+    "cue": "Lie on your side, knees bent, rotate the top arm open."
+  },
+  {
+    "name": "Prone Y Raise",
+    "aliases": [
+      "Y-Raise"
+    ],
+    "cue": "Face down, raise straight arms into a Y with thumbs up."
+  },
+  {
+    "name": "Tibialis Raise",
+    "aliases": [],
+    "cue": "Back to a wall, heels forward, lift your toes."
+  },
+  {
+    "name": "Glute Pull-Through",
+    "aliases": [
+      "Pull-Through"
+    ],
+    "cue": "Cable between the legs, hinge back, then drive the hips forward."
+  },
+  {
+    "name": "Scapular Push-Up",
+    "aliases": [],
+    "cue": "Arms straight; move only the shoulder blades."
+  },
+  {
+    "name": "Single-Leg Balance Reach",
+    "aliases": [],
+    "cue": "Stand on one leg and reach the other to different points."
+  },
+  {
+    "name": "Contrast Set",
+    "aliases": [
+      "Contrast"
+    ],
+    "cue": "A heavy lift followed by a fast, similar jump or throw."
+  },
+  {
+    "name": "Cluster Set",
+    "aliases": [
+      "Cluster"
+    ],
+    "cue": "A few reps, rest 15-30 seconds, repeat until the set is done."
+  },
+  {
+    "name": "Rest-Pause",
+    "aliases": [],
+    "cue": "Go near failure, take a few breaths, then do more reps with the same weight."
+  },
+  {
+    "name": "Myo-Reps",
+    "aliases": [
+      "Myo-Rep"
+    ],
+    "cue": "One longer first set, then several tiny sets with very short rests."
+  },
+  {
+    "name": "Drop Set",
+    "aliases": [],
+    "cue": "Go near failure, lower the weight and carry straight on."
+  },
+  {
+    "name": "Lengthened Partials",
+    "aliases": [
+      "Stretched-Range Partials",
+      "Bottom-Range Partials",
+      "Bottom-Half Partials"
+    ],
+    "cue": "Partial reps in the part where the muscle is most stretched."
+  },
+  {
+    "name": "1.5 Reps",
+    "aliases": [
+      "1.5-Rep"
+    ],
+    "cue": "One full rep plus a half rep counts as one."
+  },
+  {
+    "name": "Two-Up, One-Down",
+    "aliases": [],
+    "cue": "Lift with both limbs, lower with one."
+  },
+  {
+    "name": "JM Press",
+    "aliases": [],
+    "cue": "Between a close-grip press and a skull crusher: lower toward the upper chest, elbows forward."
+  },
+  {
+    "name": "Meadows Row",
+    "aliases": [],
+    "cue": "Stand side-on to a landmine and row the end of the bar with one arm."
+  },
+  {
+    "name": "Seal Row",
+    "aliases": [],
+    "cue": "Lie face down on a raised bench and row, body still."
+  },
+  {
+    "name": "Drag Curl",
+    "aliases": [],
+    "cue": "Slide the bar up your body with the elbows moving back."
+  },
+  {
+    "name": "Bayesian Curl",
+    "aliases": [
+      "Bayesian Cable Curl"
+    ],
+    "cue": "Face away from a low cable, arm slightly behind you, then curl."
+  },
+  {
+    "name": "Sissy Squat",
+    "aliases": [],
+    "cue": "Heels raised, knees travel forward, hips stay open as you lean back."
+  },
+  {
+    "name": "Body Saw",
+    "aliases": [],
+    "cue": "Forearm plank with feet on sliders; rock slowly back and forward."
+  },
+  {
+    "name": "Frog Pump",
+    "aliases": [],
+    "cue": "On your back, soles together and knees out, lift the hips."
+  },
+  {
+    "name": "Cossack Squat",
+    "aliases": [
+      "Cossack"
+    ],
+    "cue": "Wide stance, sit into one side with the other leg straight."
+  }
+]

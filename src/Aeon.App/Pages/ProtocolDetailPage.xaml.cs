@@ -25,6 +25,7 @@ public partial class ProtocolDetailPage : ContentPage
         _protocol = protocol;
         Title = protocol.Name;
         Build();
+        GlossarySection.Show(Body);
     }
 
     protected override async void OnAppearing()

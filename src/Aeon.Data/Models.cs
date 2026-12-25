@@ -234,6 +234,15 @@ public sealed record CareBundle
 {
     [JsonPropertyName("body_areas")] public List<CareBodyArea> BodyAreas { get; init; } = new();
     [JsonPropertyName("cards")] public List<CareCard> Cards { get; init; } = new();
+    [JsonPropertyName("glossary")] public List<GlossaryEntry> Glossary { get; init; } = new();
+}
+
+/// <summary>A short how-to for an exercise or training term.</summary>
+public sealed record GlossaryEntry
+{
+    [JsonPropertyName("name")] public string Name { get; init; } = "";
+    [JsonPropertyName("aliases")] public List<string> Aliases { get; init; } = new();
+    [JsonPropertyName("cue")] public string Cue { get; init; } = "";
 }
 
 /// <summary>The data arrays plus the build metadata, as written to

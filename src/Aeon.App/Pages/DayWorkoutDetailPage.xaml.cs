@@ -35,6 +35,7 @@ public partial class DayWorkoutDetailPage : ContentPage
         }
         Title = workout.Name;
         Build();
+        GlossarySection.Show(Body);
     }
 
     protected override async void OnAppearing()
@@ -152,6 +153,7 @@ public partial class DayWorkoutDetailPage : ContentPage
         _selectedSport = key;
         Preferences.Default.Set(SportPrefKey, key);
         Build();
+        GlossarySection.Show(Body);
     }
 
     private static void ApplyChipTheme(Button button, bool selected)

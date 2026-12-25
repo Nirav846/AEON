@@ -23,6 +23,7 @@ public partial class ProgramDayPage : ContentPage
         var session = GetSession();
         Title = session?.Name ?? "Day";
         Build();
+        GlossarySection.Show(Body);
     }
 
     private ProgramSession? GetSession()
