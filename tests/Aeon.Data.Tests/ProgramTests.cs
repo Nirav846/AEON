@@ -228,9 +228,9 @@ public class ProgramTests
         var bundle = LoadBundle();
         var programs = bundle.Programs.OrderBy(p => p.Id).ToList();
 
-        Assert.Equal(33, programs.Count);
+        Assert.Equal(34, programs.Count);
         Assert.All(programs, p => Assert.True(p.Id > 1, $"program id {p.Id} should be > 1 (starter retired)"));
-        Assert.Equal(3, programs.Count(p => p.Sport == "Bodybuilding"));
+        Assert.Equal(4, programs.Count(p => p.Sport == "Bodybuilding"));
         Assert.Equal(6, programs.Count(p => p.Sport == "Pickleball"));
         Assert.Equal(7, programs.Count(p => p.Sport == "Tennis"));
         Assert.Equal(14, programs.Count(p => p.Sport == "Cricket"));
