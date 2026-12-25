@@ -367,5 +367,248 @@
         "tag": "full"
       }
     ]
+  },
+  {
+    "card_id": "care_low_back_arching",
+    "area_id": "area_low_back",
+    "display_order": 3,
+    "title": "Low Back Pain When Arching (Bowling, Serving)",
+    "summary": "One-sided or central low-back pain on arching, bowling or serving can be a bone stress injury. Get it assessed before bowling again.",
+    "keywords": [
+      "arching",
+      "extension",
+      "fast bowling",
+      "pacer",
+      "serve",
+      "stress fracture",
+      "one sided back pain"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Any young or fast bowler with pain on arching",
+        "One sore spot beside the spine",
+        "Pain while bowling that builds each spell",
+        "Night pain or pain at rest",
+        "Pain, numbness or weakness down a leg",
+        "Loss of bladder or bowel control: emergency"
+      ],
+      "note": "Stop bowling and serving until assessed. The exercises below are only for after a clinician clears you."
+    },
+    "checks": [
+      "Ask when it hurts: run-up, delivery stride or follow-through",
+      "Note recent jump in overs, spells or serving",
+      "Do not provoke it with repeated back bends"
+    ],
+    "swaps": [
+      {
+        "when": "Bowling or serving",
+        "swap_to": "Stop until assessed; bike if pain-free"
+      },
+      {
+        "when": "Overhead pressing arches the back",
+        "swap_to": "Half-kneeling landmine press"
+      },
+      {
+        "when": "Back extensions",
+        "swap_to": "Dead bug or Pallof press"
+      },
+      {
+        "when": "Back squat or heavy overhead",
+        "swap_to": "Goblet box squat, pain-free"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Half-kneeling hip flexor stretch",
+        "dose": "2 x 30s each side",
+        "cue": "Tuck the pelvis, do not arch",
+        "equipment": "no_equip",
+        "tag": "static"
+      },
+      {
+        "name": "Thoracic open book",
+        "dose": "2 x 6 each side",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Dead bug",
+        "dose": "3 x 6 each side",
+        "cue": "Low back stays still",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Side plank from knees",
+        "dose": "3 x 15-20s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Tall-kneeling Pallof press",
+        "dose": "3 x 8 each side",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Bird dog",
+        "dose": "3 x 6 each side",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Glute bridge",
+        "dose": "3 x 10",
+        "cue": "No arching at the top",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Goblet box squat",
+        "dose": "3 x 8",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Dumbbell Romanian deadlift",
+        "dose": "3 x 8",
+        "cue": "Cleared range only",
+        "equipment": "gym",
+        "tag": "full"
+      },
+      {
+        "name": "Split squat",
+        "dose": "3 x 8 each side",
+        "equipment": "no_equip",
+        "tag": "build"
+      }
+    ]
+  },
+  {
+    "card_id": "care_side_strain",
+    "area_id": "area_low_back",
+    "display_order": 4,
+    "title": "Side or Rib Pain (Bowling, Serving, Throwing)",
+    "summary": "Pain down one side of the ribs or trunk after bowling, serving or throwing. A sudden sharp pain may be a side strain: stop and get it checked.",
+    "keywords": [
+      "side strain",
+      "rib",
+      "oblique",
+      "bowling",
+      "serving",
+      "throwing",
+      "trunk"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Sudden sharp or tearing pain mid-action",
+        "Sore spot on a rib",
+        "Pain on coughing, sneezing or deep breathing",
+        "Short of breath or chest pain: urgent",
+        "Bruising or swelling",
+        "Cannot side-bend or rotate"
+      ],
+      "note": "Do not bowl or serve through it. Rebuild only once cleared and pain-free in daily life."
+    },
+    "checks": [
+      "Deep breath and gentle cough: note pain",
+      "Gentle side bend each way: compare",
+      "Note recent rise in bowling or serving load"
+    ],
+    "swaps": [
+      {
+        "when": "Bowling, serving or throwing",
+        "swap_to": "Stop; bike if pain-free"
+      },
+      {
+        "when": "Rotational throws or slams",
+        "swap_to": "Pain-free Pallof hold"
+      },
+      {
+        "when": "Overhead work pulls the side",
+        "swap_to": "Neutral-grip press below shoulder height"
+      },
+      {
+        "when": "Hanging exercises",
+        "swap_to": "Supported row"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Breathing to the sore side",
+        "dose": "2 x 5 slow breaths",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Gentle open book",
+        "dose": "2 x 6 each side",
+        "cue": "Stay in a pain-free range",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Side plank from knees",
+        "dose": "3 x 15s each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Dead bug",
+        "dose": "3 x 6 each side",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Pallof press",
+        "dose": "3 x 8 each side",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Suitcase carry",
+        "dose": "3 x 20m each side",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Light cable chop",
+        "dose": "3 x 8 each side",
+        "equipment": "gym",
+        "tag": "full"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Glute bridge",
+        "dose": "3 x 12",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Leg press",
+        "dose": "3 x 10",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Chest-supported row",
+        "dose": "3 x 10",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Side plank, straight legs",
+        "dose": "3 x 20s each side",
+        "equipment": "no_equip",
+        "tag": "full"
+      }
+    ]
   }
 ]
