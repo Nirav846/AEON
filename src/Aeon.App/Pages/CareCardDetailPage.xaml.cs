@@ -51,6 +51,7 @@ public partial class CareCardDetailPage : ContentPage
         _card = card;
         Title = card.Title;
         Build();
+        GlossarySection.Show(Body);
     }
 
     protected override async void OnAppearing()

@@ -126,7 +126,14 @@ def load_care():
         area_cards = json.loads(path.read_text(encoding="utf-8"))
         area_cards.sort(key=lambda c: c.get("display_order", 0))
         cards.extend(area_cards)
-    return {"body_areas": areas, "cards": cards}
+    care = {"body_areas": areas, "cards": cards}
+    # Exercise how-to cues travel inside "care": older apps already hash that whole
+    # object and ignore fields they do not know, so they keep accepting updates.
+    # A new top-level key would make them reject the bundle.
+    glossary_path = ROOT / "data/care/glossary.json"
+    if glossary_path.exists():
+        care["glossary"] = json.loads(glossary_path.read_text(encoding="utf-8"))
+    return care
 
 
 def is_active(rec):

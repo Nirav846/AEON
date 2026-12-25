@@ -1074,6 +1074,39 @@ def check_care_card(path, line_no, card, card_schema, area_ids, approved_complex
                               f"{label} name differs from complex '{current.get('name')}'")
 
 
+def check_glossary(path):
+    """Exercise how-to cues: a name, a short cue, and no term claimed twice."""
+    if not path.exists():
+        return
+    try:
+        entries = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        yield_error(str(path), 1, f"could not read glossary ({exc})")
+        return
+    if not isinstance(entries, list):
+        yield_error(str(path), 1, "glossary must be an array")
+        return
+    seen = {}
+    for pos, entry in enumerate(entries, 1):
+        if not isinstance(entry, dict) or set(entry) - {"name", "aliases", "cue"}:
+            yield_error(str(path), pos, "glossary entry takes only name, aliases and cue")
+            continue
+        name, cue, aliases = entry.get("name"), entry.get("cue"), entry.get("aliases", [])
+        if not isinstance(name, str) or len(name.strip()) < 3:
+            yield_error(str(path), pos, "glossary entry needs a name")
+            continue
+        if not isinstance(cue, str) or not 10 <= len(cue) <= 200:
+            yield_error(str(path), pos, f"[{name}] cue must be 10 to 200 characters")
+        if not isinstance(aliases, list) or not all(isinstance(a, str) and a.strip() for a in aliases):
+            yield_error(str(path), pos, f"[{name}] aliases must be a list of names")
+            continue
+        for term in [name, *aliases]:
+            key = " ".join(term.lower().replace("-", " ").split())
+            if key in seen:
+                yield_error(str(path), pos, f"[{name}] term '{term}' is already used by {seen[key]}")
+            seen[key] = name
+
+
 def check_care(area_schema, card_schema, ctx):
     """Validate the Care data directory: both schemas, file/record identity,
     uniqueness within each area, and complex links. Order is never sorted."""
@@ -1103,6 +1136,8 @@ def check_care(area_schema, card_schema, ctx):
             yield_error(CARE_AREAS_FILE, line_no,
                         f"duplicate care area name '{area.get('name')}', also at {area_names[key]}")
         area_names[key] = line_no
+
+    check_glossary(CARE_DIR / "glossary.json")
 
     card_paths = sorted(CARE_CARDS_DIR.glob("*.json"))
     file_by_area = {}
