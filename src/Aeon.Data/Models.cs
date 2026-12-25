@@ -221,6 +221,29 @@ public sealed record CareCard
     [JsonPropertyName("mobility")] public List<CareItem> Mobility { get; init; } = new();
     [JsonPropertyName("stability")] public List<CareItem> Stability { get; init; } = new();
     [JsonPropertyName("strength")] public List<CareItem> Strength { get; init; } = new();
+    [JsonPropertyName("pain_guide")] public CarePainGuide? PainGuide { get; init; }
+    [JsonPropertyName("check_nearby")] public List<CareNearbyCheck> CheckNearby { get; init; } = new();
+    [JsonPropertyName("warm_up")] public List<string> WarmUp { get; init; } = new();
+    [JsonPropertyName("stage_tests")] public CareStageTests? StageTests { get; init; }
+}
+
+public sealed record CarePainGuide
+{
+    [JsonPropertyName("green")] public string Green { get; init; } = "";
+    [JsonPropertyName("amber")] public string Amber { get; init; } = "";
+    [JsonPropertyName("red")] public string Red { get; init; } = "";
+}
+
+public sealed record CareNearbyCheck
+{
+    [JsonPropertyName("area")] public string Area { get; init; } = "";
+    [JsonPropertyName("test")] public string Test { get; init; } = "";
+}
+
+public sealed record CareStageTests
+{
+    [JsonPropertyName("build")] public string Build { get; init; } = "";
+    [JsonPropertyName("full")] public string Full { get; init; } = "";
 }
 
 public sealed record CareBackOff

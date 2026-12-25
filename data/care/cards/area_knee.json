@@ -134,7 +134,39 @@
         "tag": "full",
         "complex_id": 353
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Hip control",
+        "test": "Single-leg squat: does the knee drift in or the pelvis drop?"
+      },
+      {
+        "area": "Hip strength",
+        "test": "Side-lying leg raise: compare effort and reps on each side"
+      },
+      {
+        "area": "Ankle",
+        "test": "Knee-to-wall reach with heel down: compare sides"
+      },
+      {
+        "area": "Young athletes",
+        "test": "Knee pain with a limp can come from the hip: refer"
+      }
+    ],
+    "warm_up": [
+      "Bike, 3 minutes easy",
+      "Glute bridge, 10 reps",
+      "Ankle rocks, 10 each side"
+    ],
+    "stage_tests": {
+      "build": "10 slow step-downs each side, knee over toes, pain green or amber",
+      "full": "3 x 8 split squats each side, no worse next morning"
+    }
   },
   {
     "card_id": "care_knee_outer_ache",

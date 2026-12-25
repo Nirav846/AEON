@@ -132,8 +132,24 @@ public partial class CareCardDetailPage : ContentPage
         _backOffDetails.IsVisible = _backOffExpanded;
         Body.Add(_backOffDetails);
 
+        if (_card.PainGuide is { } pain)
+        {
+            AddList("Pain guide (out of 10)", new[] { $"Green: {pain.Green}", $"Amber: {pain.Amber}", $"Red: {pain.Red}" });
+        }
         AddList("Swaps", (_card.Swaps ?? new List<CareSwap>()).Select(s => $"{s.When}: {s.SwapTo}"));
         AddList("Checks", _card.Checks ?? new List<string>());
+        if (_card.CheckNearby is { Count: > 0 } nearby)
+        {
+            AddList("Check above and below", nearby.Select(n => $"{n.Area}: {n.Test}"));
+        }
+        if (_card.WarmUp is { Count: > 0 } warmUp)
+        {
+            AddList("Today's warm-up", warmUp);
+        }
+        if (_card.StageTests is { } stage)
+        {
+            AddList("Ready for the next stage", new[] { $"Move to build: {stage.Build}", $"Move to full: {stage.Full}" });
+        }
 
         var toggle = new Switch { IsToggled = _noEquipOnly };
         toggle.Toggled += (_, e) =>
