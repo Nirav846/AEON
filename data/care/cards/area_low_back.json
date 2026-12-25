@@ -206,7 +206,35 @@
         "tag": "full",
         "complex_id": 287
       }
-    ]
+    ],
+    "pain_guide": {
+      "green": "0-2: train as planned.",
+      "amber": "3-4: carry on if it settles by the next morning.",
+      "red": "5 or more, sharp, or worse next morning: stop that exercise and swap it."
+    },
+    "check_nearby": [
+      {
+        "area": "Hips",
+        "test": "Half-kneeling hip flexor stretch: compare sides"
+      },
+      {
+        "area": "Hip hinge",
+        "test": "Push hips back to a wall without rounding the back"
+      },
+      {
+        "area": "Upper back",
+        "test": "Seated rotation: compare range each way"
+      }
+    ],
+    "warm_up": [
+      "Walk or bike, 3 minutes",
+      "Cat-cow, 8 slow reps",
+      "Glute bridge, 10 reps"
+    ],
+    "stage_tests": {
+      "build": "Dead bug, 3 x 6 each side with the low back still, pain green",
+      "full": "Light dumbbell hinge 3 x 10, no extra stiffness next morning"
+    }
   },
   {
     "card_id": "care_low_back_flexion_pain",
