@@ -191,6 +191,10 @@ public partial class ProgramsPage : ContentPage
 
     private void ApplyFilterTheme()
     {
+        // Show which of the two sections is open.
+        ApplyChipTheme(DayWorkoutsTab, _showDayWorkouts);
+        ApplyChipTheme(WeeklyProgramsTab, !_showDayWorkouts);
+
         FilterDropdownButton.SetAppThemeColor(Button.BackgroundColorProperty, ResColor("SurfaceAltLight"), ResColor("SurfaceAltDark"));
         FilterDropdownButton.SetAppThemeColor(Button.TextColorProperty, ResColor("TextPrimaryLight"), ResColor("TextPrimaryDark"));
     }
