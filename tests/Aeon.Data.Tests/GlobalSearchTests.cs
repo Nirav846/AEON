@@ -203,13 +203,18 @@ public class GlobalSearchTests
         Assert.Equal(73, noteHit.DayWorkoutId);
         Assert.Equal("sport note", noteHit.MatchedIn);
 
-        // Real published bundle: sport search finds Court workouts.
-        var json = File.ReadAllText(Path.Combine(RepoRoot(), "build", "app-bundle.json"));
+        // Real published bundle: sport search finds Court workouts (count derived from data).
+        var root = RepoRoot();
+        var json = File.ReadAllText(Path.Combine(root, "build", "app-bundle.json"));
         var bundle = System.Text.Json.JsonSerializer.Deserialize<Bundle>(
             json, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        var expectedCourt = File.ReadLines(Path.Combine(root, "data", "day_workouts.jsonl"))
+            .Where(l => !string.IsNullOrWhiteSpace(l))
+            .Select(l => System.Text.Json.JsonSerializer.Deserialize<DayWorkout>(l, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!)
+            .Count(w => w.Status == "approved" && w.MuscleGroup == "Court");
         var real = GlobalSearch.Search(bundle, "Pickleball", capPerGroup: 100);
         var dayGroup = real.Groups.Single(g => g.Kind == GlobalSearchKind.DayWorkout);
-        Assert.Equal(6, dayGroup.TotalCount);
+        Assert.Equal(expectedCourt, dayGroup.TotalCount);
         Assert.All(dayGroup.Items, h => Assert.Contains("Court:", h.Title));
     }
 

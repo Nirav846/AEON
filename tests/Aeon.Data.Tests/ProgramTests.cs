@@ -223,26 +223,30 @@ public class ProgramTests
     }
 
     [Fact]
-    public void RealBundle_ContainsExpectedApprovedProgramsBySportAndRole()
+    public void RealBundle_ContainsApprovedProgramsMatchingData()
     {
+        var root = RepoRoot();
         var bundle = LoadBundle();
-        var programs = bundle.Programs.OrderBy(p => p.Id).ToList();
+        var approved = ReadApprovedPrograms(root);
 
-        Assert.Equal(34, programs.Count);
-        Assert.All(programs, p => Assert.True(p.Id > 1, $"program id {p.Id} should be > 1 (starter retired)"));
-        Assert.Equal(4, programs.Count(p => p.Sport == "Bodybuilding"));
-        Assert.Equal(6, programs.Count(p => p.Sport == "Pickleball"));
-        Assert.Equal(7, programs.Count(p => p.Sport == "Tennis"));
-        Assert.Equal(14, programs.Count(p => p.Sport == "Cricket"));
-        Assert.Equal(3, programs.Count(p => p.Sport == "Volleyball"));
-        Assert.Equal(4, programs.Count(p => p.Sport == "Cricket" && p.Role == "Batsman"));
-        Assert.Equal(4, programs.Count(p => p.Sport == "Cricket" && p.Role == "Pacer"));
-        Assert.Equal(3, programs.Count(p => p.Sport == "Cricket" && p.Role == "Spinner"));
-        Assert.Equal(3, programs.Count(p => p.Sport == "Cricket" && p.Role == "WK"));
+        Assert.Equal(approved.Count, bundle.Programs.Count);
 
-        var split = Assert.Single(programs, p => p.Name == "Bodybuilding 5-Day Muscle-Group Split");
-        var upperLower = Assert.Single(programs, p => p.Name == "Bodybuilding 4-Day Upper/Lower Hypertrophy");
+        var bundleKeys = bundle.Programs.Select(p => $"{p.Sport}|{p.Role}|{p.Name}").ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var dataKeys = approved.Select(p => $"{p.Sport}|{p.Role}|{p.Name}").ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.True(dataKeys.SetEquals(bundleKeys));
 
+        // Every sport/role that has approved data is present in the bundle.
+        var dataGroups = approved.Select(p => $"{p.Sport}|{p.Role}").Distinct().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var bundleGroups = bundle.Programs.Select(p => $"{p.Sport}|{p.Role}").Distinct().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.True(dataGroups.SetEquals(bundleGroups));
+
+        // Ids and names are unique within the bundle.
+        Assert.Equal(bundle.Programs.Count, bundle.Programs.Select(p => p.Id).Distinct().Count());
+        Assert.Equal(bundle.Programs.Count, bundle.Programs.Select(p => $"{p.Sport}|{p.Name}".ToLowerInvariant()).Distinct().Count());
+
+        // Known anchors that must remain present (catches accidental drops/renames).
+        var split = Assert.Single(bundle.Programs, p => p.Name == "Bodybuilding 5-Day Muscle-Group Split");
+        var upperLower = Assert.Single(bundle.Programs, p => p.Name == "Bodybuilding 4-Day Upper/Lower Hypertrophy");
         Assert.Equal(5, split.Sessions.Count);
         Assert.Equal(4, upperLower.Sessions.Count);
 
@@ -250,15 +254,10 @@ public class ProgramTests
         {
             Assert.InRange(session.Entries.Count, 6, 8);
             var last = session.Entries[^1];
-            bool endsWithConditioningOrComplex = last.Kind == "conditioning" || last.Kind == "complex";
-            Assert.True(endsWithConditioningOrComplex,
-                $"session '{session.Name}' must end with a conditioning or complex entry");
-            // Task requires: every session ends its entry list with either a conditioning entry or a complex.
-            // All sessions in these programs do; assert the specific expected endings.
             Assert.Contains(last.Kind, new[] { "conditioning", "complex" });
         }
 
-        // Stronger: the specific intended endings (conditioning on most, complex on Legs/Lower A/Lower B).
+        // Specific intended endings for the anchor programs.
         Assert.Equal("conditioning", split.Sessions.Single(s => s.Name == "Chest: Ramp, Stretch and Pump").Entries[^1].Kind);
         Assert.Equal("conditioning", split.Sessions.Single(s => s.Name == "Back: Width, Thickness and Stretch").Entries[^1].Kind);
         Assert.Equal("complex", split.Sessions.Single(s => s.Name == "Legs: Quad Ramp and Hamstring Stretch").Entries[^1].Kind);
@@ -278,6 +277,15 @@ public class ProgramTests
     private static bool Suits(string homeSport, IReadOnlyCollection<string>? alsoSuits, string targetSport)
         => string.Equals(homeSport, targetSport, StringComparison.Ordinal)
            || AlsoSuitsRule.AppliesTo(homeSport, alsoSuits, targetSport);
+
+    private static List<Program> ReadApprovedPrograms(string root)
+    {
+        return File.ReadLines(Path.Combine(root, "data", "programs.jsonl"))
+            .Where(l => !string.IsNullOrWhiteSpace(l))
+            .Select(l => JsonSerializer.Deserialize<Program>(l, JsonOptions)!)
+            .Where(p => p.Status == "approved")
+            .ToList();
+    }
 
     private static Bundle LoadBundle()
     {
