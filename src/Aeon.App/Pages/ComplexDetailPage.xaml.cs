@@ -119,11 +119,13 @@ public partial class ComplexDetailPage : ContentPage
         }
         if (_complex.AlsoSuits is { Count: > 0 })
         {
-            footers.Add("also suits: " + string.Join(", ", _complex.AlsoSuits));
+            var shown = _complex.AlsoSuits.Where(s => !SportVisibility.IsSportHidden(AppPrefs.Instance, s)).ToList();
+            if (shown.Count > 0) footers.Add("also suits: " + string.Join(", ", shown));
         }
         if (_complex.AlsoSuitsRoles is { Count: > 0 })
         {
-            footers.Add("also suits roles: " + string.Join(", ", _complex.AlsoSuitsRoles));
+            var roles = _complex.AlsoSuitsRoles.Where(r => !SportVisibility.IsRoleHidden(AppPrefs.Instance, _complex.Sport, r)).ToList();
+            if (roles.Count > 0) footers.Add("also suits roles: " + string.Join(", ", roles));
         }
         if (_complex.Sources is { Count: > 0 })
         {

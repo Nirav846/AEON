@@ -6,6 +6,11 @@
     <CollectionView x:Name="RolesList"
                     SelectionMode="Single"
                     SelectionChanged="OnRoleSelected">
+            <CollectionView.EmptyView>
+                <Label Text="Nothing to show. Check Settings &gt; Sports and roles."
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                       HorizontalTextAlignment="Center" Margin="24" />
+            </CollectionView.EmptyView>
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="models:RoleRow">
                 <Border Style="{StaticResource CardBorder}">

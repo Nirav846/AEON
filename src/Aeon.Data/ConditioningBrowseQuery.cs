@@ -114,7 +114,7 @@ public static class ConditioningBrowseQuery
         var also = relevant
             .Where(p => IsAlsoForSport(p, sport))
             .OrderBy(p => p.Id)
-            .Select(p => new ConditioningProtocolItem(p, IsAlsoSuit: true, AlsoSuitsNote: AlsoSuitsRule.Note(p.Sport), IsPinned: PinRules.IsConditioningPinned(pins, p.Id)));
+            .Select(p => new ConditioningProtocolItem(p, IsAlsoSuit: true, AlsoSuitsNote: AlsoSuitsRule.Note(p.Sport, AlsoSuitsRule.Note(p.Sport), prefs), IsPinned: PinRules.IsConditioningPinned(pins, p.Id)));
 
         return PinRules.PinnedFirst(
             primary.Concat(also).GroupBy(r => r.Protocol.Id).Select(g => g.First()).ToList(),

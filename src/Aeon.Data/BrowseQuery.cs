@@ -136,7 +136,9 @@ public static class BrowseQuery
     {
         if (SportVisibility.IsSportHidden(prefs, sport)) return Array.Empty<IdeaRow>();
         if (SportVisibility.IsRoleHidden(prefs, sport, role)) return Array.Empty<IdeaRow>();
-        return Ideas(complexes, sport, role, category, pins, redirects);
+        return Ideas(complexes, sport, role, category, pins, redirects)
+            .Select(r => r with { AlsoSuitsNote = AlsoSuitsRule.Note(r.Complex.Sport, r.AlsoSuitsNote, prefs) })
+            .ToList();
     }
 
     private static (List<Complex> Primary, List<Complex> Also) SplitForRole(IEnumerable<Complex> complexes, string sport, string role)

@@ -94,8 +94,13 @@ public partial class ProgramsPage : ContentPage
 
         DayWorkoutsList.IsVisible = _showDayWorkouts;
         ProgramsList.IsVisible = !_showDayWorkouts;
-        EmptyLabel.IsVisible = _showDayWorkouts ? dayWorkouts.Count == 0 : programs.Count == 0;
-        EmptyLabel.Text = _showDayWorkouts ? "No day workouts yet" : "No programs yet";
+        var nothingShown = _showDayWorkouts
+            ? !((System.Collections.IEnumerable)DayWorkoutsList.ItemsSource).Cast<object>().Any()
+            : !((System.Collections.IEnumerable)ProgramsList.ItemsSource).Cast<object>().Any();
+        EmptyLabel.IsVisible = nothingShown;
+        EmptyLabel.Text = (_showDayWorkouts ? dayWorkouts.Count : programs.Count) > 0
+            ? "Nothing to show. Check Settings > Sports and roles."
+            : _showDayWorkouts ? "No day workouts yet" : "No programs yet";
 
         RenderFilters(dayOptions, sportOptions, dayChipOptions);
         SavePrefs();
@@ -186,6 +191,10 @@ public partial class ProgramsPage : ContentPage
 
     private void ApplyFilterTheme()
     {
+        // Show which of the two sections is open.
+        ApplyChipTheme(DayWorkoutsTab, _showDayWorkouts);
+        ApplyChipTheme(WeeklyProgramsTab, !_showDayWorkouts);
+
         FilterDropdownButton.SetAppThemeColor(Button.BackgroundColorProperty, ResColor("SurfaceAltLight"), ResColor("SurfaceAltDark"));
         FilterDropdownButton.SetAppThemeColor(Button.TextColorProperty, ResColor("TextPrimaryLight"), ResColor("TextPrimaryDark"));
     }

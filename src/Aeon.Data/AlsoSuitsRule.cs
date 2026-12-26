@@ -16,4 +16,8 @@ public static class AlsoSuitsRule
         => string.Equals(homeSport, "Universal", StringComparison.Ordinal)
             ? "Universal"
             : $"Also suits - from {homeSport}";
+
+    /// <summary>The same label, without naming a sport the user has hidden.</summary>
+    public static string? Note(string homeSport, string? note, IPreferences prefs)
+        => note is not null && SportVisibility.IsSportHidden(prefs, homeSport) ? "Also suits" : note;
 }
