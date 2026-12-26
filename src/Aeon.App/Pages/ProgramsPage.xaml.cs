@@ -71,8 +71,9 @@ public partial class ProgramsPage : ContentPage
 
         ApplySection();
 
-        var dayCount = dayWorkouts.Count;
-        var count = programs.Count;
+        // Count only what the current Sports and roles settings show.
+        var dayCount = dayWorkouts.Count(w => SportVisibility.IsDayWorkoutVisible(AppPrefs.Instance, w));
+        var count = programs.Count(p => SportVisibility.IsProgramVisible(AppPrefs.Instance, p, p.Sport, p.Role));
         FooterLabel.Text = $"{dayCount} day workout{(dayCount == 1 ? "" : "s")} / {count} weekly program{(count == 1 ? "" : "s")}";
     }
 

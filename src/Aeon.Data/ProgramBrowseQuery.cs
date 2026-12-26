@@ -44,7 +44,10 @@ public static class ProgramBrowseQuery
 
     /// <summary>Sport options with visibility filtering applied.</summary>
     public static IReadOnlyList<BrowseChip> SportOptions(IEnumerable<Program>? programs, IPreferences? prefs)
-        => SportVisibility.FilterSportOptions(prefs, SportOptions(programs));
+        => SportVisibility.FilterSportOptions(prefs, SportOptions(prefs is null
+            ? programs
+            // Filter first, so the "All" count matches what is listed.
+            : Normalize(programs).Where(p => SportVisibility.IsProgramVisible(prefs, p, p.Sport, p.Role))));
 
     public static string SportDropdownLabel(string? selectedKey, IReadOnlyList<BrowseChip> options)
     {
