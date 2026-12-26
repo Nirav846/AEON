@@ -10,6 +10,14 @@ public sealed class DayWorkoutGroup : IReadOnlyList<DayWorkoutRow>
     }
 
     public string Header { get; }
+
+    /// <summary>Set when the list is filtered to this one group, so the filter
+    /// button already names it.</summary>
+    public bool IsOnlySelection { get; init; }
+
+    /// <summary>A repeated heading is hidden, unless the group is collapsed and
+    /// the heading is the only way to open it again.</summary>
+    public bool ShowHeader => !IsOnlySelection || !IsExpanded;
     public IReadOnlyList<DayWorkoutRow> AllItems { get; }
     public bool IsExpanded { get; set; }
     public string DisplayHeader => GroupCollapse.DisplayHeader(Header, AllItems.Count);

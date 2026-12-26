@@ -47,7 +47,7 @@
                         SelectionChanged="OnDayWorkoutSelected">
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="data:DayWorkoutGroup">
-                    <Grid Padding="16,12,16,4" ColumnDefinitions="*,Auto">
+                    <Grid Padding="16,12,16,4" ColumnDefinitions="*,Auto" IsVisible="{Binding ShowHeader}">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnDayWorkoutGroupTapped" />
                         </Grid.GestureRecognizers>
