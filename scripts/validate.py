@@ -110,6 +110,8 @@ ERRORS = []
 WARNINGS = []
 
 
+_REQUIRE_FRESH_BUNDLE = False
+
 def yield_error(path, line_no, msg):
     ERRORS.append(f"{path}:{line_no}  {msg}")
 
@@ -528,15 +530,18 @@ def check_bundle_freshness():
     records themselves are valid and the fix is a rebuild, not a data change -
     blocking a validation run over it would train people to ignore this output.
     """
+    # A stale bundle is only a warning while editing; CI passes --require-fresh-bundle.
+    report = yield_error if _REQUIRE_FRESH_BUNDLE else yield_warning
+
     meta_path = ROOT / "build/bundle-meta.json"
     rel = "build/bundle-meta.json"
     if not meta_path.exists():
-        yield_warning(rel, 1, "does not exist - run scripts/build_bundle.py")
+        report(rel, 1, "does not exist - run scripts/build_bundle.py")
         return
     try:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        yield_warning(rel, 1, f"is unreadable ({exc}) - run scripts/build_bundle.py")
+        report(rel, 1, f"is unreadable ({exc}) - run scripts/build_bundle.py")
         return
 
     committed = meta.get("version")
@@ -546,11 +551,11 @@ def check_bundle_freshness():
         from build_bundle import current_version
         live = current_version()
     except Exception as exc:                      # noqa: BLE001 - a broken check must not fail the run
-        yield_warning(rel, 1, f"could not recompute the bundle version ({exc}) - skipping staleness check")
+        report(rel, 1, f"could not recompute the bundle version ({exc}) - skipping staleness check")
         return
 
     if committed != live:
-        yield_warning(rel, 1,
+        report(rel, 1,
             f"published bundle is STALE: meta says version {committed!r} but data/ now "
             f"hashes to {live!r}. The apps are serving outdated data. Fix with: "
             f"python scripts/build_bundle.py && git add build/ && git commit && git push")
@@ -569,7 +574,7 @@ def check_bundle_freshness():
              if k in live_counts and published_counts[k] != live_counts[k]}
     if drift:
         detail = ", ".join(f"{k} {was}->{now}" for k, (was, now) in sorted(drift.items()))
-        yield_warning(rel, 1,
+        report(rel, 1,
             f"published bundle is STALE: record counts {detail} but the version is "
             f"unchanged. The app may not re-download it. "
             f"Fix with: python scripts/build_bundle.py && git add build/ && git commit && git push")
@@ -1225,6 +1230,9 @@ def main():
     argv = sys.argv[1:]
     _REQUIRE_JSONSCHEMA = "--require-jsonschema" in argv
     argv = [a for a in argv if a != "--require-jsonschema"]
+    global _REQUIRE_FRESH_BUNDLE
+    _REQUIRE_FRESH_BUNDLE = "--require-fresh-bundle" in argv
+    argv = [a for a in argv if a != "--require-fresh-bundle"]
 
     if argv:
         targets = [p for p in argv
