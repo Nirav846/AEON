@@ -29,6 +29,11 @@
         <CollectionView x:Name="SportsList" Grid.Row="1"
                         SelectionMode="Single"
                         SelectionChanged="OnSportSelected">
+            <CollectionView.EmptyView>
+                <Label Text="Nothing to show. Check Settings &gt; Sports and roles."
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                       HorizontalTextAlignment="Center" Margin="24" />
+            </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:SportRow">
                     <Border Style="{StaticResource CardBorder}">

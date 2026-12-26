@@ -11,6 +11,11 @@
         <CollectionView x:Name="ModalitiesList" Grid.Row="1"
                         SelectionMode="Single"
                         SelectionChanged="OnModalitySelected">
+            <CollectionView.EmptyView>
+                <Label Text="Nothing to show. Check Settings &gt; Sports and roles."
+                       TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
+                       HorizontalTextAlignment="Center" Margin="24" />
+            </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="data:ConditioningModalityRow">
                     <Border Style="{StaticResource CardBorder}">
