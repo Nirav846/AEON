@@ -16,8 +16,9 @@ on:
           - Debug
           - Release
 
+# Read-only by default; only the release job may write.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-${{ github.ref }}
@@ -43,7 +44,13 @@ jobs:
         run: python -m pip install --upgrade pip jsonschema
 
       - name: Validate data
-        run: python scripts/validate.py --require-jsonschema
+        run: python scripts/validate.py --require-jsonschema --require-fresh-bundle
+
+      - name: Check the app's embedded bundle matches build/
+        run: cmp build/app-bundle.json src/Aeon.App/Resources/Raw/app-bundle.json
+
+      - name: Run script tests
+        run: python -m unittest discover -s scripts -p "test_*.py"
 
       - name: Set up .NET 10
         uses: actions/setup-dotnet@v5
@@ -208,6 +215,8 @@ jobs:
     needs: build-android
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.event.inputs.configuration != 'Debug'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@v8
