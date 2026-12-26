@@ -137,12 +137,11 @@ public partial class DayWorkoutDetailPage : ContentPage
                 HeightRequest = 34,
                 MinimumHeightRequest = 34,
                 BorderWidth = 0,
-                Margin = new Thickness(0, 0, 8, 8),
             };
             ApplyChipTheme(button, string.Equals(option, _selectedSport, StringComparison.Ordinal));
             var key = option;
             button.Clicked += (_, _) => OnSportChipSelected(key);
-            row.Children.Add(button);
+            row.Children.Add(new ContentView { Content = button, Padding = new Thickness(0, 0, 8, 8) });
         }
         return row;
     }

@@ -121,7 +121,7 @@ public static class DayWorkoutBrowseQuery
 
         var items = pinned.Concat(rest).ToList();
         var expanded = GroupCollapse.Resolve(key, isAllSelection: false, expandedOverrides);
-        return items.Count == 0 ? Array.Empty<DayWorkoutGroup>() : new[] { new DayWorkoutGroup(key, items, expanded) };
+        return items.Count == 0 ? Array.Empty<DayWorkoutGroup>() : new[] { new DayWorkoutGroup(key, items, expanded) { IsOnlySelection = true } };
     }
 
     public static IReadOnlyList<DayWorkoutGroup> Groups(IEnumerable<DayWorkout>? workouts, IPreferences? prefs = null, IReadOnlyList<PinEntry>? pins = null, bool isAllSelection = true, IReadOnlyDictionary<string, bool>? expandedOverrides = null)

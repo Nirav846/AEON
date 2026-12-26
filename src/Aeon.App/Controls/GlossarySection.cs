@@ -27,7 +27,7 @@ public static class GlossarySection
         var chips = new FlexLayout { Wrap = FlexWrap.Wrap };
         foreach (var entry in matches)
         {
-            var chip = new Button { Text = entry.Name, Margin = new Thickness(0, 0, 8, 8) };
+            var chip = new Button { Text = entry.Name };
             chip.Clicked += async (_, _) =>
             {
                 if (Shell.Current is not null)
@@ -35,7 +35,7 @@ public static class GlossarySection
                     await Shell.Current.DisplayAlertAsync(entry.Name, entry.Cue, "Close");
                 }
             };
-            chips.Children.Add(chip);
+            chips.Children.Add(new ContentView { Content = chip, Padding = new Thickness(0, 0, 8, 8) });
         }
 
         var stack = new VerticalStackLayout { Spacing = 8 };
