@@ -23,7 +23,6 @@
 {"type": "complex", "id": 71, "name": "Ankle Roll Armor", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Bodyweight"]}
 {"type": "complex", "id": 74, "name": "Dink Reach & Reset", "sport": "Pickleball", "role": "All", "cat": "Hip Dom", "equip": ["Bodyweight", "Dumbbell"]}
 {"type": "complex", "id": 86, "name": "Burpee Broad Jump Landing Quality", "sport": "Hyrox", "role": "All", "cat": "Multi", "equip": ["Bodyweight"]}
-{"type": "complex", "id": 88, "name": "Lob Retreat & Smash", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Bodyweight"]}
 {"type": "complex", "id": 95, "name": "Smash Arm-Speed Snap", "sport": "Badminton", "role": "All", "cat": "Pull", "equip": ["Dumbbell", "Band"]}
 {"type": "complex", "id": 96, "name": "Feint-Read First Step", "sport": "Badminton", "role": "All", "cat": "Primer", "equip": ["Partner", "Bodyweight"]}
 {"type": "complex", "id": 99, "name": "Rear-Court Whip Turn", "sport": "Badminton", "role": "All", "cat": "Multi", "equip": ["Band", "Med Ball", "Wall"]}
@@ -42,7 +41,6 @@
 {"type": "complex", "id": 121, "name": "Grip-to-Legs Transition", "sport": "Hyrox", "role": "All", "cat": "Core", "equip": ["Kettlebell", "Sandbag"]}
 {"type": "complex", "id": 122, "name": "Deep Kitchen Reach", "sport": "Pickleball", "role": "All", "cat": "Knee Dom", "equip": ["Dumbbell"]}
 {"type": "complex", "id": 124, "name": "Kitchen Dink Lift & Cross", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Cable"]}
-{"type": "complex", "id": 125, "name": "Transition Zone Advance & Plant", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Bodyweight"]}
 {"type": "complex", "id": 126, "name": "Calf-Achilles Reach Armor", "sport": "Pickleball", "role": "All", "cat": "Primer", "equip": ["Bodyweight"]}
 {"type": "complex", "id": 129, "name": "Ground-Up Press", "sport": "Tennis", "role": "All", "cat": "Push", "equip": ["Landmine", "Med Ball"]}
 {"type": "complex", "id": 131, "name": "Scapular Endurance", "sport": "Universal", "role": "All", "cat": "Pull", "equip": ["Dumbbell", "Band"]}
@@ -63,14 +61,11 @@
 {"type": "complex", "id": 156, "name": "NVZ Rapid-Fire Iso-Block", "sport": "Pickleball", "role": "All", "cat": "Primer", "equip": ["Wall", "Tennis Ball"]}
 {"type": "complex", "id": 157, "name": "NVZ Boundary Reach & Recoil", "sport": "Pickleball", "role": "All", "cat": "Knee Dom", "equip": ["Band"]}
 {"type": "complex", "id": 158, "name": "Dink Arc Scoop", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Med Ball", "Wall"]}
-{"type": "complex", "id": 159, "name": "Trophy-Pose Coil & Brake", "sport": "Tennis", "role": "All", "cat": "Core", "equip": ["Cable"]}
 {"type": "complex", "id": 160, "name": "Open-Stance Sling Fire", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Band"]}
 {"type": "complex", "id": 162, "name": "Serve Load & Release", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Med Ball", "Wall"]}
-{"type": "complex", "id": 163, "name": "Drop-Shot Dash & Brake", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Sled"]}
 {"type": "complex", "id": 164, "name": "Run-Around Plant & Fire", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Med Ball", "Wall"]}
 {"type": "complex", "id": 165, "name": "Distal Foot/Ankle Stiffness", "sport": "Universal", "role": "All", "cat": "Primer", "equip": ["Bodyweight"]}
 {"type": "complex", "id": 168, "name": "Fatigued Glove Speed", "sport": "Cricket", "role": "WK", "cat": "Primer", "equip": ["Partner"]}
-{"type": "complex", "id": 169, "name": "Lateral Sled Contrast", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Sled"]}
 {"type": "complex", "id": 171, "name": "Open-Stance Decel & Scoop", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Med Ball"]}
 {"type": "complex", "id": 172, "name": "X-Factor Coil & Fire", "sport": "Cricket", "role": "Batsman", "cat": "Multi", "equip": ["Band", "Med Ball"]}
 {"type": "complex", "id": 173, "name": "Rotational Decel Buffer", "sport": "Universal", "role": "All", "cat": "Core", "equip": ["Med Ball", "Wall"]}
@@ -103,9 +98,7 @@
 {"type": "complex", "id": 206, "name": "Altitude Drop to Chest Pass", "sport": "Universal", "role": "All", "cat": "Multi", "equip": ["Box", "Med Ball", "Wall"]}
 {"type": "complex", "id": 208, "name": "Depth Drop to Rotational Scoop", "sport": "Cricket", "role": "Batsman", "cat": "Multi", "equip": ["Box", "Med Ball", "Wall"]}
 {"type": "complex", "id": 209, "name": "Approach Jump to Kneeling Side Throw", "sport": "Tennis", "role": "All", "cat": "Push", "equip": ["Bodyweight", "Med Ball", "Wall"]}
-{"type": "complex", "id": 210, "name": "Single-Leg Stick to Sled Drive", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Box", "Sled"]}
 {"type": "complex", "id": 211, "name": "Lateral Lunge to Pallof Brace", "sport": "Tennis", "role": "All", "cat": "Core", "equip": ["Bodyweight", "Cable"]}
-{"type": "complex", "id": 212, "name": "Cut Sequence to Max Stride Sprint", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Bodyweight"]}
 {"type": "complex", "id": 213, "name": "Impact Brace Hold", "sport": "Cricket", "role": "Batsman", "cat": "Core", "equip": ["Cable", "Partner"]}
 {"type": "complex", "id": 214, "name": "Rising Ball Cross Power", "sport": "Cricket", "role": "Batsman", "cat": "Multi", "equip": ["Med Ball"]}
 {"type": "complex", "id": 215, "name": "Lunge-and-Recover Reset", "sport": "Cricket", "role": "Batsman", "cat": "Knee Dom", "equip": ["Partner"]}
@@ -368,6 +361,13 @@
 {"type": "complex", "id": 479, "name": "Hamstring and Calf Run-Up Builder", "sport": "Cricket", "role": "Pacer", "cat": "Hip Dom", "equip": ["Mat", "Dumbbell"]}
 {"type": "complex", "id": 480, "name": "Delivery Lunge, Press and Side Brace", "sport": "Cricket", "role": "Pacer", "cat": "Multi", "equip": ["Dumbbell"]}
 {"type": "complex", "id": 481, "name": "Front-Arm Pull and Rear-Arm Press", "sport": "Cricket", "role": "Pacer", "cat": "Multi", "equip": ["Cable"]}
+{"type": "complex", "id": 482, "name": "Lob Drop-Step and Smash", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Dumbbell", "Med Ball"]}
+{"type": "complex", "id": 483, "name": "Drop-Shot Lunge and Brake", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 484, "name": "Lateral Push Contrast", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Band", "Dumbbell"]}
+{"type": "complex", "id": 485, "name": "Single-Leg Stick and Drive", "sport": "Tennis", "role": "All", "cat": "Knee Dom", "equip": ["Box", "Dumbbell"]}
+{"type": "complex", "id": 486, "name": "Multi-Direction Cut Bounds", "sport": "Tennis", "role": "All", "cat": "Multi", "equip": ["Partner"]}
+{"type": "complex", "id": 487, "name": "Transition Zone Advance and Plant", "sport": "Pickleball", "role": "All", "cat": "Multi", "equip": ["Dumbbell"]}
+{"type": "complex", "id": 488, "name": "Overhead Arm Strength and Brake", "sport": "Tennis", "role": "All", "cat": "Core", "equip": ["Cable", "Med Ball", "Dumbbell"]}
 {"type": "conditioning", "id": 1, "name": "Side-Deck Straddle Sprints", "sport": "Universal", "role": "Treadmill", "cat": "7s sprint/20s rest", "equip": []}
 {"type": "conditioning", "id": 2, "name": "High-Incline Power Hills", "sport": "Universal", "role": "Treadmill", "cat": "12s sprint/24s rest", "equip": []}
 {"type": "conditioning", "id": 3, "name": "Deadmill Sled Push", "sport": "Universal", "role": "Treadmill", "cat": "10s drive/30s rest", "equip": []}
