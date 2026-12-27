@@ -123,12 +123,12 @@
         "complex_id": 182
       },
       {
-        "name": "Hamstring Sprint Armor",
+        "name": "Hamstring Brake Builder",
         "dose": "as written",
         "cue": "Last stage before sprinting",
         "equipment": "gym",
         "tag": "full",
-        "complex_id": 147
+        "complex_id": 468
       }
     ],
     "pain_guide": {
