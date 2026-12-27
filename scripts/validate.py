@@ -931,6 +931,10 @@ def check_program_record(path, line_no, r, schema, ctx, schema_only=False):
                 continue
 
             rec = pool.get(rid)
+            # A replaced program is frozen history: it may name complexes that
+            # have since been replaced too.
+            if rec is None and r.get("status") == "superseded":
+                continue
             if rec is None:
                 msg = f"{where}: {ref} id {rid} is not an approved record"
                 if ref == "complex":
