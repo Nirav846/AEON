@@ -133,6 +133,10 @@ def load_care():
     glossary_path = ROOT / "data/care/glossary.json"
     if glossary_path.exists():
         care["glossary"] = json.loads(glossary_path.read_text(encoding="utf-8"))
+    # The exercise library travels inside "care" for the same reason.
+    library_path = ROOT / "data/care/library.json"
+    if library_path.exists():
+        care["library"] = json.loads(library_path.read_text(encoding="utf-8"))
     return care
 
 

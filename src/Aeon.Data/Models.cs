@@ -258,6 +258,7 @@ public sealed record CareBundle
     [JsonPropertyName("body_areas")] public List<CareBodyArea> BodyAreas { get; init; } = new();
     [JsonPropertyName("cards")] public List<CareCard> Cards { get; init; } = new();
     [JsonPropertyName("glossary")] public List<GlossaryEntry> Glossary { get; init; } = new();
+    [JsonPropertyName("library")] public List<LibraryExercise> Library { get; init; } = new();
 }
 
 /// <summary>A short how-to for an exercise or training term.</summary>

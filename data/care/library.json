@@ -1,0 +1,906 @@
+[
+  {
+    "name": "Single-Arm Dumbbell Snatch",
+    "group": "Olympic variations",
+    "movements": [
+      "Jump",
+      "Overhead hit or throw"
+    ],
+    "level": "Intermediate",
+    "muscles": "glutes, hamstrings, shoulders, trunk",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Hinge with the weight between the feet, jump the hips through and punch it overhead in one move.",
+    "easier": "Single-Arm Dumbbell High Pull",
+    "harder": "Single-Arm Hang Snatch from a split stance",
+    "why": "One side loads at a time, so the trunk must resist twisting."
+  },
+  {
+    "name": "Single-Arm Dumbbell High Pull",
+    "group": "Olympic variations",
+    "movements": [
+      "Jump"
+    ],
+    "level": "Beginner",
+    "muscles": "glutes, hamstrings, upper back",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "From a hinge, drive the hips and pull the elbow high, keeping the weight close.",
+    "easier": "",
+    "harder": "Single-Arm Dumbbell Snatch",
+    "why": "Teaches the hip drive before the catch."
+  },
+  {
+    "name": "Dumbbell Hang Clean",
+    "group": "Olympic variations",
+    "movements": [
+      "Jump",
+      "Landing"
+    ],
+    "level": "Intermediate",
+    "muscles": "glutes, quads, upper back, forearms",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Dip the hips, drive up and drop under to catch the weights on the shoulders.",
+    "easier": "Dumbbell Jump Shrug",
+    "harder": "Single-Arm Hang Clean to Push Press",
+    "why": "Power and catching without a barbell."
+  },
+  {
+    "name": "Dumbbell Jump Shrug",
+    "group": "Olympic variations",
+    "movements": [
+      "Jump"
+    ],
+    "level": "Beginner",
+    "muscles": "calves, glutes, upper back",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Small dip, jump and shrug. Land soft with the weights by the thighs.",
+    "easier": "",
+    "harder": "Dumbbell Hang Clean",
+    "why": "Simplest way to learn full hip drive."
+  },
+  {
+    "name": "Split Jerk",
+    "group": "Olympic variations",
+    "movements": [
+      "Overhead hit or throw",
+      "Lunge and recover"
+    ],
+    "level": "Advanced",
+    "muscles": "quads, glutes, shoulders, triceps",
+    "equipment": [
+      "Barbell"
+    ],
+    "how_to": "Dip, drive the bar up and drop into a split stance with locked arms.",
+    "easier": "Single-Arm Dumbbell Split Jerk",
+    "harder": "Split Jerk from blocks, alternating front leg",
+    "why": "Catches force in a lunge with the arms overhead."
+  },
+  {
+    "name": "Single-Arm Dumbbell Split Jerk",
+    "group": "Olympic variations",
+    "movements": [
+      "Overhead hit or throw",
+      "Lunge and recover"
+    ],
+    "level": "Intermediate",
+    "muscles": "quads, glutes, shoulder, side trunk",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Dip, drive one weight up and land in a split stance. Ribs down.",
+    "easier": "Half-Kneeling Push Press",
+    "harder": "Split Jerk",
+    "why": "Uneven load in a split landing."
+  },
+  {
+    "name": "Landmine Split Jerk",
+    "group": "Olympic variations",
+    "movements": [
+      "Overhead hit or throw",
+      "Lunge and recover"
+    ],
+    "level": "Intermediate",
+    "muscles": "legs, shoulder, serratus",
+    "equipment": [
+      "Barbell",
+      "Landmine"
+    ],
+    "how_to": "Hold the bar end at the shoulder, drive and split as you press up and forward.",
+    "easier": "Half-Kneeling Landmine Press",
+    "harder": "",
+    "why": "An angled press that is kind to the shoulder."
+  },
+  {
+    "name": "Rotational Scoop Toss",
+    "group": "Power",
+    "movements": [
+      "Rotation"
+    ],
+    "level": "Beginner",
+    "muscles": "glutes, obliques",
+    "equipment": [
+      "Med Ball"
+    ],
+    "how_to": "Side-on, load the back hip and throw from the hips. Partner catches.",
+    "easier": "Half-Kneeling Rotational Throw",
+    "harder": "Step-In Scoop Toss",
+    "why": "Power from hips to hands, as in a groundstroke."
+  },
+  {
+    "name": "Half-Kneeling Rotational Throw",
+    "group": "Power",
+    "movements": [
+      "Rotation"
+    ],
+    "level": "Beginner",
+    "muscles": "obliques, glutes",
+    "equipment": [
+      "Med Ball"
+    ],
+    "how_to": "Kneel side-on and throw by turning the upper body over a still base.",
+    "easier": "",
+    "harder": "Rotational Scoop Toss",
+    "why": "Isolates trunk turn from leg drive."
+  },
+  {
+    "name": "Overhead Medicine Ball Slam",
+    "group": "Power",
+    "movements": [
+      "Overhead hit or throw"
+    ],
+    "level": "Beginner",
+    "muscles": "lats, trunk, triceps",
+    "equipment": [
+      "Med Ball"
+    ],
+    "how_to": "Reach tall, then slam hard just in front of the feet.",
+    "easier": "",
+    "harder": "Split-Stance Overhead Slam",
+    "why": "Hitting down from overhead with no joint braking at the end."
+  },
+  {
+    "name": "Heiden Bound",
+    "group": "Power",
+    "movements": [
+      "Side push-off",
+      "Landing"
+    ],
+    "level": "Intermediate",
+    "muscles": "glute medius, quads, adductors",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "how_to": "Jump sideways from one leg to the other and hold the landing.",
+    "easier": "Lateral Step to Stick",
+    "harder": "Continuous Heiden Bounds",
+    "why": "Sideways power and control together."
+  },
+  {
+    "name": "Split-Stance Band Acceleration Step",
+    "group": "Power",
+    "movements": [
+      "First step"
+    ],
+    "level": "Beginner",
+    "muscles": "glutes, quads, hip flexors",
+    "equipment": [
+      "Band"
+    ],
+    "how_to": "Lean against a band at the hips and punch one knee forward, then reset.",
+    "easier": "Wall Knee Drive",
+    "harder": "Band Step into Two Fast Steps",
+    "why": "The first push out of a still stance."
+  },
+  {
+    "name": "Seated Box Jump",
+    "group": "Power",
+    "movements": [
+      "Jump",
+      "First step"
+    ],
+    "level": "Intermediate",
+    "muscles": "glutes, quads",
+    "equipment": [
+      "Box"
+    ],
+    "how_to": "Sit on a low box, lean forward and jump without rocking.",
+    "easier": "Snap-Down to Stick",
+    "harder": "Seated Box Jump holding light dumbbells",
+    "why": "No countermovement, so it trains pure start power."
+  },
+  {
+    "name": "Drop-Step Jump",
+    "group": "Power",
+    "movements": [
+      "First step",
+      "Overhead hit or throw"
+    ],
+    "level": "Intermediate",
+    "muscles": "calves, glutes, quads",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "how_to": "Step back and turn, load that leg and jump up reaching high.",
+    "easier": "Drop-Step Reverse Lunge",
+    "harder": "Drop-Step Jump with a medicine ball",
+    "why": "Getting under a lob or a high ball."
+  },
+  {
+    "name": "Snap-Down to Stick",
+    "group": "Braking and landing",
+    "movements": [
+      "Landing",
+      "Crouch"
+    ],
+    "level": "Beginner",
+    "muscles": "quads, glutes, calves",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "how_to": "From tall on the toes, drop fast into an athletic stance and freeze.",
+    "easier": "",
+    "harder": "Single-Leg Snap-Down",
+    "why": "Teaches the body to brake before adding jumps."
+  },
+  {
+    "name": "Single-Leg Snap-Down",
+    "group": "Braking and landing",
+    "movements": [
+      "Landing",
+      "Brake and cut"
+    ],
+    "level": "Intermediate",
+    "muscles": "glutes, quads, ankle",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "how_to": "Drop fast from two feet onto one and hold for two seconds.",
+    "easier": "Snap-Down to Stick",
+    "harder": "Lateral Snap-Down",
+    "why": "One-leg braking without impact from height."
+  },
+  {
+    "name": "Lateral Step-Off to Stick",
+    "group": "Braking and landing",
+    "movements": [
+      "Landing",
+      "Brake and cut"
+    ],
+    "level": "Intermediate",
+    "muscles": "glute medius, quads",
+    "equipment": [
+      "Box"
+    ],
+    "how_to": "Step sideways off a low box and land on the outside leg without the knee caving.",
+    "easier": "Lateral Step to Stick",
+    "harder": "Step-Off into Bound",
+    "why": "Rehearses the outside-leg brake."
+  },
+  {
+    "name": "Deceleration Lunge",
+    "group": "Braking and landing",
+    "movements": [
+      "Brake and cut",
+      "Lunge and recover"
+    ],
+    "level": "Beginner",
+    "muscles": "quads, glutes",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Fall into a long lunge and stop dead, chest tall, then push back.",
+    "easier": "Split Squat",
+    "harder": "Deceleration Lunge with a 45-degree step",
+    "why": "Stopping is trained as its own skill."
+  },
+  {
+    "name": "Band Overspeed Lateral Stick",
+    "group": "Braking and landing",
+    "movements": [
+      "Brake and cut",
+      "Side push-off"
+    ],
+    "level": "Advanced",
+    "muscles": "glute medius, adductors, quads",
+    "equipment": [
+      "Band"
+    ],
+    "how_to": "A band pulls you sideways as you step; stop it on one leg.",
+    "easier": "Lateral Step to Stick",
+    "harder": "",
+    "why": "The band adds speed to brake against."
+  },
+  {
+    "name": "Partner Ball Drop Lunge",
+    "group": "Braking and landing",
+    "movements": [
+      "Lunge and recover",
+      "First step"
+    ],
+    "level": "Beginner",
+    "muscles": "quads, glutes",
+    "equipment": [
+      "Tennis Ball",
+      "Partner"
+    ],
+    "how_to": "Partner drops a ball to one side; lunge and catch it after one bounce.",
+    "easier": "Self-Drop Catch",
+    "harder": "Two balls with a colour call",
+    "why": "Adds a decision to the lunge."
+  },
+  {
+    "name": "Suitcase Squat",
+    "group": "Legs",
+    "movements": [
+      "Crouch",
+      "Lunge and recover"
+    ],
+    "level": "Beginner",
+    "muscles": "quads, glutes, side trunk",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Hold one weight at your side. Squat with level shoulders.",
+    "easier": "Box Squat with a light weight",
+    "harder": "Suitcase Split Squat",
+    "why": "The weight pulls you sideways, so the trunk works with the legs."
+  },
+  {
+    "name": "Suitcase Split Squat",
+    "group": "Legs",
+    "movements": [
+      "Lunge and recover",
+      "Crouch"
+    ],
+    "level": "Intermediate",
+    "muscles": "quads, glutes, side trunk",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Split stance, one weight at your side. Drop straight down.",
+    "easier": "Split Squat",
+    "harder": "Suitcase Deficit Reverse Lunge",
+    "why": "Uneven load in a lunge."
+  },
+  {
+    "name": "Zercher Reverse Lunge",
+    "group": "Legs",
+    "movements": [
+      "Lunge and recover",
+      "Crouch"
+    ],
+    "level": "Intermediate",
+    "muscles": "quads, glutes, upper back, trunk",
+    "equipment": [
+      "Barbell"
+    ],
+    "how_to": "Hold the bar in the elbow creases, step back and drive through the front heel.",
+    "easier": "Goblet Reverse Lunge",
+    "harder": "Zercher Lunge from a deficit",
+    "why": "Front load keeps the chest up and the trunk hard."
+  },
+  {
+    "name": "Offset Lateral Lunge",
+    "group": "Legs",
+    "movements": [
+      "Side push-off",
+      "Lunge and recover"
+    ],
+    "level": "Intermediate",
+    "muscles": "adductors, glutes, quads",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Hold one weight opposite the stepping leg. Sit into the hip and push back.",
+    "easier": "Lateral Lunge",
+    "harder": "Lateral Lunge to single-leg balance",
+    "why": "Sideways strength with a trunk challenge."
+  },
+  {
+    "name": "Curtsy Step-Down",
+    "group": "Legs",
+    "movements": [
+      "Side push-off",
+      "Brake and cut"
+    ],
+    "level": "Intermediate",
+    "muscles": "glute medius, quads",
+    "equipment": [
+      "Box"
+    ],
+    "how_to": "From a low box, reach the free leg behind and across, tap and return.",
+    "easier": "Slow Step-Down",
+    "harder": "Holding a weight on the standing side",
+    "why": "Hip control in a crossover position."
+  },
+  {
+    "name": "Cossack Squat",
+    "group": "Legs",
+    "movements": [
+      "Side push-off",
+      "Crouch"
+    ],
+    "level": "Intermediate",
+    "muscles": "adductors, glutes",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Wide stance, sink into one side with the other leg straight.",
+    "easier": "Lateral Lunge",
+    "harder": "Barbell Cossack Squat",
+    "why": "Deep sideways range under control."
+  },
+  {
+    "name": "Skater Squat",
+    "group": "Legs",
+    "movements": [
+      "Crouch",
+      "Landing"
+    ],
+    "level": "Intermediate",
+    "muscles": "quads, glutes",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "how_to": "On one leg, lower until the back knee nearly touches the floor.",
+    "easier": "Split Squat",
+    "harder": "Skater Squat holding two dumbbells",
+    "why": "Single-leg strength with no back-foot help."
+  },
+  {
+    "name": "B-Stance Romanian Deadlift",
+    "group": "Legs",
+    "movements": [
+      "First step",
+      "Lunge and recover"
+    ],
+    "level": "Beginner",
+    "muscles": "hamstrings, glutes",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "One foot back on its toes, most weight on the front. Hinge.",
+    "easier": "Romanian Deadlift",
+    "harder": "Single-Leg Romanian Deadlift",
+    "why": "Near single-leg loading without the wobble."
+  },
+  {
+    "name": "Contralateral Single-Leg Romanian Deadlift",
+    "group": "Legs",
+    "movements": [
+      "Lunge and recover",
+      "Brake and cut"
+    ],
+    "level": "Intermediate",
+    "muscles": "hamstrings, glutes, obliques",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Weight in the hand opposite the standing leg. Hinge with level hips.",
+    "easier": "B-Stance Romanian Deadlift",
+    "harder": "Deficit version",
+    "why": "The hip has to resist opening."
+  },
+  {
+    "name": "Slider Reverse Lunge",
+    "group": "Legs",
+    "movements": [
+      "Lunge and recover"
+    ],
+    "level": "Beginner",
+    "muscles": "quads, glutes",
+    "equipment": [
+      "Slider",
+      "Dumbbell"
+    ],
+    "how_to": "Slide one foot back, then pull yourself up with the front leg.",
+    "easier": "Split Squat",
+    "harder": "Front-foot raised slider lunge",
+    "why": "Constant front-leg work with little impact."
+  },
+  {
+    "name": "Half-Kneeling Landmine Press",
+    "group": "Upper body",
+    "movements": [
+      "Overhead hit or throw"
+    ],
+    "level": "Beginner",
+    "muscles": "shoulder, serratus, trunk",
+    "equipment": [
+      "Barbell",
+      "Landmine"
+    ],
+    "how_to": "Kneel and press the bar end up and forward, ribs down.",
+    "easier": "Incline Push-Up",
+    "harder": "Single-Arm Landmine Push Press",
+    "why": "Overhead strength on an easier angle."
+  },
+  {
+    "name": "Half-Kneeling One-Arm Cable Pulldown",
+    "group": "Upper body",
+    "movements": [
+      "Overhead hit or throw",
+      "Arm slowing"
+    ],
+    "level": "Beginner",
+    "muscles": "lats, obliques",
+    "equipment": [
+      "Cable"
+    ],
+    "how_to": "Kneel and pull the elbow to the ribs without leaning.",
+    "easier": "Band Pulldown",
+    "harder": "Tall-Kneeling One-Arm Pulldown",
+    "why": "Each side works alone with the trunk braced."
+  },
+  {
+    "name": "Split-Stance Cable Row with Rotation",
+    "group": "Upper body",
+    "movements": [
+      "Rotation",
+      "Arm slowing"
+    ],
+    "level": "Beginner",
+    "muscles": "upper back, obliques, glutes",
+    "equipment": [
+      "Cable"
+    ],
+    "how_to": "Row and turn the upper back toward the pulling arm, hips still.",
+    "easier": "Split-Stance Cable Row",
+    "harder": "Row from a lunge",
+    "why": "Links the pull to trunk rotation."
+  },
+  {
+    "name": "Split-Stance One-Arm Cable Press",
+    "group": "Upper body",
+    "movements": [
+      "Rotation"
+    ],
+    "level": "Beginner",
+    "muscles": "chest, shoulder, trunk",
+    "equipment": [
+      "Cable"
+    ],
+    "how_to": "Press forward from a split stance and resist the twist.",
+    "easier": "Split-Stance Band Press",
+    "harder": "Press with a step",
+    "why": "Pushing while the trunk stays steady."
+  },
+  {
+    "name": "Kettlebell Bottoms-Up Press",
+    "group": "Upper body",
+    "movements": [
+      "Overhead hit or throw",
+      "Grip control"
+    ],
+    "level": "Intermediate",
+    "muscles": "shoulder stabilisers, forearm",
+    "equipment": [
+      "Kettlebell"
+    ],
+    "how_to": "Hold the bell upside down and press slowly.",
+    "easier": "Bottoms-Up Hold",
+    "harder": "Bottoms-Up Press walking",
+    "why": "Any wobble shows up at once."
+  },
+  {
+    "name": "Eccentric Band External Rotation at 90",
+    "group": "Upper body",
+    "movements": [
+      "Arm slowing",
+      "Overhead hit or throw"
+    ],
+    "level": "Beginner",
+    "muscles": "rotator cuff",
+    "equipment": [
+      "Band"
+    ],
+    "how_to": "Elbow at shoulder height, rotate back and lower over three seconds.",
+    "easier": "Side-Lying External Rotation",
+    "harder": "Partner-pulled version",
+    "why": "Trains the arm to slow down after a throw or serve."
+  },
+  {
+    "name": "Prone Plyometric Ball Drop",
+    "group": "Upper body",
+    "movements": [
+      "Arm slowing"
+    ],
+    "level": "Intermediate",
+    "muscles": "rotator cuff, lower trapezius",
+    "equipment": [
+      "Med Ball",
+      "Bench"
+    ],
+    "how_to": "Face down, drop and catch a 1 kg ball with the arm out.",
+    "easier": "Prone Y Raise",
+    "harder": "90-90 Ball Drop and Catch",
+    "why": "Fast shoulder braking with a tiny load."
+  },
+  {
+    "name": "Zercher March",
+    "group": "Trunk and carries",
+    "movements": [
+      "Crouch",
+      "First step"
+    ],
+    "level": "Intermediate",
+    "muscles": "trunk, upper back, hip flexors",
+    "equipment": [
+      "Barbell"
+    ],
+    "how_to": "Hold the bar in the elbows and march tall on the spot.",
+    "easier": "Goblet March",
+    "harder": "Zercher Walk",
+    "why": "Brace and leg drive together."
+  },
+  {
+    "name": "Suitcase Carry with March",
+    "group": "Trunk and carries",
+    "movements": [
+      "Brake and cut"
+    ],
+    "level": "Beginner",
+    "muscles": "obliques, glute medius, grip",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "One weight, march slowly without leaning.",
+    "easier": "Suitcase Carry",
+    "harder": "Offset Front-Rack March",
+    "why": "Side trunk control on one leg."
+  },
+  {
+    "name": "Waiter Carry",
+    "group": "Trunk and carries",
+    "movements": [
+      "Overhead hit or throw"
+    ],
+    "level": "Intermediate",
+    "muscles": "shoulder, trunk",
+    "equipment": [
+      "Kettlebell"
+    ],
+    "how_to": "Walk with a weight locked overhead, ribs down.",
+    "easier": "Front-Rack Carry",
+    "harder": "Bottoms-Up Waiter Carry",
+    "why": "Overhead control while moving."
+  },
+  {
+    "name": "Copenhagen Plank with Leg Drive",
+    "group": "Trunk and carries",
+    "movements": [
+      "Side push-off",
+      "Brake and cut"
+    ],
+    "level": "Advanced",
+    "muscles": "adductors, obliques",
+    "equipment": [
+      "Bench"
+    ],
+    "how_to": "Hold a Copenhagen plank and drive the lower knee up and down.",
+    "easier": "Short-Lever Copenhagen",
+    "harder": "Full-lever version",
+    "why": "Groin and trunk strength for hard side steps."
+  },
+  {
+    "name": "Tall-Kneeling Cable Lift",
+    "group": "Trunk and carries",
+    "movements": [
+      "Rotation"
+    ],
+    "level": "Beginner",
+    "muscles": "obliques, shoulders",
+    "equipment": [
+      "Cable"
+    ],
+    "how_to": "Pull from low to high across the body without moving the hips.",
+    "easier": "Band Lift",
+    "harder": "Split-Stance Cable Lift",
+    "why": "Controls rotation on a rising line."
+  },
+  {
+    "name": "Side-Plank Cable Row",
+    "group": "Trunk and carries",
+    "movements": [
+      "Rotation",
+      "Arm slowing"
+    ],
+    "level": "Advanced",
+    "muscles": "obliques, upper back",
+    "equipment": [
+      "Cable"
+    ],
+    "how_to": "Hold a side plank and row with the top arm.",
+    "easier": "Side Plank",
+    "harder": "Side-Plank Row with top leg raised",
+    "why": "Anti-rotation and pulling at once."
+  },
+  {
+    "name": "Body Saw",
+    "group": "Trunk and carries",
+    "movements": [
+      "Overhead hit or throw"
+    ],
+    "level": "Intermediate",
+    "muscles": "deep trunk",
+    "equipment": [
+      "Slider"
+    ],
+    "how_to": "Forearm plank with feet on sliders; rock back and forward.",
+    "easier": "Forearm Plank",
+    "harder": "Body Saw from a single arm",
+    "why": "Resists arching as the lever changes."
+  },
+  {
+    "name": "Landmine Rotation and Stop",
+    "group": "Trunk and carries",
+    "movements": [
+      "Rotation",
+      "Arm slowing"
+    ],
+    "level": "Intermediate",
+    "muscles": "obliques, shoulders, hips",
+    "equipment": [
+      "Barbell",
+      "Landmine"
+    ],
+    "how_to": "Swing the bar end from hip to hip and stop it each time.",
+    "easier": "Pallof Press",
+    "harder": "Landmine Rotation from a lunge",
+    "why": "Braking rotation, not only creating it."
+  },
+  {
+    "name": "Copenhagen Adduction",
+    "group": "Protection",
+    "movements": [
+      "Side push-off"
+    ],
+    "level": "Intermediate",
+    "muscles": "adductors",
+    "equipment": [
+      "Bench"
+    ],
+    "how_to": "Side plank with the top leg on a bench; raise and lower the hips.",
+    "easier": "Short-Lever Copenhagen",
+    "harder": "Slow five-second lowering",
+    "why": "Builds the groin for side movement."
+  },
+  {
+    "name": "Bent-Knee Calf Raise Iso",
+    "group": "Protection",
+    "movements": [
+      "First step",
+      "Landing"
+    ],
+    "level": "Beginner",
+    "muscles": "soleus, Achilles",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Knees bent, rise halfway and hold.",
+    "easier": "Seated Calf Raise",
+    "harder": "Single-leg heavy hold",
+    "why": "The deep calf does much of the braking."
+  },
+  {
+    "name": "Tibialis Raise",
+    "group": "Protection",
+    "movements": [
+      "Brake and cut",
+      "Landing"
+    ],
+    "level": "Beginner",
+    "muscles": "shin muscles",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "how_to": "Back to a wall, heels forward, lift the toes.",
+    "easier": "",
+    "harder": "Weighted tibialis raise",
+    "why": "Balances calf work."
+  },
+  {
+    "name": "Short-Foot Single-Leg Balance",
+    "group": "Protection",
+    "movements": [
+      "Landing"
+    ],
+    "level": "Beginner",
+    "muscles": "foot arch, ankle",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "how_to": "Lift the arch without curling the toes and balance.",
+    "easier": "",
+    "harder": "Balance with a partner ball catch",
+    "why": "A stronger base for every landing."
+  },
+  {
+    "name": "Spanish Squat Hold",
+    "group": "Protection",
+    "movements": [
+      "Crouch",
+      "Landing"
+    ],
+    "level": "Beginner",
+    "muscles": "quads, patellar tendon",
+    "equipment": [
+      "Band"
+    ],
+    "how_to": "Band behind the knees, sit back with shins upright and hold.",
+    "easier": "Wall Sit",
+    "harder": "Holding a weight",
+    "why": "Loads the front knee with little movement."
+  },
+  {
+    "name": "Nordic Lowering",
+    "group": "Protection",
+    "movements": [
+      "First step"
+    ],
+    "level": "Intermediate",
+    "muscles": "hamstrings",
+    "equipment": [
+      "Bodyweight"
+    ],
+    "how_to": "Ankles held, lower slowly and catch with the hands.",
+    "easier": "Slider Leg Curl",
+    "harder": "Longer range with a slower descent",
+    "why": "Strong hamstrings for sprinting."
+  },
+  {
+    "name": "Wrist Pronation and Supination",
+    "group": "Protection",
+    "movements": [
+      "Grip control"
+    ],
+    "level": "Beginner",
+    "muscles": "forearm",
+    "equipment": [
+      "Dumbbell"
+    ],
+    "how_to": "Forearm supported, turn a weight held at one end.",
+    "easier": "Lighter weight close to the middle",
+    "harder": "Longer lever",
+    "why": "Racket and bat control."
+  },
+  {
+    "name": "Plate Pinch Carry",
+    "group": "Protection",
+    "movements": [
+      "Grip control"
+    ],
+    "level": "Beginner",
+    "muscles": "finger and thumb muscles",
+    "equipment": [
+      "Plate"
+    ],
+    "how_to": "Pinch a plate and walk.",
+    "easier": "Plate Pinch Hold",
+    "harder": "Two plates smooth sides out",
+    "why": "Grip without more hitting volume."
+  },
+  {
+    "name": "Neck Isometric Hold",
+    "group": "Protection",
+    "movements": [
+      "Landing"
+    ],
+    "level": "Beginner",
+    "muscles": "neck muscles",
+    "equipment": [
+      "Band"
+    ],
+    "how_to": "Press the head gently into a hand or band in each direction and hold.",
+    "easier": "",
+    "harder": "Longer holds in an athletic stance",
+    "why": "A steady head for tracking the ball."
+  }
+]
