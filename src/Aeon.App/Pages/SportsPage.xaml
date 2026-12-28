@@ -22,9 +22,12 @@
     </ContentPage.ToolbarItems>
     <Grid RowDefinitions="Auto,*,Auto">
 
-        <ActivityIndicator x:Name="Loading" Grid.Row="0"
-                           IsVisible="False" IsRunning="False"
-                           VerticalOptions="Center" HorizontalOptions="Center" />
+        <VerticalStackLayout Grid.Row="0">
+            <ActivityIndicator x:Name="Loading"
+                               IsVisible="False" IsRunning="False"
+                               VerticalOptions="Center" HorizontalOptions="Center" />
+            <Button Text="Exercise library" Margin="16,8" Clicked="OnLibraryClicked" />
+        </VerticalStackLayout>
 
         <CollectionView x:Name="SportsList" Grid.Row="1"
                         SelectionMode="Single"

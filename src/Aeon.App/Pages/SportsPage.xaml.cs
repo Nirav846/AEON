@@ -73,6 +73,12 @@ public partial class SportsPage : ContentPage
         await Navigation.PushAsync(new SearchPage(_bundle));
     }
 
+    private async void OnLibraryClicked(object? sender, EventArgs e)
+    {
+        if (_bundle.Data is null) await _bundle.LoadAsync();
+        await Navigation.PushAsync(new LibraryPage(_bundle));
+    }
+
     private async void OnFavouritesClicked(object? sender, EventArgs e)
     {
         var services = Application.Current?.Handler?.MauiContext?.Services;

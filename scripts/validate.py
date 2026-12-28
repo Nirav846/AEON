@@ -1116,6 +1116,43 @@ def check_glossary(path):
             seen[key] = name
 
 
+LIBRARY_GROUPS = {"Olympic variations", "Power", "Braking and landing", "Legs",
+                  "Upper body", "Trunk and carries", "Protection"}
+LIBRARY_MOVEMENTS = {"First step", "Side push-off", "Brake and cut", "Lunge and recover",
+                     "Rotation", "Overhead hit or throw", "Arm slowing", "Jump",
+                     "Landing", "Crouch", "Grip control"}
+LIBRARY_LEVELS = {"Beginner", "Intermediate", "Advanced"}
+
+
+def check_library(path):
+    """Exercise library: fixed vocabularies, required text and unique names."""
+    if not path.exists():
+        return
+    try:
+        entries = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        yield_error(str(path), 1, f"could not read library ({exc})")
+        return
+    seen = set()
+    for pos, e in enumerate(entries, 1):
+        name = e.get("name", "")
+        for key in ("name", "muscles", "how_to", "why"):
+            if not str(e.get(key, "")).strip():
+                yield_error(str(path), pos, f"[{name}] missing {key}")
+        if name.lower() in seen:
+            yield_error(str(path), pos, f"duplicate library name '{name}'")
+        seen.add(name.lower())
+        if e.get("group") not in LIBRARY_GROUPS:
+            yield_error(str(path), pos, f"[{name}] unknown group '{e.get('group')}'")
+        if e.get("level") not in LIBRARY_LEVELS:
+            yield_error(str(path), pos, f"[{name}] unknown level '{e.get('level')}'")
+        moves = e.get("movements") or []
+        if not moves or set(moves) - LIBRARY_MOVEMENTS:
+            yield_error(str(path), pos, f"[{name}] bad movements {moves}")
+        if not e.get("equipment"):
+            yield_error(str(path), pos, f"[{name}] missing equipment")
+
+
 def check_care(area_schema, card_schema, ctx):
     """Validate the Care data directory: both schemas, file/record identity,
     uniqueness within each area, and complex links. Order is never sorted."""
@@ -1147,6 +1184,7 @@ def check_care(area_schema, card_schema, ctx):
         area_names[key] = line_no
 
     check_glossary(CARE_DIR / "glossary.json")
+    check_library(CARE_DIR / "library.json")
 
     card_paths = sorted(CARE_CARDS_DIR.glob("*.json"))
     file_by_area = {}
