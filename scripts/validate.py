@@ -1153,6 +1153,20 @@ def check_library(path):
             yield_error(str(path), pos, f"[{name}] missing equipment")
 
 
+AUDIT_NOTE = re.compile(r"\|\||TAG CLEANUP|DATA FIX|FILTER \d|CLUNK-TEST|Supersedes id")
+
+
+def check_published_why():
+    """Audit history stays in the records; the app must never show it."""
+    import build_bundle
+    bundle = build_bundle.load_active()[0]
+    for rec in bundle.get("complexes", []):
+        why = (rec.get("manual") or {}).get("why", "")
+        if AUDIT_NOTE.search(why):
+            yield_error(str(ROOT / "data/why_display.json"), 1,
+                        f"complex {rec.get('id')} would show an audit note; add its coaching reason here")
+
+
 def check_care(area_schema, card_schema, ctx):
     """Validate the Care data directory: both schemas, file/record identity,
     uniqueness within each area, and complex links. Order is never sorted."""
@@ -1185,6 +1199,7 @@ def check_care(area_schema, card_schema, ctx):
 
     check_glossary(CARE_DIR / "glossary.json")
     check_library(CARE_DIR / "library.json")
+    check_published_why()
 
     card_paths = sorted(CARE_CARDS_DIR.glob("*.json"))
     file_by_area = {}

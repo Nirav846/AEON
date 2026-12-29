@@ -85,6 +85,19 @@ EMBEDDED = ROOT / "src/Aeon.App/Resources/Raw/app-bundle.json"
 ACTIVE_STATUSES = {"approved"}   # explicit opt-in to inclusion
 
 
+def display_why(record):
+    """The coaching reason shown in the app. Records keep their audit history;
+    only the published copy drops it. Written replacements win; otherwise
+    everything from the first "||" on is cut."""
+    manual = record.get("manual")
+    if not isinstance(manual, dict) or not manual.get("why"):
+        return record
+    path = ROOT / "data/why_display.json"
+    written = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    why = written.get(str(record.get("id"))) or manual["why"].split("||")[0].strip()
+    return {**record, "manual": {**manual, "why": why}}
+
+
 def source_paths():
     """Resolve the data sources. Globbed at call time, not import time, so
     a sandbox or test copy rooted elsewhere picks up its own files."""
@@ -337,7 +350,7 @@ def load_active():
                 if not is_active(rec):
                     excluded.append((kind, rec.get("id"), rec.get("status")))
                     continue
-                rows.append(rec)
+                rows.append(display_why(rec) if kind == "complexes" else rec)
         rows.sort(key=lambda r: r.get("id", 0))
         bundle[kind] = rows
         counts[kind] = len(rows)
