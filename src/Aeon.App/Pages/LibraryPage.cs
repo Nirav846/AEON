@@ -26,10 +26,22 @@ public sealed class LibraryPage : ContentPage
         _equipment = Filter("Any equipment", e => e.Equipment);
         _search.TextChanged += (_, _) => Render();
 
+        // Two filters per row, so the list starts higher up the screen.
+        var pickers = new Grid
+        {
+            ColumnDefinitions = { new ColumnDefinition(GridLength.Star), new ColumnDefinition(GridLength.Star) },
+            RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto) },
+            ColumnSpacing = 12,
+        };
+        pickers.Add(_movement, 0, 0);
+        pickers.Add(_group, 1, 0);
+        pickers.Add(_level, 0, 1);
+        pickers.Add(_equipment, 1, 1);
+
         var filters = new VerticalStackLayout
         {
             Padding = new Thickness(16, 0),
-            Children = { _search, _movement, _group, _level, _equipment },
+            Children = { _search, pickers },
         };
         Content = new ScrollView
         {
