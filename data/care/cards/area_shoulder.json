@@ -575,5 +575,173 @@
       "build": "Full reach overhead and 3 x 12 light raises, pain green",
       "full": "Press and pull 3 x 8 at moderate load, no worse next morning"
     }
+  },
+  {
+    "card_id": "care_frozen_shoulder",
+    "area_id": "area_shoulder",
+    "display_order": 4,
+    "title": "Frozen Shoulder (Stiff and Painful, Diagnosed)",
+    "summary": "A shoulder that has been diagnosed as frozen: painful, then stiff in most directions. Progress is slow, often many months. Keep it moving gently; do not force it.",
+    "keywords": [
+      "frozen shoulder",
+      "adhesive capsulitis",
+      "stiff shoulder",
+      "cannot reach back",
+      "night pain",
+      "diabetes"
+    ],
+    "back_off": {
+      "refer_if": [
+        "Not yet diagnosed: get it assessed first",
+        "Left shoulder or arm pain with chest pain or breathlessness: emergency",
+        "Began after a fall or sudden pull",
+        "Fever, or a hot, red, swollen joint",
+        "Numbness or weakness down the arm",
+        "Night pain getting steadily worse"
+      ],
+      "note": "Gentle range only. Forcing a painful shoulder usually flares it. Diabetes and thyroid problems are linked, so mention them to the doctor."
+    },
+    "checks": [
+      "Reach overhead, behind the back and out to the side: compare both arms",
+      "Turn the arm outwards with the elbow at the side: usually very limited",
+      "Ask which hurts more now, pain or stiffness"
+    ],
+    "swaps": [
+      {
+        "when": "Overhead pressing",
+        "swap_to": "Leave it out; train legs and trunk"
+      },
+      {
+        "when": "Pulldowns or pull-ups",
+        "swap_to": "Seated cable row in a comfortable range"
+      },
+      {
+        "when": "Back squat hurts to hold",
+        "swap_to": "Goblet squat, safety bar or leg press"
+      },
+      {
+        "when": "Bench press",
+        "swap_to": "Landmine or cable press below shoulder height"
+      }
+    ],
+    "mobility": [
+      {
+        "name": "Pendulum swings",
+        "dose": "2 x 30s",
+        "cue": "Let the arm hang and move from the body",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Table slide forward",
+        "dose": "2 x 8",
+        "cue": "Stop at mild stretch",
+        "equipment": "no_equip",
+        "tag": "dynamic"
+      },
+      {
+        "name": "Outward turn with a stick",
+        "dose": "2 x 8",
+        "cue": "Elbow at the side, gentle",
+        "equipment": "no_equip",
+        "tag": "static"
+      },
+      {
+        "name": "Towel reach behind the back",
+        "dose": "2 x 20s",
+        "cue": "Only when pain has settled",
+        "equipment": "no_equip",
+        "tag": "static"
+      }
+    ],
+    "stability": [
+      {
+        "name": "Wall isometric, outward",
+        "dose": "5 x 10s",
+        "cue": "Light effort",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Wall isometric, inward",
+        "dose": "5 x 10s",
+        "equipment": "no_equip",
+        "tag": "early"
+      },
+      {
+        "name": "Light band row",
+        "dose": "2 x 12",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Shoulder blade squeezes",
+        "dose": "2 x 10",
+        "equipment": "no_equip",
+        "tag": "early"
+      }
+    ],
+    "strength": [
+      {
+        "name": "Seated cable row, light",
+        "dose": "3 x 10",
+        "equipment": "gym",
+        "tag": "early"
+      },
+      {
+        "name": "Wall slide with towel",
+        "dose": "2 x 8",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Band external rotation",
+        "dose": "2 x 12",
+        "cue": "Comfortable range",
+        "equipment": "gym",
+        "tag": "build"
+      },
+      {
+        "name": "Incline push-up against a wall",
+        "dose": "2 x 8",
+        "equipment": "no_equip",
+        "tag": "build"
+      },
+      {
+        "name": "Half-kneeling landmine press",
+        "dose": "3 x 8",
+        "cue": "Only once reach allows",
+        "equipment": "gym",
+        "tag": "full"
+      }
+    ],
+    "pain_guide": {
+      "green": "0-2: carry on.",
+      "amber": "3-4: fine if it eases within an hour and sleep is not worse.",
+      "red": "5 or more, or a worse night: do less range and fewer reps."
+    },
+    "check_nearby": [
+      {
+        "area": "Neck",
+        "test": "Turn and look up: symptoms into the arm mean refer"
+      },
+      {
+        "area": "Upper back",
+        "test": "Seated rotation: stiffness here adds to poor reach"
+      },
+      {
+        "area": "Shoulder blade",
+        "test": "Watch for hitching the shoulder up to lift the arm"
+      }
+    ],
+    "warm_up": [
+      "Walk or bike, 3 minutes",
+      "Pendulum swings, 30s",
+      "Shoulder blade squeezes, 10 reps"
+    ],
+    "stage_tests": {
+      "build": "Pain mostly settled at rest and sleep is improving",
+      "full": "Reach is close to the other side and daily tasks are comfortable"
+    }
   }
 ]
