@@ -85,6 +85,15 @@ EMBEDDED = ROOT / "src/Aeon.App/Resources/Raw/app-bundle.json"
 ACTIVE_STATUSES = {"approved"}   # explicit opt-in to inclusion
 
 
+def display_how_to(record):
+    """Fill "How to perform" for records that have none. A record's own text always wins."""
+    path = ROOT / "data/how_to_display.json"
+    if record.get("how_to_perform") or not path.exists():
+        return record
+    text = json.loads(path.read_text(encoding="utf-8")).get(str(record.get("id")))
+    return {**record, "how_to_perform": text} if text else record
+
+
 def display_why(record):
     """The coaching reason shown in the app. Records keep their audit history;
     only the published copy drops it. Written replacements win; otherwise
@@ -350,7 +359,7 @@ def load_active():
                 if not is_active(rec):
                     excluded.append((kind, rec.get("id"), rec.get("status")))
                     continue
-                rows.append(display_why(rec) if kind == "complexes" else rec)
+                rows.append(display_how_to(display_why(rec)) if kind == "complexes" else rec)
         rows.sort(key=lambda r: r.get("id", 0))
         bundle[kind] = rows
         counts[kind] = len(rows)
