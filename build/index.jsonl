@@ -451,3 +451,6 @@
 {"type": "conditioning", "id": 81, "name": "Rear-Court Climb", "sport": "Badminton", "role": "Treadmill", "cat": "3 sets of 6 x (8s run / 22s straddle), 90s between sets", "equip": []}
 {"type": "conditioning", "id": 82, "name": "Between-Wickets Mixed Engine", "sport": "Cricket", "role": "Court & Treadmill", "cat": "5 rounds: 30s treadmill run + 6 med ball slams + 20m farmer carry / 60s rest", "equip": []}
 {"type": "conditioning", "id": 83, "name": "Walk-and-Load Engine", "sport": "Universal", "role": "Treadmill", "cat": "60s Incline Walk (10%) + 30s Floor Move / Continuous x 8", "equip": []}
+{"type": "conditioning", "id": 84, "name": "Free-Weight Engine", "sport": "Universal", "role": "Court", "cat": "4 stations: 40s work / 20s rest x 4 rounds", "equip": []}
+{"type": "conditioning", "id": 85, "name": "Cricket Free-Weight Engine", "sport": "Cricket", "role": "Court", "cat": "4 stations: 40s work / 20s rest x 4 rounds", "equip": []}
+{"type": "conditioning", "id": 86, "name": "Racket Free-Weight Engine", "sport": "Tennis", "role": "Court", "cat": "4 stations: 40s work / 20s rest x 4 rounds", "equip": []}
