@@ -440,3 +440,14 @@
 {"type": "conditioning", "id": 70, "name": "Pass-Set-Move Aerobic Base", "sport": "Volleyball", "role": "Court", "cat": "3 min continuous / 45s rest, 5 rounds", "equip": []}
 {"type": "conditioning", "id": 71, "name": "Off-Feet Jump Recovery Intervals", "sport": "Volleyball", "role": "S-Bike", "cat": "15s hard / 45s easy, 10 rounds", "equip": []}
 {"type": "conditioning", "id": 72, "name": "Set Simulation Repeats", "sport": "Volleyball", "role": "Court", "cat": "14s rally pattern / 20s between points, 12 points, 2 sets, 3 min between sets", "equip": []}
+{"type": "conditioning", "id": 73, "name": "Batter's Twos and Threes", "sport": "Cricket", "role": "Treadmill", "cat": "4 sets of (10s, rest 20s, 15s, rest 40s), 2 min between sets", "equip": []}
+{"type": "conditioning", "id": 74, "name": "Partnership Builder Intervals", "sport": "Cricket", "role": "Treadmill", "cat": "3 x (4 min: 40s steady run / 20s fast), 2 min walk between", "equip": []}
+{"type": "conditioning", "id": 75, "name": "Seamer's Hill Spells", "sport": "Cricket", "role": "Treadmill", "cat": "2 spells of 6 x (10s run / 30s straddle), 4 min walk between", "equip": []}
+{"type": "conditioning", "id": 76, "name": "Spinner's Long-Spell Waves", "sport": "Cricket", "role": "Treadmill", "cat": "5 x (3 min at incline 2-4-6%), 1 min flat walk", "equip": []}
+{"type": "conditioning", "id": 77, "name": "Keeper's Crouch and Go", "sport": "Cricket", "role": "Treadmill", "cat": "4 blocks: 90s hill walk + 8 squat-and-shuffles off the belt / 45s rest", "equip": []}
+{"type": "conditioning", "id": 78, "name": "Point-Length Lottery", "sport": "Tennis", "role": "Treadmill", "cat": "2 sets of 8 runs of 6-20s, 20s straddle rest, 2 min between sets", "equip": []}
+{"type": "conditioning", "id": 79, "name": "Change-of-Ends Circuit", "sport": "Tennis", "role": "Treadmill", "cat": "4 rounds: 2 min run + 45s floor work + 90s rest", "equip": []}
+{"type": "conditioning", "id": 80, "name": "Rally and Reset Intervals", "sport": "Pickleball", "role": "Treadmill", "cat": "3 blocks: 2 min hill walk + 5 x (20s low shuffle / 20s rest) on the floor", "equip": []}
+{"type": "conditioning", "id": 81, "name": "Rear-Court Climb", "sport": "Badminton", "role": "Treadmill", "cat": "3 sets of 6 x (8s run / 22s straddle), 90s between sets", "equip": []}
+{"type": "conditioning", "id": 82, "name": "Between-Wickets Mixed Engine", "sport": "Cricket", "role": "Court & Treadmill", "cat": "5 rounds: 30s treadmill run + 6 med ball slams + 20m farmer carry / 60s rest", "equip": []}
+{"type": "conditioning", "id": 83, "name": "Walk-and-Load Engine", "sport": "Universal", "role": "Treadmill", "cat": "60s Incline Walk (10%) + 30s Floor Move / Continuous x 8", "equip": []}
