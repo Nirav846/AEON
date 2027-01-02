@@ -94,6 +94,22 @@ def display_how_to(record):
     return {**record, "how_to_perform": text} if text else record
 
 
+def display_text(record):
+    """Plainer cue or how-to wording for the app. The record keeps its own text."""
+    path = ROOT / "data/text_display.json"
+    if not path.exists():
+        return record
+    new = json.loads(path.read_text(encoding="utf-8")).get(str(record.get("id")))
+    if not new:
+        return record
+    out = dict(record)
+    if new.get("how_to"):
+        out["how_to_perform"] = new["how_to"]
+    if new.get("cue"):
+        out["manual"] = {**(record.get("manual") or {}), "cue": new["cue"]}
+    return out
+
+
 def display_why(record):
     """The coaching reason shown in the app. Records keep their audit history;
     only the published copy drops it. Written replacements win; otherwise
@@ -359,7 +375,7 @@ def load_active():
                 if not is_active(rec):
                     excluded.append((kind, rec.get("id"), rec.get("status")))
                     continue
-                rows.append(display_how_to(display_why(rec)) if kind == "complexes" else rec)
+                rows.append(display_text(display_how_to(display_why(rec))) if kind == "complexes" else rec)
         rows.sort(key=lambda r: r.get("id", 0))
         bundle[kind] = rows
         counts[kind] = len(rows)

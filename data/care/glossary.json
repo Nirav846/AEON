@@ -214,4 +214,14 @@
     ],
     "cue": "Wide stance, sit into one side with the other leg straight."
   }
+  ,{
+    "name": "Hollow Hold",
+    "aliases": [],
+    "cue": "On your back, low back pressed down, arms and legs just off the floor. Bend the knees to make it easier."
+  },
+  {
+    "name": "Dead Bug",
+    "aliases": [],
+    "cue": "On your back, knees up. Lower the opposite arm and leg slowly without the low back lifting."
+  }
 ]
