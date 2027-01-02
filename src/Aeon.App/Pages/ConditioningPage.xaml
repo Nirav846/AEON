@@ -38,8 +38,6 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
-                                <Label Text="{Binding CountLabel}"
-                                       Style="{StaticResource CardSubtitle}" />
                             </VerticalStackLayout>
                             <Label Grid.Column="1" Text="&#x203A;" Style="{StaticResource CardChevron}" />
                         </Grid>
@@ -50,7 +48,7 @@
 
         <!-- Same explicit-row + single-line treatment as SportsPage; see the comment
              there for why implicit row assignment caused the overlap. -->
-        <Label x:Name="FooterLabel" Grid.Row="2"
+        <Label x:Name="FooterLabel" IsVisible="False" Grid.Row="2"
                HeightRequest="40" VerticalOptions="Center"
                Style="{StaticResource StatusFooter}"
                LineBreakMode="TailTruncation"

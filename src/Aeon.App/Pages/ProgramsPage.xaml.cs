@@ -50,6 +50,7 @@ public partial class ProgramsPage : ContentPage
         if (_bundle.Data is null)
         {
             FooterLabel.Text = $"No data: {_bundle.Error}";
+            FooterLabel.IsVisible = true;
             return;
         }
 

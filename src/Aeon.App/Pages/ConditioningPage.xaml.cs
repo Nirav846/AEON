@@ -34,6 +34,7 @@ public partial class ConditioningPage : ContentPage
         if (_bundle.Data is null)
         {
             FooterLabel.Text = $"No data: {_bundle.Error}";
+            FooterLabel.IsVisible = true;
             return;
         }
 
