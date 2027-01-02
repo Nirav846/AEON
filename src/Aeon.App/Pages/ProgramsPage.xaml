@@ -137,7 +137,7 @@
                Padding="32,0"
                Text="No programs yet" />
 
-        <Label x:Name="FooterLabel" Grid.Row="4"
+        <Label x:Name="FooterLabel" IsVisible="False" Grid.Row="4"
                HeightRequest="40" VerticalOptions="Center"
                Style="{StaticResource StatusFooter}"
                LineBreakMode="TailTruncation"

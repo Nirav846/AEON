@@ -35,6 +35,7 @@ public partial class CarePage : ContentPage
         if (_bundle.Data is null)
         {
             FooterLabel.Text = $"No data: {_bundle.Error}";
+            FooterLabel.IsVisible = true;
             return;
         }
         Populate();

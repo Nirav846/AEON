@@ -54,7 +54,7 @@
                HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
                Padding="32,0" Style="{StaticResource CardSubtitle}"
                Text="Nothing matches that search" />
-        <Label x:Name="FooterLabel" Grid.Row="3"
+        <Label x:Name="FooterLabel" IsVisible="False" Grid.Row="3"
                HeightRequest="40" VerticalOptions="Center"
                Style="{StaticResource StatusFooter}"
                LineBreakMode="TailTruncation" HorizontalTextAlignment="Center" />

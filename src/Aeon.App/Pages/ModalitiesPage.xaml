@@ -22,8 +22,6 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="{Binding Modality}" Style="{StaticResource CardTitle}" />
-                                <Label Text="{Binding CountLabel}"
-                                       Style="{StaticResource CardSubtitle}" />
                             </VerticalStackLayout>
                             <Label Grid.Column="1" Text="&#x203A;" Style="{StaticResource CardChevron}" />
                         </Grid>

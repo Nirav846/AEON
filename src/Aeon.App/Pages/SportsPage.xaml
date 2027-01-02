@@ -43,8 +43,6 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="{Binding Name}" Style="{StaticResource CardTitle}" />
-                                <Label Text="{Binding CountLabel}"
-                                       Style="{StaticResource CardSubtitle}" />
                             </VerticalStackLayout>
                             <Label Grid.Column="1" Text="&#x203A;" Style="{StaticResource CardChevron}" />
                         </Grid>
@@ -58,7 +56,7 @@
                  CollectionView and the footer sharing space, and the footer painted
                  over the last card. HeightRequest keeps the hash on one line so it
                  cannot wrap and get clipped. -->
-        <Label x:Name="FooterLabel" Grid.Row="2"
+        <Label x:Name="FooterLabel" IsVisible="False" Grid.Row="2"
                HeightRequest="40" VerticalOptions="Center"
                Style="{StaticResource StatusFooter}"
                LineBreakMode="TailTruncation"

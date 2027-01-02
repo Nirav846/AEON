@@ -3,7 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:models="clr-namespace:Aeon.Data;assembly=Aeon.Data"
              x:Class="Aeon.App.Pages.ComplexesPage">
+    <Grid RowDefinitions="Auto,*">
+    <ScrollView x:Name="MuscleScroll" Orientation="Horizontal" IsVisible="False">
+        <HorizontalStackLayout x:Name="MuscleChips" Spacing="8" Padding="16,8" />
+    </ScrollView>
     <CollectionView x:Name="IdeasList"
+                    Grid.Row="1"
                     SelectionMode="Single"
                     SelectionChanged="OnIdeaSelected">
         <CollectionView.EmptyView>
@@ -35,4 +40,5 @@
             </DataTemplate>
         </CollectionView.ItemTemplate>
     </CollectionView>
+    </Grid>
 </ContentPage>
